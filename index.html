@@ -2419,7 +2419,8 @@ window.__zwdNashville.steps = function*(THREE, o){
       return { kind: p.kind, geo: g };
     });
   }
-  var LOT = { x: 320, z: -440, hx: 196, hz: 160 };            // the stadium's lot on the east bank (NEW): no houses or trees there
+  var LOT = { x: 320, z: -329, hx: 196, hz: 271 };            // the stadiums' lot on the east bank (NEW): no houses or trees there
+  var BOWL = { x: 320, z: -480 }, NEWLOT = { x: 320, z: -213, hx: 132, hz: 145 };   // the old bowl (Blender's STADIUM_X, STADIUM_Y = -z) and the new stadium's plaza (its NEW_Y = -z)
   function inLot(x, z, m){ return NEW && Math.abs(x - LOT.x) < LOT.hx + (m || 0) && Math.abs(z - LOT.z) < LOT.hz + (m || 0); }
   scene.fog = new THREE.FogExp2(0xC2BDD0, .00024);
 
@@ -2472,10 +2473,11 @@ window.__zwdNashville.steps = function*(THREE, o){
       "float pk=smoothstep(" + (rowL - 18).toFixed(1) + "," + (rowL - 16.5).toFixed(1) + ",p.x)*smoothstep(" + (rowR + 18).toFixed(1) + "," + (rowR + 16.5).toFixed(1) + ",p.x)*smoothstep(18.3,18.9,p.y)*smoothstep(97.0,94.0,p.y);" +   // the park: a fresher lawn, mown in stripes
       "vec3 lawn=mix(vec3(.15,.23,.08),vec3(.2,.29,.1),n)*(1.0+.06*sign(sin(p.x*.55)));" +
       "c=mix(c,lawn,pk);" +
-      (NEW ? "vec2 sp=p-vec2(" + LOT.x.toFixed(1) + "," + LOT.z.toFixed(1) + ");" +                 // the stadium's lot: asphalt, with a paler apron round the bowl
+      (NEW ? "vec2 sp=p-vec2(" + LOT.x.toFixed(1) + "," + LOT.z.toFixed(1) + ");" +                 // the stadiums' lot: asphalt, with a paler apron round the old bowl and the new block
         "float lm=(1.0-smoothstep(" + (LOT.hx - 8).toFixed(1) + "," + LOT.hx.toFixed(1) + ",abs(sp.x)))*(1.0-smoothstep(" + (LOT.hz - 8).toFixed(1) + "," + LOT.hz.toFixed(1) + ",abs(sp.y)));" +
         "vec3 lotc=mix(vec3(.19,.19,.2),vec3(.24,.24,.25),n)*(1.0+.07*sin(sp.y*.35));" +
-        "float ap=1.0-smoothstep(.92,1.0,length(sp/vec2(150.0,112.0)));" +
+        "float ap=1.0-smoothstep(.92,1.0,length((p-vec2(" + BOWL.x.toFixed(1) + "," + BOWL.z.toFixed(1) + "))/vec2(150.0,112.0)));" +
+        "vec2 sn=p-vec2(" + NEWLOT.x.toFixed(1) + "," + NEWLOT.z.toFixed(1) + ");ap=max(ap,(1.0-smoothstep(" + (NEWLOT.hx - 4).toFixed(1) + "," + NEWLOT.hx.toFixed(1) + ",abs(sn.x)))*(1.0-smoothstep(" + (NEWLOT.hz - 4).toFixed(1) + "," + NEWLOT.hz.toFixed(1) + ",abs(sn.y))));" +   // and the new stadium's plaza
         "lotc=mix(lotc,mix(vec3(.5,.49,.46),vec3(.56,.55,.52),n),ap);" +
         "c=mix(c,lotc,lm);" : "") +
       "vec2 fu=(p-uFootB.xy)/max(uFootB.zw,vec2(1e-3));" +
