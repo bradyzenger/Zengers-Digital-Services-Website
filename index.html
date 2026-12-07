@@ -2378,13 +2378,13 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
    the parts always run in the same order with the same random numbers. */
 window.__zwdNashville = function(THREE, o){ var it = window.__zwdNashville.steps(THREE, o), r; do { r = it.next(); } while (!r.done); return r.value; };
 window.__zwdNashville.steps = function*(THREE, o){
-  var V3 = THREE.Vector3, G = o.ground, WIN = o.win, ROW = o.row, fine = o.fine, DT = 530;
+  var V3 = THREE.Vector3, G = o.ground, WIN = o.win, ROW = o.row, fine = o.fine, DT = 330, RIVER = -1060;   // downtown's shift and the river's mean line: 200 and 260 m further west since 2026-12-06 (the Blender script's DT and RIVER)
   var HX = []; for (var hq = 0; hq < ROW.n; hq++) HX.push(ROW.x + (hq - (ROW.n - 1) / 2) * ROW.gap);   // the six houses' middles, left (south) to right
   var rowL = HX[0] - 3, rowR = HX[ROW.n - 1] + 3, RC = new V3(ROW.x, G, ROW.z + 40);
   var seed = 1779;   // the year Nashville was founded: the same city on every visit
   function rnd(){ seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }
   function smooth(a, b, x){ var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
-  function river(x){ return -800 + 110 * Math.sin(x / 600 + .6); }   // the river's centre line (z) at x
+  function river(x){ return RIVER + 110 * Math.sin(x / 600 + .6); }   // the river's centre line (z) at x
   var scene = new THREE.Scene(), SUN = new V3(-.62, .21, .76).normalize(), textures = [];
   // ---------- the landmarks, modelled in Blender from photographs of the real skyline (since 2026-11-16, Jason:
   // resources/blender builds them and writes media/models/nashville.zwdm; the "Street" script fetches it and hands it
@@ -2419,9 +2419,55 @@ window.__zwdNashville.steps = function*(THREE, o){
       return { kind: p.kind, geo: g };
     });
   }
-  var LOT = { x: 320, z: -329, hx: 196, hz: 271 };            // the stadiums' lot on the east bank (NEW): no houses or trees there
-  var BOWL = { x: 320, z: -480 }, NEWLOT = { x: 320, z: -213, hx: 132, hz: 145 };   // the old bowl (Blender's STADIUM_X, STADIUM_Y = -z) and the new stadium's plaza (its NEW_Y = -z)
+  // The East Bank, as in life (2026-12-06, research in resources/blender/reference/photos/east-bank/): the river, the
+  // stadiums and their lots, then I-24 on its viaduct (a Blender model, HW), then East Nashville's houses, the six among
+  // them. Nobody lives between I-24 and the river, so with the models no neighbourhood house stands west of it.
+  var LOT = { x: 320, z: -537, hx: 196, hz: 325 };            // the stadiums' lot on the east bank (NEW): no houses or trees there; out to S 2nd Street by I-24
+  var BOWL = { x: 320, z: -740 }, NEWLOT = { x: 320, z: -473, hx: 132, hz: 145 };   // the old bowl (Blender's STADIUM_X, STADIUM_Y = -z) and the new stadium's plaza (its NEW_Y = -z)
+  var HW = { z: -175, half: 15.6 };                           // I-24's middle line (Blender's HWY_Y = -z) and half its width
   function inLot(x, z, m){ return NEW && Math.abs(x - LOT.x) < LOT.hx + (m || 0) && Math.abs(z - LOT.z) < LOT.hz + (m || 0); }
+  function eastBank(z, m){ return NEW && z < HW.z + HW.half + (m || 0); }   // on the East Bank or under I-24: no houses
+  function treeGone(t){                                     // a tree [x, z, size] not shown: on the lot, through I-24's deck, or one of the
+    if (inLot(t[0], t[1], t[2] + 3)) return true;           // neighbourhood's on the East Bank (most of them: it's lots and yards there)
+    if (onPlan(t[0], t[1], t[2] * .6)) return true;        // and none on its roads, yards, car parks or buildings
+    if (!NEW) return false;
+    var dz = t[1] - HW.z; if (Math.abs(dz) < HW.half + t[2] + 2) return true;
+    if (dz > 0 || t[1] < river(t[0]) + 145) return false;
+    var h = Math.sin(t[0] * 12.9898 + t[1] * 78.233) * 43758.5453; return h - Math.floor(h) > .35;
+  }
+  // The East Bank's plan (2026-12-06), written into the model file by Blender with its buildings (the "eastbank" model's
+  // meta, in these axes): sheds [x, z, size along x, along z, height]; pave [x, z, along x, along z, kind: 0 a car park's
+  // asphalt, 1 a yard's concrete or gravel, 2 a road]; rr, the riverside road [its distance east of the river's line, half
+  // its width, the stretches of x it runs]; trees, the car parks' rows [x, z, size]; box, the area it covers. The ground
+  // is painted from a picture of it, 2.5 m a pixel (bankTex: R asphalt, G yard, B the buildings' shadows, cast north-west
+  // by the low sun as I-24's are, A a car park's rows of stalls); the neighbourhood's trees keep off it.
+  var EB = NEW && MODELS.models.eastbank && MODELS.models.eastbank.meta || null, bankTex = null, bankB = new THREE.Vector4(0, 0, 0, 0);
+  function onPlan(x, z, m){                                  // on one of its roads, yards, car parks or buildings (or within m metres)
+    if (!EB || x < EB.box[0] || x > EB.box[2] || z < EB.box[1] || z > EB.box[3]) return false;
+    for (var s = 0; s < EB.rr[2].length; s++) if (x > EB.rr[2][s][0] && x < EB.rr[2][s][1] && Math.abs(z - river(x) - EB.rr[0]) < EB.rr[1] + m) return true;
+    for (var k = 0, L = [EB.sheds, EB.pave]; k < 2; k++) for (var i = 0; i < L[k].length; i++) { var r = L[k][i]; if (Math.abs(x - r[0]) < r[2] / 2 + m && Math.abs(z - r[1]) < r[3] / 2 + m) return true; }
+    return false;
+  }
+  if (EB) (function(){
+    var S = 2.5, W = Math.ceil((EB.box[2] - EB.box[0]) / S), H = Math.ceil((EB.box[3] - EB.box[1]) / S), d = new Uint8Array(W * H * 4);
+    function each(x0, z0, x1, z1, f){                        // every pixel whose middle lies in x0..x1, z0..z1
+      var i0 = Math.max(0, Math.round((x0 - EB.box[0]) / S)), i1 = Math.min(W, Math.round((x1 - EB.box[0]) / S)), j0 = Math.max(0, Math.round((z0 - EB.box[1]) / S)), j1 = Math.min(H, Math.round((z1 - EB.box[1]) / S));
+      for (var j = j0; j < j1; j++) for (var i = i0; i < i1; i++) f((j * W + i) * 4, EB.box[0] + (i + .5) * S, EB.box[1] + (j + .5) * S);
+    }
+    EB.pave.forEach(function(r){ each(r[0] - r[2] / 2, r[1] - r[3] / 2, r[0] + r[2] / 2, r[1] + r[3] / 2, function(o){ if (r[4] === 1) d[o + 1] = 255; else { d[o] = 255; if (!r[4]) d[o + 3] = 255; } }); });
+    EB.rr[2].forEach(function(sp){ for (var x = sp[0]; x < sp[1]; x += S) { var zc = river(x) + EB.rr[0]; each(x, zc - EB.rr[1], x + S, zc + EB.rr[1], function(o){ d[o] = 255; }); } });
+    var vx = -SUN.x / SUN.y, vz = -SUN.z / SUN.y;            // how far a metre of height throws its shadow along x and z
+    EB.sheds.forEach(function(b){                            // a point is in shadow if, stepping back toward the sun, it meets the building
+      var xa = b[0] - b[2] / 2, xb = b[0] + b[2] / 2, za = b[1] - b[3] / 2, zb = b[1] + b[3] / 2, ux = vx * b[4], uz = vz * b[4];
+      each(Math.min(xa, xa + ux), Math.min(za, za + uz), Math.max(xb, xb + ux), Math.max(zb, zb + uz), function(o, x, z){
+        var a = (x - xb) / ux, c = (x - xa) / ux, t0 = Math.max(0, Math.min(a, c)), t1 = Math.min(1, Math.max(a, c));
+        a = (z - zb) / uz; c = (z - za) / uz; t0 = Math.max(t0, Math.min(a, c)); t1 = Math.min(t1, Math.max(a, c));
+        if (t0 <= t1) d[o + 2] = 255;
+      });
+    });
+    bankTex = new THREE.DataTexture(d, W, H); bankTex.minFilter = THREE.LinearMipmapLinearFilter; bankTex.magFilter = THREE.LinearFilter; bankTex.generateMipmaps = true; bankTex.anisotropy = 4; bankTex.needsUpdate = true; textures.push(bankTex);
+    bankB.set(EB.box[0], EB.box[1], W * S, H * S);
+  })();
   scene.fog = new THREE.FogExp2(0xC2BDD0, .00024);
 
   // ---------- the sky, looking west at sunrise: blue overhead, a pink band low down, the earth's blue shadow along
@@ -2457,19 +2503,24 @@ window.__zwdNashville.steps = function*(THREE, o){
   var blank = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); blank.needsUpdate = true;
   var lawnU = { uFoot: { value: blank }, uFootB: { value: new THREE.Vector4(0, 0, 0, 0) } };
   groundMat.onBeforeCompile = function(sh){
-    sh.uniforms.uFoot = lawnU.uFoot; sh.uniforms.uFootB = lawnU.uFootB;
+    sh.uniforms.uFoot = lawnU.uFoot; sh.uniforms.uFootB = lawnU.uFootB; sh.uniforms.uBank = { value: bankTex || blank }; sh.uniforms.uBankB = { value: bankB };
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvP = (modelMatrix * vec4(position, 1.0)).xz;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;uniform sampler2D uFoot;uniform vec4 uFootB;\n" + NOISE +
-      "vec3 groundCol(vec2 p){float rv=-800.0+110.0*sin(p.x/600.0+.6),n=vn(p*.02)*.55+vn(p*.11)*.3+vn(p*.7)*.15;" +
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vP;uniform sampler2D uFoot;uniform vec4 uFootB;uniform sampler2D uBank;uniform vec4 uBankB;\n" + NOISE +
+      "vec3 groundCol(vec2 p){float rv=" + RIVER.toFixed(1) + "+110.0*sin(p.x/600.0+.6),n=vn(p*.02)*.55+vn(p*.11)*.3+vn(p*.7)*.15;" +
       "vec3 c=mix(vec3(.12,.15,.085),vec3(.2,.22,.12),n);" +
       "float sz=abs(mod(p.y-13.5+55.0,110.0)-55.0),sx=abs(mod(p.x+100.0,200.0)-100.0),m=min(sz,sx);" +
+      (EB ? "float eb=smoothstep(rv+125.0,rv+145.0,p.y)*(1.0-smoothstep(-224.0,-216.0,p.y))*(1.0-smoothstep(1440.0,1480.0,abs(p.x)));" +   // the East Bank (with its plan): rough open ground, and
+        "c=mix(c,mix(vec3(.14,.16,.085),vec3(.22,.23,.13),n),.7*eb);m=mix(m,99.0,eb);" : "") +                                                  // none of the houses' streets
       "c=mix(c,vec3(.5,.49,.46),(1.0-smoothstep(4.6,4.8,m))*smoothstep(3.9,4.1,m));" +
       "c=mix(c,vec3(.2,.2,.21),1.0-smoothstep(2.7,2.9,m));" +
-      "float tz=abs(mod(p.y+40.0,95.0)-47.5),tx=abs(mod(p.x+20.0,95.0)-47.5);" +
+      "float tz=abs(mod(p.y+" + (40 + 530 - DT).toFixed(1) + ",95.0)-47.5),tx=abs(mod(p.x+20.0,95.0)-47.5);" +
       "vec3 t=mix(vec3(.36,.35,.34),vec3(.44,.42,.4),n);t=mix(t,vec3(.17,.17,.18),1.0-smoothstep(6.0,6.4,min(tz,tx)));" +
       "c=mix(c,t,smoothstep(rv-110.0,rv-150.0,p.y));" +
       "c=mix(c,vec3(.08,.11,.06),1.0-smoothstep(100.0,140.0,abs(p.y-rv)));" +
+      (EB ? "vec2 bu=(p-uBankB.xy)/uBankB.zw;if(bu.x>0.0&&bu.x<1.0&&bu.y>0.0&&bu.y<1.0){vec4 k=texture2D(uBank,bu);" +   // its plan: asphalt (car parks in rows of stalls, roads),
+        "c=mix(c,mix(vec3(.19,.19,.2),vec3(.24,.24,.25),n)*(1.0+.07*k.a*sin(p.y*.35)),k.r);" +
+        "c=mix(c,mix(vec3(.36,.35,.32),vec3(.45,.43,.39),n),k.g);c*=1.0-.42*k.b;}" : "") +                                       // yards, the buildings' shadows
       "float pk=smoothstep(" + (rowL - 18).toFixed(1) + "," + (rowL - 16.5).toFixed(1) + ",p.x)*smoothstep(" + (rowR + 18).toFixed(1) + "," + (rowR + 16.5).toFixed(1) + ",p.x)*smoothstep(18.3,18.9,p.y)*smoothstep(97.0,94.0,p.y);" +   // the park: a fresher lawn, mown in stripes
       "vec3 lawn=mix(vec3(.15,.23,.08),vec3(.2,.29,.1),n)*(1.0+.06*sign(sin(p.x*.55)));" +
       "c=mix(c,lawn,pk);" +
@@ -2479,7 +2530,10 @@ window.__zwdNashville.steps = function*(THREE, o){
         "float ap=1.0-smoothstep(.92,1.0,length((p-vec2(" + BOWL.x.toFixed(1) + "," + BOWL.z.toFixed(1) + "))/vec2(150.0,112.0)));" +
         "vec2 sn=p-vec2(" + NEWLOT.x.toFixed(1) + "," + NEWLOT.z.toFixed(1) + ");ap=max(ap,(1.0-smoothstep(" + (NEWLOT.hx - 4).toFixed(1) + "," + NEWLOT.hx.toFixed(1) + ",abs(sn.x)))*(1.0-smoothstep(" + (NEWLOT.hz - 4).toFixed(1) + "," + NEWLOT.hz.toFixed(1) + ",abs(sn.y))));" +   // and the new stadium's plaza
         "lotc=mix(lotc,mix(vec3(.5,.49,.46),vec3(.56,.55,.52),n),ap);" +
-        "c=mix(c,lotc,lm);" : "") +
+        "c=mix(c,lotc,lm);" +
+        "float hy=p.y-(" + HW.z.toFixed(1) + ");" +                                                   // I-24 (a Blender model): worn ground under the viaduct,
+        "c=mix(c,mix(vec3(.25,.24,.22),vec3(.31,.3,.27),n),1.0-smoothstep(" + (HW.half + 1).toFixed(1) + "," + (HW.half + 3).toFixed(1) + ",abs(hy)));" +
+        "c*=1.0-.42*smoothstep(" + (-HW.half - 32).toFixed(1) + "," + (-HW.half - 26).toFixed(1) + ",hy)*(1.0-smoothstep(" + (HW.half - 24).toFixed(1) + "," + (HW.half - 19).toFixed(1) + ",hy));" : "") +   // and its shadow, cast west by the low sun
       "vec2 fu=(p-uFootB.xy)/max(uFootB.zw,vec2(1e-3));" +
       "if(uFootB.z>0.0&&fu.x>-.02&&fu.x<1.02&&fu.y>-.02&&fu.y<1.02){" +
       "vec2 ts=normalize(vec2(-.62,.76))*.028/uFootB.zw;" +                                      // a short step toward the sun, in the mask's units
@@ -2630,12 +2684,12 @@ window.__zwdNashville.steps = function*(THREE, o){
     var ring = new THREE.LatheGeometry([new THREE.Vector2(118, 0), new THREE.Vector2(118, 30), new THREE.Vector2(112, 31), new THREE.Vector2(70, 6), new THREE.Vector2(66, 1)], 48);
     ring.scale(1.25, 1, 1); ring.translate(x, G, z); steel.geo(ring, C(0xC9C4B9));
     var field = new THREE.CircleGeometry(66, 32); field.rotateX(-Math.PI / 2); field.scale(1.25, 1, 1); field.translate(x, G + 1.2, z); steel.geo(field, C(0x4A7434));
-  })(-430, -590);
+  })(-430, -850);
   var plainMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7, metalness: .2, side: THREE.DoubleSide });
   scene.add(steel.mesh(plainMat));
   if (NEW) {                                                 // the landmarks: downtown's towers, the arena, the Capitol, First Avenue; the stadium
     var glassMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .35, envMapIntensity: .85, side: THREE.DoubleSide });
-    var MATS = { solid: plainMat, facade: towerMat, glass: glassMat, leaf: plainMat }, names = ["downtown", "stadium"];
+    var MATS = { solid: plainMat, facade: towerMat, glass: glassMat, leaf: plainMat }, names = ["downtown", "stadium"].concat(MODELS.models.highway ? ["highway"] : [], EB ? ["eastbank"] : []);
     for (var mi = 0; mi < names.length; mi++) {
       var parts = modelParts(names[mi]);
       for (var pj = 0; pj < parts.length; pj++) { var mm = new THREE.Mesh(parts[pj].geo, MATS[parts[pj].kind] || plainMat); mm.position.y = G; mm.frustumCulled = false; scene.add(mm); }
@@ -2677,7 +2731,8 @@ window.__zwdNashville.steps = function*(THREE, o){
   }
   for (i = 0; i < (fine ? 600 : 260); i++) { var bxr = (rnd() - .5) * 5000, bk = river(bxr) + (rnd() < .5 ? 1 : -1) * (100 + rnd() * 40); trees.push([bxr, bk, 4.5 + rnd() * 3]); }
   var dummy = new THREE.Object3D(), tint = new THREE.Color(), GONE = new THREE.Matrix4().makeScale(0, 0, 0);
-  if (NEW) { houses.forEach(function(list){ list.forEach(function(h){ if (inLot(h[0], h[1], 10)) h[4] = 1; }); }); }   // houses on the stadium's lot: counted as before, not shown
+  if (NEW) { houses.forEach(function(list){ list.forEach(function(h){ if (inLot(h[0], h[1], 10) || eastBank(h[1] - h[3] / 2, 70)) h[4] = 1; }); }); }   // houses on the stadium's lot, the East Bank, under I-24 or within 70 m east of it
+  // (the first houses stand about 100 m east of I-24's middle, as at Woodland Street): counted as before, not shown
   function prism(ends){   // a gable: the triangle (-1, 0) (1, 0) (0, 1) across, run along z from -.5 to .5: its two slopes, and its ends if asked
     var p = [], A = [-1, 0], B = [1, 0], T = [0, 1];
     function slope(a, b){ p.push(a[0], a[1], .5, b[0], b[1], .5, b[0], b[1], -.5, a[0], a[1], .5, b[0], b[1], -.5, a[0], a[1], -.5); }
@@ -2711,7 +2766,7 @@ window.__zwdNashville.steps = function*(THREE, o){
     if (rnd() < .6) trees.push([fx + 20 + rnd() * 20, fz + rnd() * 30, 5 + rnd() * 4]);
   }
   var lows = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), low.length);
-  low.forEach(function(b, i){ dummy.position.set(b[0], G + b[4] / 2, b[1]); dummy.scale.set(b[2], b[4], b[3]); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); lows.setMatrixAt(i, dummy.matrix);
+  low.forEach(function(b, i){ dummy.position.set(b[0], G + b[4] / 2, b[1]); dummy.scale.set(b[2], b[4], b[3]); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); lows.setMatrixAt(i, NEW && Math.abs(b[1] - HW.z) < HW.half + 4 + Math.max(b[2], b[3]) / 2 && Math.abs(b[0]) < 3600 ? GONE : dummy.matrix);   // none through I-24
     lows.setColorAt(i, tint.setHex([0xD8D2C6, 0xC9C5BE, 0xBFB6A6, 0xA9A49B, 0xD9CDB8][(rnd() * 5) | 0])); });
   scene.add(lows);
   function lump(detail, ox, oy, oz, r, k){   // one rounded, lumpy blob of leaves, darker underneath, shaded smooth (as a ball, not facet by facet)
@@ -2736,7 +2791,7 @@ window.__zwdNashville.steps = function*(THREE, o){
     var ms = geos.map(function(g, v){ var m = new THREE.InstancedMesh(g, leafMat, Math.max(1, Math.ceil((list.length - v) / geos.length))); m.count = Math.ceil((list.length - v) / geos.length); m.castShadow = true; return m; });
     var trunks = fine2 ? new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x3B2E24 }), Math.max(1, list.length)) : null;
     list.forEach(function(t, i){
-      var m = ms[i % ms.length], j = (i / ms.length) | 0, gone = inLot(t[0], t[1], t[2] + 3);
+      var m = ms[i % ms.length], j = (i / ms.length) | 0, gone = treeGone(t);
       dummy.position.set(t[0], G + t[2] * 1.7, t[1]); dummy.scale.set(t[2], t[2] * (.9 + rnd() * .25), t[2]); dummy.rotation.set(0, rnd() * 6.3, 0); dummy.updateMatrix(); m.setMatrixAt(j, gone ? GONE : dummy.matrix);
       m.setColorAt(j, tint.setHex(LEAF[rnd() < .07 ? 6 + ((rnd() * 2) | 0) : (rnd() * 6) | 0]));
       if (trunks) { dummy.position.set(t[0], G, t[1]); dummy.scale.set(t[2], t[2] * 1.3, t[2]); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); trunks.setMatrixAt(i, gone ? GONE : dummy.matrix); }
@@ -2744,6 +2799,15 @@ window.__zwdNashville.steps = function*(THREE, o){
     ms.forEach(function(m){ scene.add(m); });
     if (trunks) { trunks.count = list.length; trunks.castShadow = true; scene.add(trunks); }
   });
+  if (EB && EB.trees.length) {                               // the East Bank's car parks: young trees in rows down their medians (their own
+    var es = 1951, ernd = function(){ es = (es * 16807) % 2147483647; return (es - 1) / 2147483646; };   // random numbers, so nothing else moves)
+    var rows = new THREE.InstancedMesh(crowns[2], new THREE.MeshLambertMaterial({ vertexColors: true }), EB.trees.length); rows.castShadow = true;
+    EB.trees.forEach(function(t, i){
+      dummy.position.set(t[0], G + t[2] * 1.7, t[1]); dummy.scale.set(t[2], t[2] * (.9 + ernd() * .25), t[2]); dummy.rotation.set(0, ernd() * 6.3, 0); dummy.updateMatrix(); rows.setMatrixAt(i, dummy.matrix);
+      rows.setColorAt(i, tint.setHex(LEAF[(ernd() * 6) | 0]));
+    });
+    scene.add(rows);
+  }
 
   yield;
   // ---------- low hills all round the horizon ----------
@@ -4258,7 +4322,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     yield;
 
     // ---------- Nashville, the six houses, and their rooms (the "Nashville, 3D" and "Rooms, 3D" scripts) ----------
-    var P0 = new V3(70, 240, 700), TD = new V3(40, 70, -1350), DOWN = new V3(50, GROUND, -600), APP = new V3(0, .32, 1).normalize();   // the flight (see flyCam)
+    var P0 = new V3(70, 240, 700), TD = new V3(40, 70, -1550), DOWN = new V3(50, GROUND, -600), APP = new V3(0, .32, 1).normalize();   // the flight (see flyCam)
     var city = yield* window.__zwdNashville.steps(THREE, { renderer: renderer, ground: GROUND, win: WIN, row: ROW, glass: GLASS, mist: MIST, p0: P0, top: FLY.top, fine: Math.min(screen.width, screen.height) >= 700, models: cityModels });
     var houses = city.houses, maker = window.__zwdRooms(THREE, { renderer: renderer, fine: Math.min(screen.width, screen.height) >= 700, baked: function(i){ return roomData[i] || null; } }), rooms = [], lit = {};
     var wins = houses.map(function(h){ return new V3(h.win.x, h.win.y, h.win.z); });
