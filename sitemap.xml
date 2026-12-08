@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zengersdigital.com/</loc><lastmod>2026-11-27</lastmod></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+  <url><loc>https://zengersdigital.com/</loc><lastmod>2026-12-07</lastmod><image:image><image:loc>https://zengersdigital.com/media/zengers-digital-services-logo.png</image:loc></image:image></url>
   <url><loc>https://zengersdigital.com/examples.html</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://zengersdigital.com/work/black-industrial.html</loc><lastmod>2026-11-27</lastmod></url>
   <url><loc>https://zengersdigital.com/websites-for-landscapers.html</loc><lastmod>2026-11-15</lastmod></url>
