@@ -190,6 +190,10 @@ html.intro-on .intro.in-tall{--et:.95;--eh:1.9;--eo:50%}
 html.intro-logo-hidden .site-header .logo-lockup{opacity:0}   /* the header's own logo waits unseen until the opening's lands on it */
 .in-stars,.in-code,.in-plex{position:absolute;inset:0;width:100%;height:100%;display:block}
 .in-plex{pointer-events:none}
+/* The logo's reveal, rendered in Blender (resources/blender/scripts/build_logo_reveal.py): the first thing the opening
+   shows (Jason, 2026-12-07). The script sizes and places it (as large as it fits; in an upright window, as large as its
+   last frame fits across, wider than the window: hence max-width:none). Screen: its black is the opening's own, and the pointer's digits show through it. */
+.in-film{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:contain;mix-blend-mode:screen;pointer-events:none}
 .in-space{position:absolute;inset:0;opacity:0}   /* the stars and the Earth: there from the push forward on */
 .in-earth{position:absolute;left:calc(var(--ex,100vw) - 1.07*var(--eR,100vh));top:calc(var(--ey,50vh) - var(--et)*var(--eR,100vh));width:calc(.73*var(--eR,100vh));height:calc(var(--eh)*var(--eR,100vh));will-change:transform}
 .in-globe{position:absolute;inset:0;transform-origin:146.6% var(--eo);animation:inRoll 46s ease-in-out infinite alternate}   /* it tips a little about its own centre, as from an orbit */
@@ -1000,7 +1004,8 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
 <!-- ============================ THE OPENING ============================
      Shown only when the script in <head> adds "intro-on" (once a browser session). The homepage loads underneath; the
      opening's own script follows it here, so it runs as soon as this much of the page has arrived. Pictures (their
-     addresses are set by the script, so visitors who don't get the opening never fetch them): media/intro-z.webp (the
+     addresses are set by the script, so visitors who don't get the opening never fetch them): media/intro-reveal.webm
+     and .mp4 (the logo's reveal, a 9-second film rendered in Blender), media/intro-z.webp (the
      Z), media/intro-z-turn.webp (the Z turning, 40 frames rendered in Blender), media/intro-earth-*.webp (the Earth,
      rendered in Blender from NASA's Blue Marble pictures, which are in the public domain) and the header logo. -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="ZENGERS Digital Services, opening">
@@ -1010,6 +1015,7 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
   </div>
   <canvas class="in-code" aria-hidden="true"></canvas>
   <canvas class="in-plex" aria-hidden="true"></canvas>
+  <video class="in-film" muted playsinline disablepictureinpicture preload="none" aria-hidden="true"></video>
   <div class="in-z" aria-hidden="true">
     <img class="in-glow" alt="" width="774" height="485">
     <img class="in-mark" data-src="media/intro-z.webp" alt="" width="774" height="485">
@@ -1021,8 +1027,11 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
 </div>
 <script>
 /* The opening (styles: "the opening"; the <head> gate decides whether it plays). Four parts:
-   1. load:   the Z on black. If the page is still loading after a moment the Z turns, once at a time, until it has
-              loaded; either way it stays at least CFG.hold. Moving the pointer brings gray binary digits up near it.
+   1. load:   the logo's reveal (a film): the Z traced in gold and filled with navy glass, then its lettering. When it
+              ends, the Z's picture takes its Z's place and the lettering fades. Where the film can't play (or hasn't
+              started within CFG.film.start), the Z's picture alone, in the middle, as before the film. If the page is
+              still loading then, the Z turns, once at a time, until it has loaded (the Z alone stays at least
+              CFG.hold). Moving the pointer brings gray binary digits up near it.
    2. push:   the digits flare and rush past as the camera pushes into the black; the stars come forward out of it, the
               Earth comes in on the right, the Z flies to the top and its lettering wipes out beside it; the button comes up.
    3. space:  waiting for "Start the experience" (the stars twinkle; the Earth and the stars shift a little with the pointer).
@@ -1039,7 +1048,8 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
   if (!root.classList.contains("intro-on")) { intro.parentNode.removeChild(intro); return; }
   window.__zwdIntroAlive = true; clearTimeout(window.__zwdIntroSafe);
   var CFG = {
-    hold: 3000,          // ms the Z stays on black at least, from when it shows
+    film: { start: 3000, stall: 2000, after: 250, wait: 4000 },   // the reveal: ms it has to start playing in (or the Z alone instead), ms it can stall before the Z takes over, ms the Z then stays at least, and ms it then waits for the page at most
+    hold: 3000,          // ms the Z alone stays on black at least, from when it shows
     turnAfter: 700,      // ms before the Z starts turning, if the page is still loading then
     wait: 9000,          // ms on the loading screen at most, loaded or not
     turn: 1300,          // ms one turn of the Z takes
@@ -1056,10 +1066,12 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
   };
   var EARTH = { wide: "media/intro-earth-wide.webp", wide2: "media/intro-earth-wide-2x.webp", tall: "media/intro-earth-tall.webp" };
   var SHEET = { src: "media/intro-z-turn.webp", cols: 8, frames: 40 };
+  // The reveal's frame (px), the part its last frame fills across, and the Z's box in that frame (its centre and width: where the Z's picture lands on it exactly)
+  var FILM = { webm: "media/intro-reveal.webm", mp4: "media/intro-reveal.mp4", w: 1920, h: 1080, wide: [328, 1644], z: [960, 391.57, 735.12] };
   var $ = function(s){ return intro.querySelector(s); };
   var space = $(".in-space"), starsC = $(".in-stars"), earth = $(".in-earth"), earthImg = earth.querySelector("img"), codeC = $(".in-code"), plexC = $(".in-plex"),
       zbox = $(".in-z"), mark = $(".in-mark"), glow = $(".in-glow"), globe = $(".in-globe"), liveC = $(".in-live"), turnBox = $(".in-turn"), colsEl = $(".in-cols"), rowsEl = $(".in-rows"), sheet = $(".in-sheet"),
-      logo = $(".in-logo"), start = $(".in-start"), skipBtn = $(".in-skip");
+      logo = $(".in-logo"), start = $(".in-start"), skipBtn = $(".in-skip"), film = $(".in-film");
   var sx = starsC.getContext("2d"), cx = codeC.getContext("2d"), px = plexC.getContext("2d");
   var done = false, leaving = false, phase = "load", raf = 0, last = 0, W = 0, H = 0, DPR = 1, t0 = window.__zwdIntroT0 || performance.now(), shownAt = 0;
   var held = [];                                        // the page behind, kept out of the keyboard's and screen readers' way meanwhile
@@ -1116,7 +1128,7 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
     energy = new Float32Array(cols * rows); glyph = new Uint8Array(cols * rows); lit = false;
     for (var i = 0; i < glyph.length; i++) glyph[i] = Math.random() < .5 ? 1 : 0;
     cx.setTransform(DPR, 0, 0, DPR, 0, 0); cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = "500 " + Math.round(cw * 1.22) + "px " + FONT;
-    stamps(); makeStars();
+    stamps(); makeStars(); if (filmOn) fitFilm();
   }
   function place(){                                      // the logo at the top: on the header logo's own line, at its height (never under 34 px)
     var hl = document.querySelector(".site-header .logo-lockup"), hr = hl && hl.getBoundingClientRect(), ok = hr && hr.height > 8, h = ok ? Math.max(hr.height, 34) : 44;
@@ -1161,11 +1173,11 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
   function drawCode(dt){
     if (!lit) return;
     cx.clearRect(0, 0, W, H);
-    var any = false, k = Math.exp(-dt / CFG.fade), zr = zbox.offsetWidth, n = energy.length;
+    var any = false, k = Math.exp(-dt / CFG.fade), zr = zbox.offsetWidth, zx = zbox.offsetLeft, zy = zbox.offsetTop, n = energy.length;   // (the Z's box: its left and top are its centre)
     for (var i = 0; i < n; i++) {
       var e = energy[i]; if (e < .02) { if (e) energy[i] = 0; continue; }
       any = true; energy[i] = e * k; if (e > .45 && Math.random() < .03) glyph[i] ^= 1;
-      var x = (i % cols + .5) * cw, y = (Math.floor(i / cols) + .5) * chh, dx = x - W / 2, dy = y - H / 2, keep = clamp01((Math.sqrt(dx * dx + dy * dy) - zr * .6) / (zr * .45));   // none over the Z itself
+      var x = (i % cols + .5) * cw, y = (Math.floor(i / cols) + .5) * chh, dx = x - zx, dy = y - zy, keep =clamp01((Math.sqrt(dx * dx + dy * dy) - zr * .6) / (zr * .45));   // none over the Z itself
       if (keep <= 0) continue;
       cx.globalAlpha = e * keep * .62; cx.drawImage(stamp, glyph[i] ? stampW : 0, 0, stampW, stampH, x - cw / 2, y - chh / 2, cw, chh);
     }
@@ -1283,10 +1295,43 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
     try { var a = colsEl.animate(kc, { duration: CFG.turn }); rowsEl.animate(kr, { duration: CFG.turn }); a.onfinish = end; a.oncancel = end; } catch(e){ end(); return; }
     setTimeout(end, CFG.turn + 250);
   }
+  // The reveal film, and the Z's picture that takes over from it
+  var filmOn = false, handed = 0, filmT = -1, filmMoved = 0, markReady = false, glowReady = false;
+  function fitFilm(){                                    // as large as it fits; in an upright window, as large as its last frame fits across (its sweeps may reach past the sides). The Z's box goes where the film's Z is.
+    var s = Math.min(W / FILM.w, H / FILM.h), c = FILM.w / 2;
+    if (W < H) { s = Math.max(s, Math.min(H / FILM.h, .94 * W / (FILM.wide[1] - FILM.wide[0]))); c = (FILM.wide[0] + FILM.wide[1]) / 2; }
+    var l = W / 2 - c * s, t = (H - FILM.h * s) / 2, st = film.style;
+    st.left = l.toFixed(1) + "px"; st.top = t.toFixed(1) + "px"; st.width = (FILM.w * s).toFixed(1) + "px"; st.height = (FILM.h * s).toFixed(1) + "px";
+    zbox.style.setProperty("--iz", (FILM.z[2] * s).toFixed(2) + "px"); zbox.style.left = (l + FILM.z[0] * s).toFixed(2) + "px"; zbox.style.top = (t + FILM.z[1] * s).toFixed(2) + "px";
+  }
+  function showZ(){ shownAt = performance.now(); mark.classList.add("is-in"); try { mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); } catch(e){} }
+  function zAlone(){                                     // the film can't play here, or hasn't started in time: the Z's picture on its own, in the middle
+    if (!filmOn || handed) return; filmOn = false;
+    try { film.pause(); film.style.display = "none"; film.removeAttribute("src"); film.load(); } catch(e){}
+    zbox.style.removeProperty("--iz"); zbox.style.left = zbox.style.top = "";
+    if (glowReady) glow.classList.add("is-in");
+    if (markReady === true) showZ(); else if (markReady === "none") skip();
+  }
+  function handover(now){                                // the film's last frame: the Z's picture (the same Z, in the same place) takes over under a short cross-fade, and the lettering fades
+    handed = now; shownAt = now; mark.classList.add("is-in");
+    try {
+      mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+      film.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, easing: "ease-in-out", fill: "forwards" }).onfinish = function(){ film.pause(); film.style.display = "none"; };
+    } catch(e){ film.style.display = "none"; }
+  }
+  function filmTick(now){                                // while the film plays: it hands over when it ends, or once it has stalled for CFG.film.stall
+    var ft = film.currentTime;
+    if (!(ft > 0)) { if (now - t0 > CFG.film.start) zAlone(); return; }
+    if (ft !== filmT) { filmT = ft; filmMoved = now; }
+    if (film.ended || now - filmMoved > CFG.film.stall) {
+      if (markReady === true) handover(now); else if (markReady === "none" || now - filmMoved > CFG.film.stall + 3000) skip();
+    }
+  }
   function tick(now){
+    if (filmOn && !handed) { filmTick(now); return; }
     if (turning || !shownAt) { if (!shownAt && now - t0 > CFG.wait) skip(); return; }
-    var ready = allReady();
-    if ((ready || now - t0 > CFG.wait) && now - shownAt >= CFG.hold) { push(now); return; }
+    var ready = allReady(), late = handed ? now - handed > CFG.film.wait : now - t0 > CFG.wait;
+    if ((ready || late) && now - shownAt >= (handed ? CFG.film.after : CFG.hold)) { push(now); return; }
     if (!ready && now - shownAt >= CFG.turnAfter && sheetReady && now >= nextTurn) turn();
   }
 
@@ -1444,11 +1489,19 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
 
   // ---------- start ----------
   try {
+    var av1 = film.canPlayType && film.canPlayType('video/webm; codecs="av01.0.08M.08"') === "probably", mp4 = film.canPlayType && film.canPlayType("video/mp4");
+    filmOn = !!(av1 || mp4);
     layout();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hold); else hold();
     window.addEventListener("load", function(){ pageLoaded = true; });
-    mark.onload = function(){ shownAt = performance.now(); mark.classList.add("is-in"); try { mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" }); } catch(e){} }; mark.onerror = skip; mark.src = mark.getAttribute("data-src");
-    glow.onload = function(){ glow.classList.add("is-in"); }; glow.src = mark.getAttribute("data-src");
+    if (filmOn) {
+      film.muted = true; film.preload = "auto"; film.src = av1 ? FILM.webm : FILM.mp4;
+      var played = film.play(); if (played && played.then) played.then(null, function(){ zAlone(); });   // (refused: an iPhone in Low Power Mode, or a browser set never to play films by itself)
+      document.addEventListener("visibilitychange", function(){ filmMoved = performance.now(); });    // (a hidden tab pauses it: that isn't a stall)
+    }
+    mark.onload = function(){ (mark.decode ? mark.decode() : Promise.resolve()).then(null, function(){}).then(function(){ markReady = true; if (!filmOn) showZ(); }); };
+    mark.onerror = function(){ markReady = "none"; if (!filmOn) skip(); }; mark.src = mark.getAttribute("data-src");
+    glow.onload = function(){ glowReady = true; if (!filmOn) glow.classList.add("is-in"); }; glow.src = mark.getAttribute("data-src");
     logo.onload = logo.onerror = function(){ logoReady = true; }; logo.src = logo.getAttribute("data-src");
     var si = new Image(); si.onload = function(){ sheet.style.backgroundImage = "url(" + SHEET.src + ")"; turnBox.classList.add("is-warm"); (si.decode ? si.decode() : Promise.resolve()).then(function(){ sheetReady = true; }, function(){ sheetReady = true; }); }; si.src = SHEET.src;
     try { Promise.all([document.fonts.load("400 14px Michroma"), document.fonts.load("500 14px 'IBM Plex Mono'")]).then(function(){ fontReady = true; stamps(); }, function(){ fontReady = true; }); } catch(e){ fontReady = true; }
