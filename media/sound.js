@@ -344,7 +344,7 @@ root.ZWDMusic = { BPM: BPM, BAR: BAR, LOOP: LOOP, FORM: FORM.map(function (f) { 
 //   - the flights (down over Nashville, into and out of a house, house to house, the turn down to the pond): wind
 //     rushing past, rising and falling with the camera's speed;
 //   - About us: only the actions, the puzzle's last piece clicking in and the arrow hitting the bullseye;
-//   - the pond: real water, lapping when stirred, a plop when the water is clicked, a droplet for each key typed, the
+//   - the pond: real water, small bubbles when stirred (no lapping noise: it sounded like wind), a plop when the water is clicked, a droplet for each key typed, the
 //     odd drop falling, a splash when the message is sent.
 // On the site in media/sound.js (build.py, with controller.js); resources/sound/effects.html plays them over the music.
 //
@@ -511,24 +511,11 @@ function create(c, dest) {
       bubble(tt, rnd(700, 2200), 0.25 * (1 - (tt - t) / 1.4), rnd(0.03, 0.07), pan(rnd(-0.7, 0.7), b));
     }
   }
-  // stirring: a low lapping bed that follows the pointer's speed, sloshes, and small bubbles
-  var S = null, lastSlosh = 0;
+  // stirring: small bubbles, more as it's stirred faster (Jason, 2026-12-09: the low lapping noise under them sounded
+  // like wind, and it's gone; the site only calls this while the pointer is over the water itself)
   function stir(v, at) {
     var t = now(at); v = v > 0 ? Math.min(1, v) : 0;
-    if (!S) {
-      if (v < 0.01) return;
-      var s = c.createBufferSource(), fl = c.createBiquadFilter(), b = send(g(1, small), 0.25);
-      s.buffer = NB; s.loop = true; s.playbackRate.value = 0.7; fl.type = "bandpass"; fl.frequency.value = 420; fl.Q.value = 0.9;
-      S = { src: s, x: g(0, b), f: fl, b: b }; s.connect(fl); fl.connect(S.x); s.start(t);
-    }
-    S.x.gain.setTargetAtTime(0.28 * v, t, 0.08); S.f.frequency.setTargetAtTime(350 + 500 * v, t, 0.1);
-    if (v > 0.05 && t - lastSlosh > 0.12 && Math.random() < v * 0.35) {
-      lastSlosh = t; var d = rnd(0.25, 0.45);
-      noise(t, d * 0.35, d, 0.35 * v, "lowpass", rnd(500, 900), 1.2, S.b);
-    }
-    if (Math.random() < v * 0.18) bubble(t, rnd(500, 1300), 0.12 * (0.4 + v), rnd(0.03, 0.06), pan(rnd(-0.5, 0.5), S.b));
-    if (v < 0.01 && !S.stopping) { var w = S; w.stopping = true; w.src.stop(t + 0.8); setTimeout(function () { if (S === w) S = null; }, 900); }
-    else if (v >= 0.01 && S.stopping) { S = null; stir(v, at); }
+    if (v > 0.03 && Math.random() < v * 0.18) bubble(t, rnd(500, 1300), 0.12 * (0.4 + v), rnd(0.03, 0.06), pan(rnd(-0.5, 0.5), send(g(1, small), 0.25)));
   }
 
   return { start: start, wind: wind, puzzle: puzzle, arrow: arrow, stir: stir, plop: plop, drop: drop, drip: drip, splash: splash,

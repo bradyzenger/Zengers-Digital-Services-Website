@@ -3167,7 +3167,11 @@ window.__zwdNashville.steps = function*(THREE, o){
       pads.count = np; pads.instanceMatrix.needsUpdate = true; if (pads.instanceColor) pads.instanceColor.needsUpdate = true;
     }
     shape([ROW.x - 8, 23, ROW.x + 8, 32], 1.4, 1.4);          // a first shape, so it's built and drawn ready; the "Street" script sets it to the screen
-    return { shape: shape, uniforms: U, water: water, tick: tick, poke: poke, y: G + .07 };
+    function onWater(x, z){                                 // whether x, z (m) is on the water, not the bank or the lawn (for its sound)
+      var i = Math.floor((x - sim.x0) / sim.cs), j = Math.floor((z - sim.z0) / sim.cs);
+      return i >= 0 && j >= 0 && i < sim.nx && j < sim.nz && !!sim.mask[j * sim.nx + i];
+    }
+    return { shape: shape, uniforms: U, water: water, tick: tick, poke: poke, onWater: onWater, y: G + .07 };
   })();
 
   yield;
@@ -4780,7 +4784,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       if (!pondBox || mode !== "scroll" || pondAt(-track.getBoundingClientRect().top) <= 0) { lastPoke = null; return; }
       var p = pondPoint(x, y); if (!p) return;
       var now = performance.now(), L = lastPoke && now - lastPoke.t < 150 ? lastPoke : null;
-      var snd = window.__zwdSound;                         // its sound (media/sound.js): a plop for a click, a drop for a key, lapping as it's stirred
+      var snd = window.__zwdSound && city.pond.onWater(p.x, p.z) ? window.__zwdSound : null;   // its sound (media/sound.js), only over the water itself: a plop for a click, a drop for a key, small bubbles as it's stirred
       if (hard) { city.pond.poke(p.x, p.z, hard, .18); if (snd) { if (hard > .5) snd.plop(); else snd.drop(); } }
       else if (L) {                                        // a wake along the way it moved: the faster, the bigger
         var d = Math.hypot(p.x - L.p.x, p.z - L.p.z), n = Math.min(8, Math.ceil(d / .12));
