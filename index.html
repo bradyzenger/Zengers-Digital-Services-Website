@@ -1396,6 +1396,7 @@ fieldset.group > legend{font-family:var(--body);font-weight:600;font-size:var(--
   function decode(){
     if (done || leaving || phase === "decode" || start.style.visibility !== "visible") return;
     phase = "decode"; root.classList.add("intro-busy"); earth.style.transform = "";
+    try { if (window.__zwdSound) window.__zwdSound.experience(); } catch(e){}   // its sound: a deep hit, the digits ticking, a whoosh, then the music (media/sound.js, 2026-12-09)
     start.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }); start.style.pointerEvents = "none";
     if (codeAnim) codeAnim.cancel(); cx.clearRect(0, 0, W, H); px.setTransform(DPR, 0, 0, DPR, 0, 0); px.clearRect(0, 0, W, H);
     var now = performance.now(), br = start.getBoundingClientRect(), ir = intro.getBoundingClientRect(), ox = br.left - ir.left + br.width / 2, oy = br.top - ir.top + br.height / 2;
@@ -3062,7 +3063,7 @@ window.__zwdNashville.steps = function*(THREE, o){
       U.uTime.value = t;
       if (Math.random() < SIM.drops * dt) {                   // the odd drop, somewhere on the water
         for (var tries = 0; tries < 8; tries++) { var i = 1 + ((Math.random() * (sim.nx - 2)) | 0), j = 1 + ((Math.random() * (sim.nz - 2)) | 0);
-          if (sim.mask[j * sim.nx + i]) { poke(sim.x0 + (i + .5) * sim.cs, sim.z0 + (j + .5) * sim.cs, SIM.drop * (.5 + Math.random() * .5), .09); break; } }
+          if (sim.mask[j * sim.nx + i]) { poke(sim.x0 + (i + .5) * sim.cs, sim.z0 + (j + .5) * sim.cs, SIM.drop * (.5 + Math.random() * .5), .09); if (window.__zwdSound) window.__zwdSound.drip(); break; } }   // (drip: its sound, media/sound.js)
       }
       sim.acc = Math.min(sim.acc + dt, 4 / 60);
       var stepped = false;
@@ -4779,10 +4780,12 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       if (!pondBox || mode !== "scroll" || pondAt(-track.getBoundingClientRect().top) <= 0) { lastPoke = null; return; }
       var p = pondPoint(x, y); if (!p) return;
       var now = performance.now(), L = lastPoke && now - lastPoke.t < 150 ? lastPoke : null;
-      if (hard) city.pond.poke(p.x, p.z, hard, .18);
+      var snd = window.__zwdSound;                         // its sound (media/sound.js): a plop for a click, a drop for a key, lapping as it's stirred
+      if (hard) { city.pond.poke(p.x, p.z, hard, .18); if (snd) { if (hard > .5) snd.plop(); else snd.drop(); } }
       else if (L) {                                        // a wake along the way it moved: the faster, the bigger
         var d = Math.hypot(p.x - L.p.x, p.z - L.p.z), n = Math.min(8, Math.ceil(d / .12));
         for (var i = 1; i <= n && d > .01; i++) city.pond.poke(L.p.x + (p.x - L.p.x) * i / n, L.p.z + (p.z - L.p.z) * i / n, Math.min(.24, d * .8) / Math.sqrt(n), .14);
+        if (snd && d > .01) snd.stir(d / Math.max(.008, (now - L.t) / 1000) / 20);   // (20 m/s across the water is a quick sweep)
       }
       lastPoke = { p: p, t: now }; kick();
     }
@@ -4821,6 +4824,17 @@ window.__zwdCalm = window.__zwdCalm || (function(){
         }
         if (Math.abs(panTo - panX) > .002) panX += (panTo - panX) * Math.min(1, dt * 7); else panX = panTo;
         var s = -track.getBoundingClientRect().top, wasStreet = cur >= 1;
+        if (window.__zwdSound) {                                       // the flights' wind, as fast as the camera goes (media/sound.js; not the rise, which is the film's)
+          var wv = 0;
+          if (glideAnim && glideAnim.m !== moves.rise) {
+            var gu = Math.max(0, Math.min(1, (s - glideAnim.m.a) / (glideAnim.m.b - glideAnim.m.a))), gx = (gu - .45) / .55;
+            wv = glideAnim.m === moves.city ? (gu < .45 ? .55 + .45 * Math.sin(gu / .45 * Math.PI / 2) : 1 - gx * gx * (3 - 2 * gx)) : .45 * Math.sin(Math.PI * gu);   // Nashville: sets off moving, quickest under the clouds, slowing to land; the pond: a gentle turn
+          } else if (move) {                                           // in at a window, out, house to house
+            var wt = Math.max(0, Math.min(1, (now - move.t0) / move.d));   // (the frame's clock can read a hair before the move began)
+            wv = move.kind === "in" ? .85 * Math.pow(Math.sin(Math.PI * wt), 1.2) : .75 * Math.sin(Math.PI * wt);
+          }
+          window.__zwdSound.wind(wv);
+        }
         cur = curAt(s);
         var atStreet = mode === "scroll" && cur >= 1 && s <= streetEnd();
         var on = atStreet && !glideAnim;
@@ -6839,6 +6853,10 @@ window.__zwdCalm = window.__zwdCalm || (function(){
           if (now - lg.seenAt < 120) return true;                                     // (true: draw again next frame)
         }
         lg.t0 = now;
+        if (!still && window.__zwdSound) {                                           // its sound (media/sound.js, 2026-12-09): only the actions, the last piece clicking in and the arrow's hit
+          if (lg.puzzle) window.__zwdSound.puzzle(PUZZLE.timing.flash[0]);
+          if (lg.target) window.__zwdSound.arrow(TARGET.timing.fly[0], TARGET.timing.fly[1] - TARGET.timing.fly[0]);
+        }
       }
     }
     var C = lg.lock ? LOCKUP : lg.photo ? PHOTO : lg.puzzle ? PUZZLE : lg.target ? TARGET : LOGO, T = C.timing, t = warmOnly ? 0 : lg.at != null ? lg.at : still ? 60 : (performance.now() - lg.t0) / 1000;
@@ -7960,6 +7978,7 @@ var SITE = {
     postForm(SITE.INQUIRY_ENDPOINT, data).then(function(){
       qForm.reset();
       showStatus(qStatus, "ok", "<strong>Thanks, your question was sent.</strong> We’ll reply by email.");
+      if (window.__zwdSound && doc.querySelector(".pond-box")) window.__zwdSound.splash();   // on the pond: a splash (media/sound.js)
     }).catch(function(){
       showStatus(qStatus, "error", "<strong>Your question didn’t send.</strong> Check your connection and try again.");
     }).then(function(){ qBtn.disabled = false; qBtn.textContent = "Send question"; });
@@ -8398,5 +8417,7 @@ var SITE = {
   } catch(e){ if (window.console) console.warn("Fog: off", e); }
 })();
 </script>
+<!-- The site's music and sound effects, made in code (2026-12-09, Jason): see the comments in media/sound.js; built from resources/sound/. -->
+<script src="media/sound.js"></script>
 </body>
 </html>
