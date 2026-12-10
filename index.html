@@ -7442,7 +7442,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     a.glow = new THREE.Mesh(new THREE.TubeGeometry(a.path, SEG, 5, RS, false), new THREE.ShaderMaterial({
       uniforms:{uColor:{value:new V3(.95, .66, .22)}}, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
       vertexShader:"varying float vF;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vF=abs(dot(normalize(normalMatrix*normal),normalize(-mv.xyz)));gl_Position=projectionMatrix*mv;}",
-      fragmentShader:"uniform vec3 uColor;varying float vF;void main(){gl_FragColor=vec4(uColor*pow(vF,2.4),1.0);}"}));
+      fragmentShader:"uniform vec3 uColor;varying float vF;void main(){gl_FragColor=vec4(uColor*pow(max(vF,0.0),2.4),1.0);}"}));   // (max: with edge smoothing a glow edge pixel can read vF a hair below 0, and pow of that is not a number, which the finish turned black: rows of black dots along the line in Safari; Jason, 2026-12-09)
     a.core.frustumCulled = a.glow.frustumCulled = false;
     scene.add(a.core, a.glow);
     var dot = glowTex(128, function(u, v){ return ramp(Math.sqrt(u * u + v * v), [[0, 1], [.2, .6], [.5, .14], [1, 0]]); });
