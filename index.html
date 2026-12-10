@@ -2833,6 +2833,29 @@ window.__zwdNashville.steps = function*(THREE, o){
     var g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(P, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(N, 3)); g.setAttribute("color", new THREE.Float32BufferAttribute(Cc, 3)); return g; }
   var big = merge([lump(2, 0, 0, 0, .8, 0), lump(2, .45, -.12, .2, .62, 1.3), lump(2, -.38, -.05, -.3, .66, 2.9), lump(1, .05, .35, -.05, .55, 4.1)]);   // by the house: a fine cluster
   var crowns = [big, merge([lump(1, 0, 0, 0, .8, 0), lump(1, .45, -.12, .2, .62, 1.3), lump(1, -.38, -.05, -.3, .66, 2.9)]), lump(1, 0, 0, 0, 1, .7), lump(0, 0, 0, 0, 1, .7)];   // round about the house, near, further, far
+  // leafy crowns (2026-12-09, Jason: "leafy, like the film"; they were lumpy balls): the film forest's treatment, close up.
+  // Lit as one soft crown (each normal leans toward the crown's middle), clumps of leaves in light and dark (3D noise, in
+  // metres, so a big tree has more of them), a ragged outline (the edge, where the surface turns away, eaten by the same
+  // noise) and the inside of the crown, darker, through the gaps. Near trees get the full effect, far ones a little.
+  function leafy(mat){
+    mat.onBeforeCompile = function(sh){
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLeaf;varying float vLeafY;")
+        .replace("#include <beginnormal_vertex>", "#include <beginnormal_vertex>\nobjectNormal = normalize(mix(objectNormal, normalize(position * vec3(1.0, 1.25, 1.0) + vec3(0.0, 1e-4, 0.0)), .3));")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvLeafY = position.y;\n#ifdef USE_INSTANCING\nvLeaf = position * length(instanceMatrix[0].xyz) + vec3(mod(instanceMatrix[3].x, 97.0), 0.0, mod(instanceMatrix[3].z, 89.0));\n#else\nvLeaf = position * length(modelMatrix[0].xyz) + vec3(mod(modelMatrix[3].x, 97.0), 0.0, mod(modelMatrix[3].z, 89.0));\n#endif");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vLeaf;varying float vLeafY;\n" +
+          "float lh(vec3 p){p=fract(p*.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n" +
+          "float ln(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(lh(i),lh(i+vec3(1,0,0)),f.x),mix(lh(i+vec3(0,1,0)),lh(i+vec3(1,1,0)),f.x),f.y),mix(mix(lh(i+vec3(0,0,1)),lh(i+vec3(1,0,1)),f.x),mix(lh(i+vec3(0,1,1)),lh(i+vec3(1,1,1)),f.x),f.y),f.z);}\n")
+        .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" +
+          "float ld=length(vViewPosition),near=1.0-smoothstep(140.0,480.0,ld),fine=1.0-smoothstep(30.0,110.0,ld),lv=ln(vLeaf*9.0),lc=ln(vLeaf*1.7);" +   // (leaves only close up, where they're bigger than a pixel)
+          "float face=abs(dot(normal,vViewPosition/max(ld,1e-3)));" +
+          "float rim=mix(.5,lc*.45+ln(vLeaf*4.2)*.3+lv*.25,near);if(face<(.06+.5*rim)*(.35+.65*near))discard;" +   // the ragged outline: tufts of leaves and gaps at the edge
+          "float up=smoothstep(-.7,.9,vLeafY);" +                                                                      // lit on top, shaded under and inside
+          "diffuseColor.rgb*=(.62+.62*up)*mix(1.0,(.82+.3*smoothstep(.3,.75,lc))*mix(1.0,.72+.5*lv,fine),.3+.7*near);" +   // a few lighter clumps; leaf-sized specks close up
+"if(!gl_FrontFacing)diffuseColor.rgb*=.45;");                                                               // the inside, through the gaps
+    };
+    mat.customProgramCacheKey = function(){ return "leafy"; };
+    return mat;
+  }
   var LEAF = [0x4E6E34, 0x5A7B38, 0x68853F, 0x4A673A, 0x719046, 0x435E37, 0xAE8F40, 0xA06A3A];
   var trunkG = new THREE.CylinderGeometry(.07, .11, 1, 6); trunkG.translate(0, .5, 0);
   [0, 1, 2, 3].forEach(function(tier){
@@ -2840,7 +2863,7 @@ window.__zwdNashville.steps = function*(THREE, o){
     // near the six houses the crowns are the ones made in Blender (two shapes, turn about; soft shade baked between their
     // lumps), and each tree stands on a trunk; further off, and without the models, the simple lumps
     var fine2 = NEW && tier < 2 && MODELS.models["crown_a" + tier] && MODELS.models["crown_b" + tier];
-    var geos = fine2 ? [modelParts("crown_a" + tier)[0].geo, modelParts("crown_b" + tier)[0].geo] : [crowns[tier]], leafMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    var geos = fine2 ? [modelParts("crown_a" + tier)[0].geo, modelParts("crown_b" + tier)[0].geo] : [crowns[tier]], leafMat = leafy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }));
     var ms = geos.map(function(g, v){ var m = new THREE.InstancedMesh(g, leafMat, Math.max(1, Math.ceil((list.length - v) / geos.length))); m.count = Math.ceil((list.length - v) / geos.length); m.castShadow = true; return m; });
     var trunks = fine2 ? new THREE.InstancedMesh(trunkG, new THREE.MeshLambertMaterial({ color: 0x3B2E24 }), Math.max(1, list.length)) : null;
     list.forEach(function(t, i){
@@ -2854,7 +2877,7 @@ window.__zwdNashville.steps = function*(THREE, o){
   });
   if (EB && EB.trees.length) {                               // the East Bank's car parks: young trees in rows down their medians (their own
     var es = 1951, ernd = function(){ es = (es * 16807) % 2147483647; return (es - 1) / 2147483646; };   // random numbers, so nothing else moves)
-    var rows = new THREE.InstancedMesh(crowns[2], new THREE.MeshLambertMaterial({ vertexColors: true }), EB.trees.length); rows.castShadow = true;
+    var rows = new THREE.InstancedMesh(crowns[2], leafy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })), EB.trees.length); rows.castShadow = true;
     EB.trees.forEach(function(t, i){
       dummy.position.set(t[0], G + t[2] * 1.7, t[1]); dummy.scale.set(t[2], t[2] * (.9 + ernd() * .25), t[2]); dummy.rotation.set(0, ernd() * 6.3, 0); dummy.updateMatrix(); rows.setMatrixAt(i, dummy.matrix);
       rows.setColorAt(i, tint.setHex(LEAF[(ernd() * 6) | 0]));
@@ -2936,12 +2959,13 @@ window.__zwdNashville.steps = function*(THREE, o){
     var L = LOOK[i % LOOK.length], holes = [[x, WIN.y, WIN.w, WIN.h, "way"], [x + L.doorX, G + 1.35, 1.0, 1.9, "door"]].concat(L.win.map(function(w){ return [x + w[0], G + 1.6, .9, 1.5, w[1]]; }));
     var h = house({ x0: x - 3, x1: x + 3, z: ROW.z, d: 12, color: L.color, roof: L.roof, trim: L.trim, door: L.door, pitch: L.pitch, sid: L.sid, porch: L.porch, doorX: L.doorX, holes: holes });
     scene.add(h);
-    [-1, 1].forEach(function(s){ var b2 = new THREE.Mesh(crowns[2], new THREE.MeshLambertMaterial({ vertexColors: true, color: LEAF[(i * 2 + (s > 0 ? 1 : 0)) % 6] }));   // a shrub either side of the porch
+    [-1, 1].forEach(function(s){ var b2 = new THREE.Mesh(crowns[2], leafy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: LEAF[(i * 2 + (s > 0 ? 1 : 0)) % 6] })));   // a shrub either side of the porch
       b2.position.set(x + (L.porch.x || 0) + s * (L.porch.w / 2 + .75), G + .45, ROW.z + .7); b2.scale.set(.62, .5, .5); b2.castShadow = true; scene.add(b2); });
     return h;
   });
-  [[rowL - 5, ROW.z - 5, 4.4, 6.6], [rowR + 5.5, ROW.z - 4, 4.6, 6.8], [HX[1] + 4.5, ROW.z - 18, 3.6, 5.4], [HX[4] + 4.5, ROW.z - 19, 3.8, 5.6]].forEach(function(t){   // big trees at the ends of the row and behind it
-    var c = new THREE.Mesh(big, new THREE.MeshLambertMaterial({ vertexColors: true, color: LEAF[(rnd() * 6) | 0] })); c.position.set(t[0], G + t[3], t[1]); c.scale.setScalar(t[2]); c.castShadow = true; scene.add(c);
+  [[rowL - 5, ROW.z - 5, 4.4, 6.6], [rowR + 5.5, ROW.z - 4, 4.6, 6.8], [HX[1] + 4.5, ROW.z - 18, 3.6, 5.4], [HX[4] + 4.5, ROW.z - 19, 3.8, 5.6]].forEach(function(t, k){   // big trees at the ends of the row and behind it (with the models, the Blender crowns, leafy)
+    var cg = NEW && MODELS.models.crown_a0 && MODELS.models.crown_b0 ? modelParts(k % 2 ? "crown_b0" : "crown_a0")[0].geo : big;
+    var c = new THREE.Mesh(cg, leafy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: LEAF[(rnd() * 6) | 0] }))); c.position.set(t[0], G + t[3], t[1]); c.scale.setScalar(t[2]); c.castShadow = true; scene.add(c);
     var tr = new THREE.Mesh(new THREE.CylinderGeometry(.22, .32, t[3], 6), new THREE.MeshLambertMaterial({ color: 0x3B2E24 })); tr.position.set(t[0], G + t[3] / 2, t[1]); tr.castShadow = true; scene.add(tr);
   });
 
@@ -2983,7 +3007,7 @@ window.__zwdNashville.steps = function*(THREE, o){
   }
   for (i = 0; i < 26; i++) {                                 // low planting along the park's edge by the street
     var bx2 = rowL - 14 + i * ((rowR - rowL + 28) / 25) + (rnd() - .5) * 1.5;
-    var sb = new THREE.Mesh(crowns[3], new THREE.MeshLambertMaterial({ vertexColors: true, color: LEAF[(rnd() * 6) | 0] })); sb.position.set(bx2, G + .35, 18.6 + rnd() * .8); sb.scale.set(.9 + rnd() * .5, .4, .7);
+    var sb = new THREE.Mesh(crowns[3], leafy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, color: LEAF[(rnd() * 6) | 0] }))); sb.position.set(bx2, G + .35, 18.6 + rnd() * .8); sb.scale.set(.9 + rnd() * .5, .4, .7);
     if (Math.abs(bx2 - ROW.x) > 13) scene.add(sb);          // none in front of the pond: sidewalk, grass, then the water (the same random numbers drawn either way)
   }
 
