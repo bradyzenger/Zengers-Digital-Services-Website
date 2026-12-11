@@ -591,7 +591,7 @@ var CSS = [
   ".snd-ask p{margin:0 0 12px;font-weight:600;display:flex;align-items:center;gap:8px}",
   ".snd-ask .snd-pick{display:flex;gap:8px}",
   ".snd-ask button{flex:1;min-height:44px;border-radius:999px;font:600 var(--fs-md,15px) var(--body);cursor:pointer;border:1px solid rgba(14,24,34,.18);background:rgba(255,255,255,.7);color:var(--text)}",
-  ".snd-ask .snd-yes{background:var(--lamp,#F2B544);border-color:var(--lamp,#F2B544);color:var(--ink,#0E1822)}",
+  ".snd-ask .snd-yes{background:var(--lamp,#CA8A04);border-color:var(--lamp,#CA8A04);color:var(--ink,#0E1822)}",
   "@media (prefers-reduced-motion:reduce){.snd-ask{transition:none}}"
 ].join("\n");
 var toggles = [];
