@@ -175,18 +175,15 @@ p{margin:0}
 /* ---------- the opening (html.intro-on; its markup and script are at the top of <body>) ----------
    Black, white and gray until the page itself arrives (Jason, 2026-11-19). In order: the Z on black (a loading screen:
    the Z turns while the page loads, and moving the pointer brings gray binary code up out of the black); a push forward
-   into space, where the Earth comes in on the right and the Z goes to the top and gains its lettering; then "Start the
+   into space, where the Z's film comes in on the right and the Z goes to the top and gains its lettering; then "Start the
    experience", which decodes the screen into binary digits and opens the hero through a plexus (points joined by lines).
-   The script sets the sizes that depend on the window: --eR, --ex, --ey (the Earth's radius and its centre), --lh, --lt
-   (the logo's height and top, the header logo's own) and .in-tall (the tall picture of the Earth, for upright and
-   squarer windows). Timings and amounts are in CFG in the script. */
+   The script sets the sizes that depend on the window: --vw, --vx, --vy (the film's width and its centre), --lh, --lt
+   (the logo's height and top, the header logo's own). Timings and amounts are in CFG in the script. */
 .intro{display:none}
 html.intro-on{overflow:hidden;background:#000}   /* the page waits underneath, at its top; black also where a classic scrollbar keeps its gutter */
-html.intro-on:not(.intro-open){scrollbar-gutter:auto}   /* the opening has the whole window (no strip kept for a scrollbar, which would cut the Earth short); the strip comes back once the digits cover the screen, so the page is already at its own width when the plexus opens it */
+html.intro-on:not(.intro-open){scrollbar-gutter:auto}   /* the opening has the whole window (no strip kept for a scrollbar, which would cut the film short); the strip comes back once the digits cover the screen, so the page is already at its own width when the plexus opens it */
 html.intro-on .intro{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;
-  --iz:clamp(136px,22vmin,220px);                /* the Z's width on the loading screen */
-  --et:.6;--eh:1;--eo:60%}                       /* the Earth's picture: how far above its centre it starts and how tall it is (in radii), and its centre's height in it */
-html.intro-on .intro.in-tall{--et:.95;--eh:1.9;--eo:50%}
+  --iz:clamp(136px,22vmin,220px)}                /* the Z's width on the loading screen */
 html.intro-logo-hidden .site-header .logo-lockup{opacity:0}   /* the header's own logo waits unseen until the opening's lands on it */
 .in-stars,.in-code,.in-plex{position:absolute;inset:0;width:100%;height:100%;display:block}
 .in-plex{pointer-events:none}
@@ -194,13 +191,13 @@ html.intro-logo-hidden .site-header .logo-lockup{opacity:0}   /* the header's ow
    shows (Jason, 2026-12-07). The script sizes and places it (as large as it fits; in an upright window, as large as its
    last frame fits across, wider than the window: hence max-width:none). Screen: its black is the opening's own, and the pointer's digits show through it. */
 .in-film{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;object-fit:contain;mix-blend-mode:screen;pointer-events:none}
-.in-space{position:absolute;inset:0;opacity:0}   /* the stars and the Earth: there from the push forward on */
-.in-earth{position:absolute;left:calc(var(--ex,100vw) - 1.07*var(--eR,100vh));top:calc(var(--ey,50vh) - var(--et)*var(--eR,100vh));width:calc(.73*var(--eR,100vh));height:calc(var(--eh)*var(--eR,100vh));will-change:transform}
-.in-globe{position:absolute;inset:0;transform-origin:146.6% var(--eo);animation:inRoll 46s ease-in-out infinite alternate}   /* it tips a little about its own centre, as from an orbit */
-.in-globe img,.in-live{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;transition:opacity .6s ease}
-.in-live{opacity:0}                              /* the same Earth drawn live, turning (the "globe" part of the script): it takes over from the still picture once its maps have arrived */
-.in-globe.is-live .in-live{opacity:1}.in-globe.is-live img{opacity:0}
-@keyframes inRoll{from{transform:rotate(-1.1deg)}to{transform:rotate(1.1deg)}}
+.in-space{position:absolute;inset:0;opacity:0}   /* the stars and the Z's film: there from the push forward on */
+/* The Z's film (resources/z-film): a square, its first frame as a still picture, then the film itself drawn on the canvas */
+.in-show{position:absolute;left:calc(var(--vx,50vw) - var(--vw,80vh)/2);top:calc(var(--vy,50vh) - var(--vw,80vh)/2);width:var(--vw,80vh);height:var(--vw,80vh);will-change:transform}
+.in-show img,.in-show canvas{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none}
+.in-show canvas,.in-show.is-live img{opacity:0}
+.in-show.is-live canvas{opacity:1}
+.in-show video{position:absolute;left:50%;top:50%;width:2px;height:2px;max-width:none;opacity:.01}   /* only played here: the canvas shows it */
 /* The Z (the new logo's since 2026-12-11, in its colours for dark grounds, with no glow). Its box is the Z itself
    (intro-z.svg, 400 x 362.81); the turning frames (intro-z-turn.webp, 8 x 5 of them) are 1.12 times that. */
 .in-z{position:absolute;left:50%;top:50%;width:var(--iz);aspect-ratio:400/362.81;transform:translate(-50%,-50%);transform-origin:0 0;pointer-events:none}
@@ -1021,12 +1018,12 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
      Shown only when the script in <head> adds "intro-on" (once a browser session). The homepage loads underneath; the
      opening's own script follows it here, so it runs as soon as this much of the page has arrived. Pictures (their
      addresses are set by the script, so visitors who don't get the opening never fetch them): media/intro-z.svg (the
-     Z), media/intro-z-turn.webp (the Z turning, 40 frames rendered in Blender), media/intro-earth-*.webp (the Earth,
-     rendered in Blender from NASA's Blue Marble pictures, which are in the public domain) and the header logo. -->
+     Z), media/intro-z-turn.webp (the Z turning, 40 frames rendered in Blender), media/intro-zfilm* (the Z's film, 40
+     seconds, rendered in Blender, and its first frame) and the header logo. -->
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="ZENGERS Digital Services, opening">
   <div class="in-space" aria-hidden="true">
     <canvas class="in-stars"></canvas>
-    <div class="in-earth"><div class="in-globe"><img alt="" decoding="async"><canvas class="in-live"></canvas></div></div>
+    <div class="in-show"><img alt="" decoding="async"><video muted playsinline loop disablepictureinpicture preload="none" tabindex="-1"></video><canvas></canvas></div>
   </div>
   <canvas class="in-code" aria-hidden="true"></canvas>
   <canvas class="in-plex" aria-hidden="true"></canvas>
@@ -1046,13 +1043,13 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
               off since 2026-12-11 (Jason, "for now": it showed the old logo); its code waits for a new one
               (CFG.film.on, FILM). Moving the pointer brings gray binary digits up near it.
    2. push:   the digits flare and rush past as the camera pushes into the black; the stars come forward out of it, the
-              Earth comes in on the right, the Z flies to the top and its lettering wipes out beside it; the button comes up.
-   3. space:  waiting for "Start the experience" (the stars twinkle; the Earth and the stars shift a little with the pointer).
+              Z's film comes in on the right, the Z flies to the top and its lettering wipes out beside it; the button comes up.
+   3. space:  waiting for "Start the experience" (the stars twinkle; the film plays, looping; both shift a little with the pointer).
    4. decode: the screen turns into binary digits, spreading from the button, each as light as the picture was there
-              (so the Earth stays readable in digits); then a plexus of points and lines opens outward from the hero's
+              (so the film's Z stays readable in digits); then a plexus of points and lines opens outward from the hero's
               headline, each triangle clearing to show the page, while the logo flies to its place in the header.
-   Drawn on plain canvases (no 3D library); the Z's turn and the Earth are pictures rendered in Blender
-   (resources/blender/scripts/build_intro_mark.py and build_intro_earth.py). While it's up the page behind can't be
+   Drawn on plain canvases (no 3D library); the Z's turn and the Z's film were rendered in Blender
+   (resources/blender/scripts/build_intro_mark.py and resources/z-film). While it's up the page behind can't be
    scrolled or tabbed into. Esc or "Skip intro" ends it at once. If anything here fails, the page simply shows. */
 (function(){
   "use strict";
@@ -1067,7 +1064,6 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     wait: 9000,          // ms on the loading screen at most, loaded or not
     turn: 1300,          // ms one turn of the Z takes
     rest: 170,           // ms it rests between turns
-    spin: .7,            // degrees a second the Earth turns
     web: { gap: 74, reach: 290, drift: 9 },   // the space screen's plexus round the pointer: px between its points, how far from the pointer it shows, px a second the points drift
     cell: [11, 16],      // px a binary digit's cell is wide, smallest and largest (about 1% of the window between)
     reach: 150,          // px round the pointer where the digits come up
@@ -1077,14 +1073,14 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     mesh: [72, 118],     // px between the plexus's points, smallest and largest (about a 14th of the window between)
     open: 1.25           // px per ms the plexus opens outward
   };
-  var EARTH = { wide: "media/intro-earth-wide.webp", wide2: "media/intro-earth-wide-2x.webp", tall: "media/intro-earth-tall.webp" };
+  var SHOW = { still: "media/intro-zfilm.webp", webm: "media/intro-zfilm.webm", mp4: "media/intro-zfilm.mp4", type: 'video/webm; codecs="av01.0.12M.08"', w: 1440, h: 2160 };   // the Z's film: its first frame, and the film (AV1, and H.264 for the rest). Each frame: the picture on top, its cut-out (white where the Z is) at half size under it
   var ZIN = { x: .0019, y: .0082, w: .2531 };   // where the Z sits in the logo: its left, top and width, as shares of the logo's (resources/logo/make_logo.py prints them)
   var SHEET = { src: "media/intro-z-turn.webp", cols: 8, frames: 40 };
   // The reveal's frame (px), the part its last frame fills across, and the Z's box in that frame (its centre and width: where the Z's picture lands on it exactly)
   var FILM = { webm: "media/intro-reveal.webm", mp4: "media/intro-reveal.mp4", w: 1920, h: 1080, wide: [328, 1644], z: [960, 391.57, 735.12] };
   var $ = function(s){ return intro.querySelector(s); };
-  var space = $(".in-space"), starsC = $(".in-stars"), earth = $(".in-earth"), earthImg = earth.querySelector("img"), codeC = $(".in-code"), plexC = $(".in-plex"),
-      zbox = $(".in-z"), mark = $(".in-mark"), globe = $(".in-globe"), liveC = $(".in-live"), turnBox = $(".in-turn"), colsEl = $(".in-cols"), rowsEl = $(".in-rows"), sheet = $(".in-sheet"),
+  var space = $(".in-space"), starsC = $(".in-stars"), show = $(".in-show"), showImg = show.querySelector("img"), showV = show.querySelector("video"), showC = show.querySelector("canvas"), codeC = $(".in-code"), plexC = $(".in-plex"),
+      zbox = $(".in-z"), mark = $(".in-mark"), turnBox = $(".in-turn"), colsEl = $(".in-cols"), rowsEl = $(".in-rows"), sheet = $(".in-sheet"),
       logo = $(".in-logo"), start = $(".in-start"), skipBtn = $(".in-skip"), film = $(".in-film");
   var sx = starsC.getContext("2d"), cx = codeC.getContext("2d"), px = plexC.getContext("2d");
   var done = false, leaving = false, phase = "load", raf = 0, last = 0, W = 0, H = 0, DPR = 1, t0 = window.__zwdIntroT0 || performance.now(), shownAt = 0;
@@ -1095,7 +1091,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   function rng(seed){ return function(){ seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   function finish(){
-    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(window.__zwdIntroSafe);
+    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(window.__zwdIntroSafe); showEnd();
     root.classList.remove("intro-on", "intro-logo-hidden", "intro-busy", "intro-open");
     held.forEach(function(el){ el.inert = false; }); held = [];
     document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
@@ -1118,7 +1114,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   function hold(){ [].forEach.call(document.body.children, function(el){ if (el !== intro && !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) && !el.inert) { el.inert = true; held.push(el); } }); }
 
   // ---------- sizes that follow the window ----------
-  var geo = { R: 0, ex: 0, ey: 0 }, earthSrc = "", earthReady = false;
+  var showW = 0, showReady = false;
   var cw = 12, chh = 19, cols = 0, rows = 0, energy = new Float32Array(0), glyph = new Uint8Array(0), lit = false;
   var FONT = "'IBM Plex Mono', ui-monospace, Menlo, Consolas, monospace", stamp = document.createElement("canvas"), stampW = 0, stampH = 0;
   function stamps(){                                     // a 0 and a 1, drawn once: stamping them is far quicker than drawing text thousands of times a frame
@@ -1128,14 +1124,11 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   }
   function layout(){
     W = intro.clientWidth; H = intro.clientHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
-    var upright = W < H, u = Math.min(H, .5625 * W), tall = W / H < 1.58;
-    geo.R = upright ? Math.min(W, .46 * H) : 1.173 * u; geo.ex = W + (upright ? .45 * geo.R : .47 * u); geo.ey = upright ? .46 * H : .62 * H;   // the Earth: a bulge in from the right, clear of the middle column
-    intro.style.setProperty("--eR", geo.R.toFixed(1) + "px"); intro.style.setProperty("--ex", geo.ex.toFixed(1) + "px"); intro.style.setProperty("--ey", geo.ey.toFixed(1) + "px");
-    intro.classList.toggle("in-tall", tall);
-    var src = tall ? EARTH.tall : (window.devicePixelRatio || 1) > 1.3 || geo.R > 1000 ? EARTH.wide2 : EARTH.wide;   // (the smaller one is 950 px a radius)
-    if (src !== earthSrc) {
-      earthSrc = src; earthReady = false; earthImg.src = src;
-      (earthImg.decode ? earthImg.decode() : new Promise(function(ok, no){ earthImg.onload = ok; earthImg.onerror = no; })).then(function(){ if (earthSrc === src) { earthReady = true; globeStart(); } }, function(){ if (earthSrc === src) { earthReady = "none"; earth.style.display = "none"; } });   // (without it: the stars alone)
+    var up = W < H; showW = up ? Math.min(1.12 * W, H - 240) : Math.min(.9 * H, .58 * W);   // the film's square: on the right, a little past the window's edge (he runs off there); in an upright window across the middle, between the logo and the button
+    intro.style.setProperty("--vw", showW.toFixed(1) + "px"); intro.style.setProperty("--vx", (up ? W / 2 : W + 24 - showW / 2).toFixed(1) + "px"); intro.style.setProperty("--vy", (up ? .47 * H : .485 * H).toFixed(1) + "px");
+    if (!showImg.src) {
+      showImg.src = SHOW.still;
+      (showImg.decode ? showImg.decode() : new Promise(function(ok, no){ showImg.onload = ok; showImg.onerror = no; })).then(function(){ showReady = true; }, function(){ showReady = "none"; show.style.display = "none"; });   // (without it: the stars alone)
     }
     [starsC, codeC, plexC].forEach(function(c){ c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
     cw = Math.max(CFG.cell[0], Math.min(CFG.cell[1], Math.round(W * .0105))); chh = Math.round(cw * 1.6); cols = Math.ceil(W / cw); rows = Math.ceil(H / chh);
@@ -1198,73 +1191,60 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     cx.globalAlpha = 1; lit = any;
   }
 
-  // ---------- the Earth, turning: the still picture's own view, drawn live from two maps (NASA's land with NASA's clouds on it, baked by
-  // resources/test-tools/earthmap.py). One flat shape and one small program: for each pixel, where its line of sight meets the globe,
-  // what's on the map there once the globe has turned, lit by the sun, with the air's glow worked out as Blender's still has it
-  // (the numbers below are build_intro_earth.py's). Without WebGL, or until the maps arrive, the still picture stays. ----------
-  var GL = { ok: false, live: false, at: 0, near: null, far: null, gl: null, u: {} };
-  var VIEWG = { lat: 30, lon: -64, dist: 1.7, roll: -14, sun: [-.75, .4, .45], air: 1.03, box: [-170, -50, -10, 70] };
-  function globeStart(){                                 // fetch the maps (after the still picture has come, never in its way)
-    if (GL.near || !window.WebGLRenderingContext) return;
-    var small = geo.R * DPR < 1150, left = 2, got = function(){ if (!--left) GL.ok = true; };
-    GL.near = new Image(); GL.far = new Image(); GL.near.onload = GL.far.onload = got;
-    GL.near.src = small ? "media/intro-globe-near-small.webp" : "media/intro-globe-near.webp"; GL.far.src = "media/intro-globe-far.webp";
+  // ---------- the Z's film: fetched once the page itself has loaded, so it never holds anything up. Until it plays (or if it can't: no
+  // WebGL, or a phone in Low Power Mode) its first frame stands there as a still. Each frame is cut out with its own mask as it's
+  // drawn, so the stars show round the Z and never through it (a video file can't be see-through in every browser). ----------
+  var FV = { asked: false, ok: false, live: false, playing: false, fresh: true, at: -1, gl: null };
+  function showLoad(){
+    if (FV.asked || done || !window.WebGLRenderingContext || showReady === "none") return; FV.asked = true;
+    showFormat().then(function(ext){
+      if (done) return;
+      showV.muted = true; showV.preload = "auto"; showV.addEventListener("canplay", function(){ FV.ok = !FV.gl; });
+      showV.addEventListener("error", function(){ if (ext === "webm" && !done) { ext = "mp4"; showV.src = SHOW.mp4; showV.load(); if (FV.playing) showPlay(); } else showStill(); });   // (the other file, once)
+      showV.src = SHOW[ext]; showV.load();
+    });
   }
-  function globeMake(){                                  // the program and the maps onto the graphics chip: only between the opening's moves
-    GL.ok = false;
+  function showFormat(){                                 // the AV1 file where the browser says it plays it smoothly on a chip made for it; otherwise the H.264 one (as About us's clouds)
+    var mc = navigator.mediaCapabilities, no = function(){ return "mp4"; };
+    if (!mc || !mc.decodingInfo) return Promise.resolve("mp4");
     try {
-      var gl = liveC.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return;
-      var hp = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT); if (!hp || !hp.precision) return;
-      var vs = "attribute vec2 a; varying vec2 v; void main(){ v = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }";
-      var fs = [
-        "precision highp float; varying vec2 v;",
-        "uniform vec4 uBox, uMap; uniform vec3 uR, uU, uB, uSun; uniform float uD, uSpin, uAir, uPos[10], uVal[10]; uniform sampler2D uNear, uFar;",
-        "vec3 lin(vec3 c){ return pow(c, vec3(2.2)); }",
-        "void main(){",
-        "  vec2 p = vec2(mix(uBox.x, uBox.y, v.x), mix(uBox.z, uBox.w, v.y)) / sqrt(uD * uD - 1.);",     // the picture's place, in globe radii, to a slope of the line of sight
-        "  vec3 C = uB * uD, d = normalize(uR * p.x + uU * p.y - uB); float b = dot(C, d), cc = dot(C, C), h = b * b - cc + 1.;",
-        "  vec3 col = vec3(0.); float on = smoothstep(0., .0012, h);",
-        "  if (h > 0.) {",
-        "    vec3 P = C + d * (-b - sqrt(h)); float lon = degrees(atan(P.y, P.x)) - uSpin, lat = degrees(asin(clamp(P.z, -1., 1.)));",
-        "    lon = mod(lon + 180., 360.) - 180.;",
-        "    vec2 q = vec2((lon - uMap.x) / (uMap.y - uMap.x), (uMap.w - lat) / (uMap.w - uMap.z));",
-        "    float k = smoothstep(0., .03, q.x) * smoothstep(1., .97, q.x) * smoothstep(0., .03, q.y) * smoothstep(1., .97, q.y);",
-        "    vec3 alb = mix(lin(texture2D(uFar, vec2((lon + 180.) / 360., (90. - lat) / 180.)).rgb), lin(texture2D(uNear, clamp(q, 0., 1.)).rgb), k);",
-        "    col = alb * 1.146 * max(dot(P, uSun), 0.);",                                                  // the sun: Blender's 3.6, spread over a matt surface
-        "  }",
-        "  float ha = b * b - cc + uAir * uAir;",
-        "  if (ha > 0.) {",                                                                                // the shell of air: light only, most along the globe's edge and toward the sun
-        "    vec3 N = normalize(C + d * (-b - sqrt(ha))); float s = abs(dot(N, d)), r = uVal[9];",
-        "    for (int i = 0; i < 9; i++) if (s >= uPos[i] && s < uPos[i + 1]) r = mix(uVal[i], uVal[i + 1], (s - uPos[i]) / (uPos[i + 1] - uPos[i]));",
-        "    col += mix(vec3(.05, .2, 1.), vec3(.3, .58, 1.), r) * r * smoothstep(-.28, .42, dot(N, uSun)) * 1.5;",
-        "  }",
-        "  col *= 1.5; col = col * (1. + col / 9.) / (1. + col); col = pow(clamp(col, 0., 1.), vec3(1. / 2.2));",   // the still's exposure and soft shoulder, then to screen values
-        "  float a = max(on, max(col.r, max(col.g, col.b))); gl_FragColor = vec4(col, a);",
-        "}"].join("\n");
-      var mk = function(type, src){ var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
-      var pr = gl.createProgram(); gl.attachShader(pr, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link"); gl.useProgram(pr);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, "a"); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      var tex = function(unit, img, wrap){ gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
-        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); };
-      tex(0, GL.near, gl.CLAMP_TO_EDGE); tex(1, GL.far, gl.REPEAT);
-      var U = function(n){ return gl.getUniformLocation(pr, n); }, rad = Math.PI / 180, V = VIEWG, la = V.lat * rad, lo = V.lon * rad;
-      var B = [Math.cos(la) * Math.cos(lo), Math.cos(la) * Math.sin(lo), Math.sin(la)], R = [-B[1], B[0], 0], n = Math.hypot(R[0], R[1]); R = [R[0] / n, R[1] / n, 0];   // toward the camera; east (north crossed with it)
-      var Up = [B[1] * R[2] - B[2] * R[1], B[2] * R[0] - B[0] * R[2], B[0] * R[1] - B[1] * R[0]], c = Math.cos(V.roll * rad), sn = Math.sin(V.roll * rad);
-      var cross = function(a, b){ return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }, rot = function(x){ var k = cross(B, x); return [x[0] * c + k[0] * sn, x[1] * c + k[1] * sn, x[2] * c + k[2] * sn]; };   // leaned about the line of sight
-      R = rot(R); Up = rot(Up);
-      var S = [0, 1, 2].map(function(i){ return R[i] * V.sun[0] + Up[i] * V.sun[1] + B[i] * V.sun[2]; }), sl = Math.hypot(S[0], S[1], S[2]);
-      gl.uniform3fv(U("uR"), R); gl.uniform3fv(U("uU"), Up); gl.uniform3fv(U("uB"), B); gl.uniform3fv(U("uSun"), [S[0] / sl, S[1] / sl, S[2] / sl]); gl.uniform1f(U("uD"), V.dist); gl.uniform1f(U("uAir"), V.air);
-      gl.uniform4fv(U("uMap"), V.box); gl.uniform1i(U("uNear"), 0); gl.uniform1i(U("uFar"), 1);
-      var s0 = Math.sqrt(1 - 1 / (V.air * V.air));
-      gl.uniform1fv(U("uPos[0]"), [0, .45 * s0, .75 * s0, .94 * s0, s0, s0 + .02, s0 + .07, s0 + .16, s0 + .32, 1]); gl.uniform1fv(U("uVal[0]"), [0, .035, .2, .7, 1, .6, .3, .15, .07, .02]);
-      GL.gl = gl; GL.u = { box: U("uBox"), spin: U("uSpin") }; GL.live = true; GL.at = performance.now(); globeDraw(GL.at); globe.classList.add("is-live");
-    } catch(e){ if (window.console) console.warn("Opening: the still Earth stays,", e); GL.live = false; }
+      return Promise.race([mc.decodingInfo({ type: "file", video: { contentType: SHOW.type, width: SHOW.w, height: SHOW.h, bitrate: 500000, framerate: 30 } }).then(function(i){ return i.supported && i.smooth && i.powerEfficient ? "webm" : "mp4"; }, no),
+        new Promise(function(go){ setTimeout(go, 500, "mp4"); })]);
+    } catch(e){ return Promise.resolve("mp4"); }
   }
-  function globeDraw(now){
-    var gl = GL.gl, k = Math.min(DPR, 1.5), w = Math.max(2, Math.round(liveC.clientWidth * k)), h = Math.max(2, Math.round(liveC.clientHeight * k)), tall = intro.classList.contains("in-tall");
-    if (liveC.width !== w || liveC.height !== h) { liveC.width = w; liveC.height = h; }
-    gl.viewport(0, 0, w, h); gl.uniform4f(GL.u.box, -1.07, -.34, tall ? -.95 : -.4, tall ? .95 : .6); gl.uniform1f(GL.u.spin, CFG.spin * (now - GL.at) / 1000); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  function showMake(){                                   // its one small program: only between the opening's moves
+    FV.ok = false;
+    try {
+      var gl = showC.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true }); if (!gl) return;
+      var mk = function(type, src){ var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; }, pr = gl.createProgram();
+      gl.attachShader(pr, mk(gl.VERTEX_SHADER, "attribute vec2 a; varying vec2 v; void main(){ v = vec2(a.x * .5 + .5, .5 - a.y * .5); gl_Position = vec4(a, 0., 1.); }"));
+      gl.attachShader(pr, mk(gl.FRAGMENT_SHADER, ["precision mediump float; varying vec2 v; uniform sampler2D t;", "void main(){",
+        "  vec2 p = clamp(v, .002, .998); vec3 c = texture2D(t, vec2(p.x, p.y * 2. / 3.)).rgb;",
+        "  c *= smoothstep(.012, .045, max(c.r, max(c.g, c.b)));",                                             // (the video's black isn't quite black)
+        "  float m = clamp((texture2D(t, vec2(p.x * .5, (2. + p.y) / 3.)).g - .04) / .92, 0., 1.);",
+        "  gl_FragColor = vec4(c, m);", "}"].join("\n")));
+      gl.bindAttribLocation(pr, 0, "a"); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link"); gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function(f){ gl.texParameteri(gl.TEXTURE_2D, f, gl.LINEAR); }); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(function(f){ gl.texParameteri(gl.TEXTURE_2D, f, gl.CLAMP_TO_EDGE); });
+      showC.addEventListener("webglcontextlost", showStill);
+      FV.gl = gl; if (phase !== "load") showPlay();
+    } catch(e){ if (window.console) console.warn("Opening: the film's first frame stays,", e); showStill(); }
   }
+  function showPlay(){                                   // from the push forward on
+    if (!FV.gl || done) return; FV.playing = true;
+    if (showV.requestVideoFrameCallback) { var next = function(){ FV.fresh = true; if (!done) showV.requestVideoFrameCallback(next); }; showV.requestVideoFrameCallback(next); }
+    var p = showV.play(); if (p && p.then) p.then(null, function(){ if (!done && showV.paused) showStill(); });
+  }
+  function showDraw(force){
+    if (!FV.playing || showV.readyState < 2 || !showV.videoWidth) return;
+    var every = !showV.requestVideoFrameCallback; if (!force && (every ? showV.currentTime === FV.at : !FV.fresh)) return;
+    var gl = FV.gl, n = Math.min(Math.round(showW * DPR), showV.videoWidth); FV.fresh = false; FV.at = showV.currentTime;
+    if (showC.width !== n) { showC.width = showC.height = n; } gl.viewport(0, 0, n, n);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, showV); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!FV.live) { FV.live = true; show.classList.add("is-live"); }
+  }
+  function showStill(){ FV.ok = FV.live = FV.playing = false; show.classList.remove("is-live"); try { showV.pause(); } catch(e){} }
+  function showEnd(){ FV.playing = false; try { showV.pause(); showV.removeAttribute("src"); showV.load(); } catch(e){} }
 
   // ---------- the space screen's plexus: points drifting slowly everywhere, seen only round the pointer, joined to each other and to it ----------
   var web = null, ptr = { x: -1e4, y: -1e4, on: 0 };
@@ -1295,7 +1275,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
 
   // ---------- 1. load ----------
   var pageLoaded = document.readyState === "complete", logoReady = false, fontReady = false, sheetReady = false, turning = false, nextTurn = 0;
-  function allReady(){ return pageLoaded && !!earthReady && logoReady && fontReady && (!!window.__zwdFilmUp || !root.classList.contains("film-pic")); }
+  function allReady(){ return pageLoaded && !!showReady && logoReady && fontReady && (!!window.__zwdFilmUp || !root.classList.contains("film-pic")); }
   function turn(){                                       // one turn: the 40 frames, slow-fast-slow, stepped on the graphics chip (so the page's loading can't stall it)
     turning = true; zbox.classList.add("is-turning");
     var n = SHEET.frames, kc = [], kr = [];
@@ -1358,10 +1338,10 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     lit = true;
   }
   function push(now){
-    phase = "push"; pushAt = now; root.classList.add("intro-busy"); place();
+    phase = "push"; pushAt = now; root.classList.add("intro-busy"); place(); showPlay();
     codeAnim = codeC.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(3.4)", opacity: 0 }], { duration: 1150, delay: 260, easing: "cubic-bezier(.55,0,.9,.45)", fill: "forwards" });
     spaceOn = true; space.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 380, easing: "ease-out", fill: "forwards" });
-    earth.animate([{ transform: "translate(26%,5%) scale(1.32)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1750, delay: 480, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    show.animate([{ transform: "translate(26%,5%) scale(1.32)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1750, delay: 480, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
     var zr = zbox.getBoundingClientRect(), lr = logo.getBoundingClientRect(), s = lr.width * ZIN.w / zr.width;   // the Z's place in the logo
     logo.style.visibility = "visible";
     var fly = zbox.animate([{ transform: "translate(-50%,-50%)" }, { transform: "translate(-50%,-50%) translate(" + (lr.left + lr.width * ZIN.x - zr.left).toFixed(2) + "px," + (lr.top + lr.height * ZIN.y - zr.top).toFixed(2) + "px) scale(" + s.toFixed(5) + ")" }], { duration: 1150, delay: 520, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" });
@@ -1392,12 +1372,12 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     var c = i % cols, r = Math.floor(i / cols); cx.fillStyle = "#000"; cx.fillRect(c * cw, r * chh, cw + .5, chh + .5);
     cx.fillStyle = shade; cx.fillText(glyph[i] ? "1" : "0", (c + .5) * cw, (r + .5) * chh);
   }
-  function sample(){                                     // how bright the picture is in each digit's cell: the Earth, and the bigger stars
+  function sample(){                                     // how bright the picture is in each digit's cell: the film, and the bigger stars
     var n = cols * rows, lum = new Float32Array(n), i;
     try {
-      var c = document.createElement("canvas"); c.width = cols; c.height = rows; var x = c.getContext("2d"), er = earth.getBoundingClientRect(), ir = intro.getBoundingClientRect();
-      if (GL.live) { globeDraw(performance.now()); x.drawImage(liveC, (er.left - ir.left) / cw, (er.top - ir.top) / chh, er.width / cw, er.height / chh); }   // (drawn this instant, so the canvas still holds it)
-      else if (earthReady === true) x.drawImage(earthImg, (er.left - ir.left) / cw, (er.top - ir.top) / chh, er.width / cw, er.height / chh);
+      var c = document.createElement("canvas"); c.width = cols; c.height = rows; var x = c.getContext("2d"), er = show.getBoundingClientRect(), ir = intro.getBoundingClientRect();
+      if (FV.live) showDraw(true);                       // (drawn this instant, so the canvas still holds it)
+      if (showReady === true) x.drawImage(FV.live ? showC : showImg, (er.left - ir.left) / cw, (er.top - ir.top) / chh, er.width / cw, er.height / chh);
       var d = x.getImageData(0, 0, cols, rows).data;
       for (i = 0; i < n; i++) lum[i] = clamp01(((.2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2]) / 255 * d[i * 4 + 3] / 255 - .04) * 1.3);
     } catch(e){}
@@ -1407,7 +1387,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   }
   function decode(){
     if (done || leaving || phase === "decode" || start.style.visibility !== "visible") return;
-    phase = "decode"; root.classList.add("intro-busy"); earth.style.transform = "";
+    phase = "decode"; root.classList.add("intro-busy"); show.style.transform = "";
     try { if (window.__zwdSound) window.__zwdSound.experience(); } catch(e){}   // its sound: a deep hit, the digits ticking, a whoosh, then the music (media/sound.js, 2026-12-09)
     start.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }); start.style.pointerEvents = "none";
     if (codeAnim) codeAnim.cancel(); cx.clearRect(0, 0, W, H); px.setTransform(DPR, 0, 0, DPR, 0, 0); px.clearRect(0, 0, W, H);
@@ -1425,7 +1405,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
         if (s === 0) { if (t >= d.at[i]) { d.state[i] = 1; cell(i, "#fff"); } }                 // the front: white for a moment
         else if (t >= d.at[i] + 70) { d.state[i] = 2; d.left--; glyph[i] ^= Math.random() < .5 ? 1 : 0; cell(i, gray(d.lum[i])); }
       }
-    } else if (!d.covered) { d.covered = true; spaceOn = false; space.style.display = "none"; intro.style.background = "none"; root.classList.add("intro-open"); d.plexAt = now + 280; }   // all digits now: the stars, the Earth and the opening's own black can go (the digits' canvas is all that covers the page)
+    } else if (!d.covered) { d.covered = true; spaceOn = false; showEnd(); space.style.display = "none"; intro.style.background = "none"; root.classList.add("intro-open"); d.plexAt = now + 280; }   // all digits now: the stars, the film and the opening's own black can go (the digits' canvas is all that covers the page)
     if (plex) return;
     for (var k = Math.max(6, Math.round(n / 160)); k > 0; k--) { i = Math.floor(Math.random() * n); if (d.state[i] === 2) { glyph[i] ^= 1; cell(i, gray(d.lum[i])); } }   // a few keep changing
     if (d.covered && now >= d.plexAt) startPlexus(now);
@@ -1483,15 +1463,14 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     try {
       var dt = Math.min(64, now - (last || now)); last = now;
       par.x += (par.tx - par.x) * .06; par.y += (par.ty - par.y) * .06;
-      if (GL.ok && (phase === "load" || phase === "space")) globeMake();          // (never during a move: the maps' upload takes a moment)
-      if (GL.live && spaceOnOrLoad()) globeDraw(now);
+      if (FV.ok && (phase === "load" || phase === "space")) showMake();           // (never during a move)
+      if (FV.playing) showDraw();
       if (phase === "load") { drawCode(dt); tick(now); }
       else if (phase === "push") { var t = now - pushAt; if (t < 600) { flare(now); drawCode(dt); } warp = 1 - ease3(clamp01((t - 300) / 1800)); drawStars(now); }
-      else if (phase === "space") { par.k = clamp01((now - spaceAt) / 700); drawStars(now); webDraw(dt, par.k); earth.style.transform = "translate(" + (-par.x * par.k * 18).toFixed(2) + "px," + (-par.y * par.k * 12).toFixed(2) + "px)"; }
+      else if (phase === "space") { par.k = clamp01((now - spaceAt) / 700); drawStars(now); webDraw(dt, par.k); show.style.transform = "translate(" + (-par.x * par.k * 18).toFixed(2) + "px," + (-par.y * par.k * 12).toFixed(2) + "px)"; }
       else if (phase === "decode") { if (spaceOn) drawStars(now); stepDecode(now); stepPlexus(now); }
     } catch(e){ if (window.console) console.warn("Opening: stopped,", e); skip(); }
   }
-  function spaceOnOrLoad(){ return phase === "load" || phase === "push" || phase === "space" || (phase === "decode" && spaceOn); }
   function onResize(){
     if (done) return;
     var dw = Math.abs(intro.clientWidth - W), dh = Math.abs(intro.clientHeight - H); if (dw < 1 && dh < 1) return;
@@ -1506,7 +1485,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     filmOn = CFG.film.on && !!(av1 || mp4);
     layout();
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hold); else hold();
-    window.addEventListener("load", function(){ pageLoaded = true; });
+    window.addEventListener("load", function(){ pageLoaded = true; }); if (pageLoaded) showLoad(); else { window.addEventListener("load", showLoad); setTimeout(showLoad, 4000); }
     if (filmOn) {
       film.muted = true; film.preload = "auto"; film.src = av1 ? FILM.webm : FILM.mp4;
       var played = film.play(); if (played && played.then) played.then(null, function(){ zAlone(); });   // (refused: an iPhone in Low Power Mode, or a browser set never to play films by itself)
