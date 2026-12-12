@@ -176,14 +176,16 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 @media (max-width:520px){
   .site-header .logo-lockup{max-height:30px}
   .site-header .menu-btn,.site-header .hdr-price{width:46px;padding:0;justify-content:center;font-size:0;gap:0}   /* just the icon on a phone; its name stays for screen readers */
-  .site-header .header-cta{padding:0 14px;gap:6px;font-size:14px;white-space:nowrap}
+  .site-header .hdr-price{width:56px;flex-direction:column;gap:2px;font-size:11px;line-height:1}   /* the $ with its word under it (2026-12-11) */
+  .site-header .hdr-price .hb-ic{width:17px;height:17px}
+  .site-header .header-cta{padding:0 12px;gap:5px;font-size:14px;white-space:nowrap}
   .site-header .header-cta .hb-ic{width:18px;height:18px}
-  .site-header .header-inner{gap:8px}
+  .site-header .header-inner{gap:6px}
 }
 @media (max-width:380px){
-  .site-header .header-inner{gap:8px}
+  .site-header .header-inner{gap:6px}
   .site-header .logo-lockup{max-height:26px}
-  .site-header .header-cta{padding:0 12px}
+  .site-header .header-cta{padding:0 10px}
 }
 .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 /* the case study's picture of the live site (same frame as Recent work on examples.html) */

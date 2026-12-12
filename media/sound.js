@@ -592,6 +592,11 @@ var CSS = [
   ".snd-ask .snd-pick{display:flex;gap:8px}",
   ".snd-ask button{flex:1;min-height:44px;border-radius:999px;font:600 var(--fs-md,15px) var(--body);cursor:pointer;border:1px solid rgba(14,24,34,.18);background:rgba(255,255,255,.7);color:var(--text)}",
   ".snd-ask .snd-yes{background:var(--lamp,#CA8A04);border-color:var(--lamp,#CA8A04);color:var(--ink,#0E1822)}",
+  // on a phone, a slim bar at the bottom instead, clear of the headings and "Back to the street"; the buttons that live down there move up over it
+  "@media (max-width:620px){.snd-ask{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);left:12px;right:12px;width:auto;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;transform:translateY(8px)}",
+  " .snd-ask p{flex:1;margin:0;font-size:var(--fs-sm,13.5px);line-height:1.25;text-wrap:balance}.snd-ask p .snd-ic{display:none}",
+  " .snd-ask .snd-pick{flex:none;gap:6px}.snd-ask button{flex:none;padding:0 13px;font-size:var(--fs-sm,13.5px);white-space:nowrap}",
+  " html.snd-asking .skip-film,html.snd-asking .ab-skip,html.snd-asking .ab-glassctl,html.snd-asking .st-pager{translate:0 -62px}}",
   "@media (prefers-reduced-motion:reduce){.snd-ask{transition:none}}"
 ].join("\n");
 var toggles = [];
@@ -624,18 +629,19 @@ function controls() {
 var ask = null, askT = 0;
 function showAsk() {
   if (pref !== null || ask || get(ASKED, true)) return;
+  if (matchMedia("(max-height:480px) and (min-width:521px)").matches) return;   // a phone on its side: no room for the question, and the speaker button is in the header
   put(ASKED, "1", true);                                  // ignored, it goes away and isn't asked again this visit
   ask = document.createElement("div"); ask.className = "snd-ask"; ask.setAttribute("role", "region"); ask.setAttribute("aria-label", "Sound");
   ask.innerHTML = "<p>" + ICON + "Play the site’s music and sound?</p><div class=\"snd-pick\"><button type=\"button\" class=\"snd-yes\">Sound on</button><button type=\"button\" class=\"snd-no\">No thanks</button></div>";
   ask.querySelector(".snd-yes").addEventListener("click", function () { setPref("on"); });
   ask.querySelector(".snd-no").addEventListener("click", function () { setPref("off"); });
-  document.body.appendChild(ask);
+  document.body.appendChild(ask); root.classList.add("snd-asking");
   requestAnimationFrame(function () { requestAnimationFrame(function () { if (ask) ask.classList.add("is-in"); }); });
   askT = setTimeout(hideAsk, 15000);
 }
 function hideAsk() {
   clearTimeout(askT); if (!ask) return;
-  var a = ask; ask = null; a.classList.remove("is-in");
+  var a = ask; ask = null; a.classList.remove("is-in"); root.classList.remove("snd-asking");
   setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 260);
 }
 
