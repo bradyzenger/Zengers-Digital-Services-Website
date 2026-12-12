@@ -5347,7 +5347,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
 
 <script>
 /* About: the six headings and paragraphs of About us, in liquid glass letters over a looping video of clouds at sunset
-   (media/about-clouds-wide.mp4, or -tall.mp4 on a tall screen; the stills media/about-clouds-wide.webp and -tall.webp
+   (media/about-clouds-wide.webm or .mp4, or -tall on a tall screen; the stills media/about-clouds-wide.webp and -tall.webp
    show until it plays). The clouds were rendered frame by frame on Brady's Mac (2026-11-04) and loop without a seam.
    The glass is Glisse's lens (glisse.kelvinzhang.com, github.com/0kzh/glisse, MIT licence, Copyright (c) 2026 Kelvin
    Zhang): a squircle-shaped rim, light bent through it as through glass with an index of 1.5 (Snell's law), red, green
@@ -5478,8 +5478,25 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     var k = shape();
     if (posterFor !== k) { posterFor = k; poster = new Image(); poster.onload = ask; poster.src = "media/about-clouds-" + k + ".webp"; stage.style.backgroundImage = "url(media/about-clouds-" + k + ".webp)"; }
     if (calm || loaded === k) return;
-    loaded = k; video.src = "media/about-clouds-" + k + ".mp4"; video.load(); watch();
+    loaded = k;
+    format(k).then(function(ext){ if (loaded === k) source(k, ext); });
+  }
+  function source(k, ext){
+    video.onerror = ext === "webm" ? function(){ source(loaded, "mp4"); } : null;
+    video.src = "media/about-clouds-" + k + "." + ext; video.load(); watch();
     ask();                                             // it starts playing once the section is showing (place)
+  }
+  // which file (since 2026-12-11, for a smaller download): the AV1 one (about 0.5 MB) where the browser says it plays it
+  // smoothly and without working the processor hard (a chip made for it); otherwise the 720p H.264 one (about 0.8 MB)
+  function format(k){
+    var w = k === "wide", mc = navigator.mediaCapabilities, no = function(){ return "mp4"; };
+    if (!mc || !mc.decodingInfo) return Promise.resolve("mp4");
+    try {
+      return Promise.race([
+        mc.decodingInfo({ type: "file", video: { contentType: 'video/webm; codecs="av01.0.08M.08"', width: w ? 1920 : 1080, height: w ? 1080 : 1920, bitrate: 250000, framerate: 24 } })
+          .then(function(i){ return i.supported && i.smooth && i.powerEfficient ? "webm" : "mp4"; }, no),
+        new Promise(function(go){ setTimeout(go, 500, "mp4"); })]);
+    } catch(e){ return Promise.resolve("mp4"); }
   }
   function play(){ if (!calm && loaded) { var p = video.play(); if (p && p.catch) p.catch(function(){}); } }
   new IntersectionObserver(function(es){ near = es[es.length - 1].isIntersecting; if (near) { load(); loadFonts(); } }, { rootMargin: "150% 0px" }).observe(sec);
