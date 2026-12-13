@@ -603,10 +603,22 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
   .hc-cap{font-size:var(--fs-sm);line-height:1.35}
   .hc-cap span{display:block}.hc-cap i{display:none}
 }
-@media (max-width:1023px) and (max-height:700px),(max-width:374px) and (max-height:790px){   /* short screens: the words alone */
+@media (max-width:600px) and (min-height:626px) and (max-height:700px){   /* an iPhone with Safari's bars showing (about 630 to 680 px are left): a smaller card, and the words closer together to make room for it */
+  .hero-cred{grid-template-columns:112px auto;gap:12px;margin-bottom:12px;padding:5px 14px 5px 5px;border-radius:15px}
+  .hc-cap{font-size:var(--fs-xs)}
+  .hero-block .hero-lede{margin-top:14px}
+  .hero-block .hero-actions{margin-top:20px;row-gap:8px}
+}
+@media (max-width:600px) and (min-height:626px) and (max-height:645px){.hero-cred{grid-template-columns:96px auto}.hero-block .hero-actions{margin-top:18px}}
+@media (min-width:601px) and (max-width:1023px) and (max-height:700px),(max-width:600px) and (max-height:625px),(max-width:374px) and (max-height:676px){   /* the shortest screens: the words alone */
   .hero-cred{display:block;margin-bottom:9px;padding:0;border:0;background:none}
   .hc-pics,.hc-next{display:none}
   .hc-cap{font-size:var(--fs-xs);line-height:1.25}
+}
+@media (min-width:360px) and (max-width:600px) and (max-height:625px){   /* an iPhone SE in Safari: the price beside See examples, so the words clear the header */
+  .hero-block .hero-lede{margin-top:14px}
+  .hero-block .hero-actions{margin-top:20px;row-gap:8px}
+  .hero-block .hero-price{margin:0 0 0 4px}
 }
 @media (max-width:1023px) and (max-height:480px){.hero-cred{display:none}}
 @media (prefers-reduced-motion:reduce){.hc-p,.hc-p.is-in{transition:none}}
