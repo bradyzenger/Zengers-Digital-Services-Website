@@ -562,6 +562,17 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 .skip-film{position:absolute;right:var(--gutter);bottom:18px;bottom:calc(18px + 100lvh - 100svh);display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(238,241,238,.5);border-radius:999px;background:rgba(14,24,34,.46);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--on-dark);font:600 var(--fs-md)/1 var(--body);text-decoration:none}   /* a frosted button (2026-12-11, site critic; it was a small underlined link) */
 .skip-film:hover{border-color:var(--on-dark);background:rgba(14,24,34,.66)}
 
+html.film-wait .skip-film{opacity:0}
+.skip-film:focus-visible{opacity:1!important}   /* it fades in as the film gets going (updateBeats); the keyboard finds it from the start */
+/* the invitation to scroll, under the hero's buttons (2026-12-13; it replaced a "Skip the interactive intro" button there) */
+.film-go{position:absolute;left:0;top:100%;margin-top:20px;display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;border:0;background:none;color:var(--on-dark);font:600 var(--fs-md)/1 var(--body);white-space:nowrap;cursor:pointer}
+.film-go i{font-style:normal;color:var(--lamp);animation:film-go 2.4s ease-in-out infinite}
+.film-go:hover{color:var(--lamp)}
+.film-go:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
+@keyframes film-go{0%,100%{transform:translateY(-2px)}50%{transform:translateY(3px)}}
+@media (max-width:600px){.film-go{margin-top:8px}}
+@media (prefers-reduced-motion:reduce){.film-go i{animation:none}}
+
 /* Jason's hero, from Blueline's “Try 2” (2026-12-12) */
 .hero-title span,.hero-lede b,.hero-lede span{display:block}
 @media (min-width:601px){
@@ -634,7 +645,7 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 .film.is-static{height:auto}
 .film.is-static .film-stage{position:relative;height:auto;min-height:100vh;overflow:hidden}
 .film.is-static .film-scrim{background:linear-gradient(rgba(14,24,34,.6),rgba(14,24,34,.9))}
-.film.is-static .film-meter,.film.is-static .skip-film,.film.is-static .scroll-hint{display:none}
+.film.is-static .film-meter,.film.is-static .film-go,.film.is-static .skip-film,.film.is-static .scroll-hint{display:none}
 .film.is-static .film-copy{position:relative;padding-block:calc(var(--header-h) + env(safe-area-inset-top,0px) + 72px) 80px}
 .film.is-static .film-copy .wrap{min-height:0;display:grid;gap:48px}
 .film.is-static .beats{display:grid;gap:28px}
@@ -1709,6 +1720,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
             <p class="hc-cap"><span>Backed by ZENGERS</span><i aria-hidden="true"> • </i><span>Serving businesses since 1951</span></p>
             <button class="hc-next" type="button" aria-label="Next picture"></button>
           </div>
+          <button class="film-go" type="button">Scroll to start the sunrise <i aria-hidden="true">↓</i></button>
         </div>
 
         <!-- The three moments, layered over the film as live text -->
@@ -1726,7 +1738,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     </div>
 
     <button class="sign-btn" type="button" aria-label="Light up the trail sign" hidden></button><span class="sr-only sign-said" role="status"></span>
-    <a class="skip-film" href="#about">Skip the interactive intro ↓</a>
+    <a class="skip-film" href="#about" aria-label="Jump ahead to About us">Jump ahead ↓</a>
   </div>
 </section>
 
@@ -8590,7 +8602,7 @@ var SITE = {
       el.style.pointerEvents = o < 0.5 ? "none" : "auto";
     });
     scrim.style.opacity = rise ? (1 - ease(rise, 0, 0.5)).toFixed(3) : "";
-    if (skipFilm) { skipFilm.style.opacity = rise ? (0.85 * away).toFixed(3) : ""; skipFilm.style.visibility = away < 0.02 ? "hidden" : ""; }
+    if (skipFilm) { var sk = ease(p, 0.11, 0.15) * (rise ? 0.85 * away : 1); skipFilm.style.opacity = sk.toFixed(3); skipFilm.style.pointerEvents = sk < 0.5 ? "none" : ""; skipFilm.style.visibility = away < 0.02 ? "hidden" : ""; }   // (not on the first screen: it comes once the film is moving)
     if (!meter) return;                // the stage meter was removed from the hero on 2026-10-20
     meter.style.opacity = (1 - ease(p, 0.80, 0.9)).toFixed(3);
     var stage = p < 0.36 ? 1 : p < 0.58 ? 2 : p < 0.79 ? 3 : 4;
@@ -8616,6 +8628,19 @@ var SITE = {
   }
   function requestFrame(){ if (!rafId) rafId = win.requestAnimationFrame(tick); }
   function onScroll(){ target = readProgress(); requestFrame(); }
+
+  // "Scroll to start the sunrise", pressed: the page scrolls on to the film's first sentence by itself
+  var go = film.querySelector(".film-go");
+  if (go) go.addEventListener("click", function(){
+    var r = film.getBoundingClientRect(), span = r.height - filmStage.offsetHeight - (+film.dataset.tail || 0), from = win.scrollY, to = from + r.top + span * .21, t0 = 0, off = false;
+    function stop(){ off = true; ["wheel", "touchstart", "keydown"].forEach(function(e){ win.removeEventListener(e, stop); }); }
+    ["wheel", "touchstart", "keydown"].forEach(function(e){ win.addEventListener(e, stop, { passive: true }); });   // the visitor's own scrolling takes over at once
+    win.requestAnimationFrame(function step(now){
+      if (off) return; t0 = t0 || now; var k = Math.min(1, (now - t0) / 3200);
+      win.scrollTo({ top: from + (to - from) * (k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k)), behavior: "instant" });
+      if (k < 1) win.requestAnimationFrame(step); else stop();
+    });
+  });
 
   /* ---- start ---- */
   if (!SITE.SHOW_TEMP_TAG && tempTag) tempTag.hidden = true;
