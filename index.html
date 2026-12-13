@@ -572,6 +572,45 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 @media (max-width:600px){.film:not(.is-static) .hero-block{bottom:calc(132px - clamp(40px,9vh,96px))}}   /* phones: the longer skip button clears the price, also while the sound question's bar lifts it 62 px */
 @media (max-width:600px) and (max-height:660px){.hero-block .hero-title{font-size:36px}}   /* the smallest phones: clear of the header */
 
+/* The ZENGERS card in the hero (Jason's design, 2026-12-13). From 1024 px it stands right of the words, near the window's
+   edge; below that it's a slim strip over the headline. */
+.hero-cred{position:relative;border:1px solid rgba(238,241,238,.42);background:rgba(44,56,70,.62);color:var(--on-dark)}
+.hc-pics{position:relative;aspect-ratio:460/238}
+/* a printed photo: white paper border, its own angle and place in the pile (--r, --x, --y). Not in the pile yet: held above it, up and to the right */
+.hc-p{position:absolute;left:4.5%;top:2%;box-sizing:border-box;width:91%;padding:2.6%;border-radius:2px;background:#FCFBF8;box-shadow:0 0 0 .5px rgba(14,24,34,.22),0 5px 14px rgba(4,9,16,.42);opacity:0;transform:translate(16%,-20%) rotate(calc(var(--r) + 11deg)) scale(1.12);transition:transform .32s ease-in var(--off,0s),opacity .22s ease-in calc(var(--off,0s) + .08s)}
+.hc-p.is-in{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform .46s cubic-bezier(.2,.85,.3,1),opacity .14s ease-out}
+.hc-p:nth-child(1){--r:-1.2deg;--x:0%;--y:0%}
+.hc-p:nth-child(2){--r:3.4deg;--x:1.4%;--y:1%;--off:.14s}
+.hc-p:nth-child(3){--r:-4.2deg;--x:-1.2%;--y:-1%;--off:.07s}
+.hc-p:nth-child(4){--r:1.8deg;--x:.8%;--y:2%}
+.hc-p img,.hc-p svg{display:block;box-sizing:border-box;width:100%;height:auto;aspect-ratio:460/238;object-fit:cover}
+.hc-z svg{padding:5% 18%;background:#E9EDEB}   /* a light gray ground, so this print's white border shows too */
+.hc-n{position:absolute;z-index:1;right:4px;top:2px;padding:8px 12px;border-radius:999px;background:rgba(14,24,34,.82);font:600 var(--fs-md)/1 var(--body);font-variant-numeric:tabular-nums}
+.hc-cap{margin:0;font-weight:700;text-transform:uppercase}
+.hc-cap i{font-style:normal}
+.hc-next{position:absolute;inset:-1px;width:auto;padding:0;border:0;border-radius:inherit;background:none;cursor:pointer}
+.hc-next:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
+@media (min-width:1024px){
+  .hero-block{--words:clamp(580px,53.2vw,760px);--side:calc(max(0px,(100vw - 15px - var(--maxw)) / 2) + var(--gutter) - var(--out,0px));--room:calc(100vw - 15px - var(--side) - var(--words));--card:min(561px,var(--room) - 72px);max-width:var(--words)}   /* --room: what's free right of the words (15 px: a scrollbar) */
+  .hero-cred{position:absolute;left:calc(100% + min(240px,var(--room) - var(--card) - 36px));bottom:-21px;width:var(--card);padding:16px 16px 0;border-radius:24px;box-shadow:0 18px 50px rgba(4,9,16,.35)}
+  .hc-cap{padding:16px 2px 19px;font-size:clamp(12px,calc((var(--card) - 36px) / 29.5),17px);line-height:1.2;text-align:center;white-space:nowrap}
+}
+@media (min-width:1024px) and (max-width:1179px){.hc-cap{padding:12px 2px 14px;line-height:1.35;white-space:normal}.hc-cap span{display:block}.hc-cap i{display:none}}   /* a narrow card: two lines */
+@media (max-width:1023px){
+  .hero-block{display:flex;flex-direction:column}
+  .hero-cred{order:-1;align-self:flex-start;display:grid;grid-template-columns:124px auto;align-items:center;gap:14px;max-width:100%;margin-bottom:18px;padding:8px 18px 8px 8px;border-radius:18px}
+  .hc-n{right:-3px;top:-3px;padding:4px 7px;font-size:var(--fs-xs)}
+  .hc-cap{font-size:var(--fs-sm);line-height:1.35}
+  .hc-cap span{display:block}.hc-cap i{display:none}
+}
+@media (max-width:1023px) and (max-height:700px),(max-width:374px) and (max-height:790px){   /* short screens: the words alone */
+  .hero-cred{display:block;margin-bottom:9px;padding:0;border:0;background:none}
+  .hc-pics,.hc-next{display:none}
+  .hc-cap{font-size:var(--fs-xs);line-height:1.25}
+}
+@media (max-width:1023px) and (max-height:480px){.hero-cred{display:none}}
+@media (prefers-reduced-motion:reduce){.hc-p,.hc-p.is-in{transition:none}}
+
 /* Static version: reduced motion, or when the scroll film is switched off */
 .film.is-static{height:auto}
 .film.is-static .film-stage{position:relative;height:auto;min-height:100vh;overflow:hidden}
@@ -1638,6 +1677,18 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
             <a class="btn btn-ghost-dark" href="examples.html">See examples</a>
             <a class="hero-price" href="#pricing">Plans from $49 a month</a>
           </div>
+          <!-- The ZENGERS card: who stands behind the company. Printed photos drop onto a loose pile while the mouse is over it, and hold still otherwise -->
+          <div class="hero-cred" role="group" aria-label="ZENGERS, the company behind us">
+            <div class="hc-pics">
+              <span class="hc-p is-in"><img src="media/zengers-hardware.jpg" width="460" height="238" alt="Black-and-white photo of the Zenger’s Hardware store, its awning reading Hardware and Paints."></span>
+              <span class="hc-p" aria-hidden="true"><img src="media/zengers-storefront.jpg" width="570" height="296" alt="The Zenger’s Industrial Supply storefront, a brick building with tool brands in its windows."></span>
+              <span class="hc-p" aria-hidden="true"><img src="media/zengers-counter.jpg" width="348" height="180" alt="Inside the store: staff at a long counter, shelves of tools and a large American flag."></span>
+              <span class="hc-p hc-z" aria-hidden="true"><svg viewBox="0 0 1000 587.2" role="img" aria-label="The ZENGERS logo, a black and blue Z"><polygon fill="#101113" points="313.5,0.0 1000.0,0.0 609.2,390.8 471.5,390.8 764.6,97.7 215.8,97.7"/><polygon fill="#11448E" points="686.5,587.2 0.0,587.2 390.8,196.4 528.5,196.4 235.4,489.5 784.2,489.5"/></svg></span>
+              <span class="hc-n" aria-hidden="true">1 / 4</span>
+            </div>
+            <p class="hc-cap"><span>Backed by ZENGERS</span><i aria-hidden="true"> • </i><span>Serving businesses since 1951</span></p>
+            <button class="hc-next" type="button" aria-label="Next picture"></button>
+          </div>
         </div>
 
         <!-- The three moments, layered over the film as live text -->
@@ -2235,6 +2286,29 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   </div>
 </footer>
 
+<script>
+/* The ZENGERS card (2026-12-13): while the mouse is over it, one printed photo after another drops onto the pile; when the
+   first one's turn comes again the others lift off it. It holds still when the mouse leaves. A click, a tap or the keyboard
+   shows the next one; with reduced motion that's the only way, and nothing slides. */
+(function(){
+  var FIRST = 200, EACH = 900;   // ms over the card before the first change, then between changes
+  var card = document.querySelector(".hero-cred"); if (!card) return;
+  var pics = card.querySelectorAll(".hc-p"), n = card.querySelector(".hc-n"), at = 0, timer = 0;
+  var still = window.matchMedia("(prefers-reduced-motion: reduce)");
+  function next(){
+    pics[at].setAttribute("aria-hidden", "true");
+    at = (at + 1) % pics.length;
+    if (!at) for (var i = 1; i < pics.length; i++) pics[i].classList.remove("is-in");   // the first one's turn: clear the pile off it
+    pics[at].classList.add("is-in"); pics[at].removeAttribute("aria-hidden");
+    n.textContent = (at + 1) + " / " + pics.length;
+  }
+  function run(wait){ clearTimeout(timer); timer = setTimeout(function(){ next(); run(EACH); }, wait); }
+  function stop(){ clearTimeout(timer); timer = 0; }
+  card.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse" && !still.matches) run(FIRST); });
+  card.addEventListener("pointerleave", stop);
+  card.querySelector(".hc-next").addEventListener("click", function(){ next(); if (timer) run(EACH); });
+})();
+</script>
 <script>
 /* Binary field behind the three Services cards: groups of 0s and 1s on three depth layers.
    The layers scroll slower than the page (the far one slowest), so the glass cards slide over them,
@@ -8466,7 +8540,7 @@ var SITE = {
       // mist puffs where the pointer passes through the words, and (the mouse) anywhere over the film while it moves;
       // spread back along the last frame's movement, so a quick sweep leaves an unbroken trail
       var over = false;   // the mouse over the film itself (not About us laid over its end, nor the header's buttons)
-      if (stirring && !near && mouse && mx >= sr.left && mx <= sr.right && my >= Math.max(0, sr.top) && my <= Math.min(innerHeight, sr.bottom)) { var hit = document.elementFromPoint(mx, my); over = !!hit && film.contains(hit); }
+      if (stirring && !near && mouse && mx >= sr.left && mx <= sr.right && my >= Math.max(0, sr.top) && my <= Math.min(innerHeight, sr.bottom)) { var hit = document.elementFromPoint(mx, my); over = !!hit && film.contains(hit) && !hit.closest(".hero-cred"); }
       var spawn = stirring ? (near ? Math.min(3, near) : over ? Math.min(3, Math.ceil(speed / GAS.trail)) : 0) : 0;
       for (var k = 0; k < spawn && puffs.length < GAS.puffs; k++) {
         var back = Math.random();
