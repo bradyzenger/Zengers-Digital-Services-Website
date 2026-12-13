@@ -2845,7 +2845,7 @@ window.__zwdNashville.steps = function*(THREE, o){
   // leafy crowns (2026-12-09, Jason: "leafy, like the film"; they were lumpy balls): the film forest's treatment, close up.
   // Lit as one soft crown (each normal leans toward the crown's middle), clumps of leaves in light and dark (3D noise, in
   // metres, so a big tree has more of them), a ragged outline (the edge, where the surface turns away, eaten by the same
-  // noise) and the inside of the crown, darker, through the gaps. Near trees get the full effect, far ones a little.
+  // noise) and the crown's far side, a touch darker, through the gaps. Near trees get the full effect, far ones a little.
   function leafy(mat){
     mat.onBeforeCompile = function(sh){
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vLeaf;varying float vLeafY;")
@@ -2860,7 +2860,10 @@ window.__zwdNashville.steps = function*(THREE, o){
           "float rim=mix(.5,lc*.45+ln(vLeaf*4.2)*.3+lv*.25,near);if(face<(.06+.5*rim)*(.35+.65*near))discard;" +   // the ragged outline: tufts of leaves and gaps at the edge
           "float up=smoothstep(-.7,.9,vLeafY);" +                                                                      // lit on top, shaded under and inside
           "diffuseColor.rgb*=(.62+.62*up)*mix(1.0,(.82+.3*smoothstep(.3,.75,lc))*mix(1.0,.72+.5*lv,fine),.3+.7*near);" +   // a few lighter clumps; leaf-sized specks close up
-"if(!gl_FrontFacing)diffuseColor.rgb*=.45;");                                                               // the inside, through the gaps
+          // through the gaps, the crown's far side: lit like the leaves beside it (its own normal, turned to face us), a touch
+          // darker. Lit as the inside, it was black flakes against the sky (Jason, 2026-12-12)
+          "if(!gl_FrontFacing){vec3 vd=vViewPosition/max(ld,1e-3),no=-normal;float dn=dot(no,vd);normal=normalize(no+(abs(dn)-dn)*vd);diffuseColor.rgb*=.8;}" +
+          "totalEmissiveRadiance+=diffuseColor.rgb*vec3(.055,.05,.045);");                                             // a little light from the sky, so the shaded side stays dark green, never black
     };
     mat.customProgramCacheKey = function(){ return "leafy"; };
     return mat;
