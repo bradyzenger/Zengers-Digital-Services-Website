@@ -540,7 +540,7 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 .hero-actions{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
 .hero-price{display:inline-flex;align-items:center;min-height:44px;margin-left:8px;color:var(--on-dark);font-size:var(--fs-base);font-weight:600;text-decoration-color:var(--lamp);text-decoration-thickness:2px;text-underline-offset:5px}   /* Starter's price: change it with the plan's (EDIT PRICING HERE) */
 .hero-price:hover{color:var(--lamp)}
-@media (max-width:620px){.hero-price{margin:0 calc(100% - 190px) 0 0}}   /* a row of its own on a phone, left of Skip the intro */
+@media (max-width:620px){.hero-price{margin:0 calc(100% - 190px) 0 0}}   /* a row of its own on a phone */
 @media (max-width:380px){.hero-price{font-size:var(--fs-md)}}
 .beat-line{font-family:"Rubik Bubbles",var(--display);font-weight:400;font-size:clamp(34px,4.6vw,66px);line-height:1.05;letter-spacing:.005em;text-shadow:0 0 24px rgba(244,246,243,.3),0 0 3px rgba(244,246,243,.35)}   /* sentences in normal case (2026-11-11); Rubik Bubbles, puffy like cloud edges, with a soft halo of mist (Jason, 2026-11-11); the "Fog" script makes them behave like clouds */
 .beat-line em{text-shadow:0 0 24px rgba(202,138,4,.38),0 0 3px rgba(202,138,4,.4)}
@@ -561,6 +561,16 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .skip-film{position:absolute;right:var(--gutter);bottom:18px;bottom:calc(18px + 100lvh - 100svh);display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1px solid rgba(238,241,238,.5);border-radius:999px;background:rgba(14,24,34,.46);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--on-dark);font:600 var(--fs-md)/1 var(--body);text-decoration:none}   /* a frosted button (2026-12-11, site critic; it was a small underlined link) */
 .skip-film:hover{border-color:var(--on-dark);background:rgba(14,24,34,.66)}
+
+/* Jason's hero, from Blueline's “Try 2” (2026-12-12) */
+.hero-title span,.hero-lede b,.hero-lede span{display:block}
+@media (min-width:601px){
+  .film:not(.is-static) .hero-block{--out:min(86px,max(0px,(100vw - var(--maxw)) / 2));left:calc(var(--gutter) - var(--out));bottom:61px}   /* 86 px left and 61 px up; on a narrower window only as far left as leaves the margin */
+  .hero-block .hero-lede{font-size:24px}
+  .skip-film{right:6px;bottom:calc(14px + 100lvh - 100svh)}
+}
+@media (max-width:600px){.film:not(.is-static) .hero-block{bottom:calc(132px - clamp(40px,9vh,96px))}}   /* phones: the longer skip button clears the price, also while the sound question's bar lifts it 62 px */
+@media (max-width:600px) and (max-height:660px){.hero-block .hero-title{font-size:36px}}   /* the smallest phones: clear of the header */
 
 /* Static version: reduced motion, or when the scroll film is switched off */
 .film.is-static{height:auto}
@@ -1621,8 +1631,8 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       <div class="wrap">
         <!-- Opening screen -->
         <div class="beat hero-block" data-beat="hero">
-          <h1 class="hero-title">We build it. We manage it. You and your website get the clients.</h1>
-          <p class="hero-lede"><b>Websites for local businesses in Nashville.</b> Most web designers hand you the keys and leave. We give you peace of mind.</p>
+          <h1 class="hero-title"><span>We build it.</span> <span>We manage it.</span> <span>You get the clients.</span></h1>
+          <p class="hero-lede"><b>Websites for local businesses in Nashville.</b> <span>Most web designers hand you the keys and leave. We give you peace of mind.</span></p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#pricing">Let’s build your website</a>
             <a class="btn btn-ghost-dark" href="examples.html">See examples</a>
@@ -1644,7 +1654,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       </div>
     </div>
 
-    <a class="skip-film" href="#about">Skip the intro ↓</a>
+    <a class="skip-film" href="#about">Skip the interactive intro ↓</a>
   </div>
 </section>
 
