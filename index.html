@@ -611,6 +611,12 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 @media (max-width:1023px) and (max-height:480px){.hero-cred{display:none}}
 @media (prefers-reduced-motion:reduce){.hc-p,.hc-p.is-in{transition:none}}
 
+/* The trail sign (Jason's idea, 2026-12-13): a dark wooden sign low in the hero with fireflies round it. Drawn by "The trail sign" script */
+.sign-cv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.sign-btn{position:absolute;left:0;top:0;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sign-btn:focus-visible{outline:3px solid var(--lamp);outline-offset:6px}
+.sign-btn[hidden]{display:none}
+
 /* Static version: reduced motion, or when the scroll film is switched off */
 .film.is-static{height:auto}
 .film.is-static .film-stage{position:relative;height:auto;min-height:100vh;overflow:hidden}
@@ -1705,6 +1711,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       </div>
     </div>
 
+    <button class="sign-btn" type="button" aria-label="Light up the trail sign" hidden></button><span class="sr-only sign-said" role="status"></span>
     <a class="skip-film" href="#about">Skip the interactive intro ↓</a>
   </div>
 </section>
@@ -2286,6 +2293,202 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   </div>
 </footer>
 
+<script>
+/* The trail sign (Jason, 2026-12-13): the mountains are the Smokies. Low in the hero stands a wooden sign too dark to read,
+   with fireflies round it. Press it and they swarm to its edge, flash together and light the words. Scrolling on, the
+   first light reaches it, so everyone gets to read it, and the film's camera goes by it. The fireflies keep the time of the
+   Smokies' own (synchronous fireflies, nps.gov: 5 to 8 yellow flashes together, half a second apart, then a long dark).
+   The sign was modelled and lit in Blender (resources/hero-sign/source): three pictures of one view, in the dark, by firefly
+   light and at sunrise. It's drawn here on a canvas over the film's shade, under the words. With reduced motion nothing
+   flies: pressing it just lights it. Tune: SIGN. */
+(function(){
+  "use strict";
+  var SIGN = {
+    most: 250, least: 104,     // px: its widest and narrowest in the hero; with less room than that it waits for the film
+    flies: 14, swarm: 42,      // fireflies at rest, and how many come when it's pressed
+    hold: 6,                   // seconds it stays lit
+    beat: .5, flashes: 6, dark: 8.5,   // flashing together: seconds between flashes, how many, and the dark after them
+    far: 400, tall: 800, low: 650,   // how far off it stands, in the film's metres (the mountain is 860 away), on a wide screen, an upright one and a phone held sideways: nearer, it grows faster and is sooner gone
+    dawn: [.01, .042], gone: .24      // the film's progress while the first light reaches it, and by when it's always out of the picture
+  };
+  var IMG = { w: 1200, h: 1152, l: 75, r: 1100, t: 46, b: 612 };   // the pictures, and where the board is in them
+  var film = document.querySelector(".film"), stage = film && film.querySelector(".film-stage"), btn = film && film.querySelector(".sign-btn"), said = film && film.querySelector(".sign-said");
+  if (!btn || (navigator.connection && navigator.connection.saveData)) return;
+  var still = !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var cv = document.createElement("canvas"), cx = cv.getContext("2d"), off = document.createElement("canvas"), ox = off.getContext("2d");
+  cv.className = "sign-cv"; cv.setAttribute("aria-hidden", "true"); stage.insertBefore(cv, stage.querySelector(".film-copy"));
+  var pics = {}, glow = null, W = 0, H = 0, dpr = 1, home = null, box = null;   // home: where it stands in the hero {x, y: the board's middle, w: its width}
+  var flies = [], raf = 0, last = 0, t = 0, p = 0, skip = false, near = false, litAt = -99, lit = 0, gather = 0;
+
+  function clamp(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function seg(v, a, b){ return clamp((v - a) / (b - a)); }
+  function soft(v, a, b){ var q = seg(v, a, b); return q * q * (3 - 2 * q); }
+
+  /* ---- where it stands: in the free ground beside the hero's buttons, clear of the words, the ZENGERS card and the skip button ---- */
+  function layout(){
+    var s = stage.getBoundingClientRect(), q = function(c){ var e = film.querySelector(".hero-block " + c), r = e && e.getBoundingClientRect(); return r && r.width ? { l: r.left - s.left, r: r.right - s.left, t: r.top - s.top, b: r.bottom - s.top } : null; };
+    W = s.width; H = s.height; dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4.5e6 / (W * H)));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); box = null;
+    var main = q(".btn-primary"), ex = q(".btn-ghost-dark"), price = q(".hero-price"), card = q(".hero-cred"), lift = new DOMMatrixReadOnly(getComputedStyle(film.querySelector(".hero-block")).transform).m42 || 0;
+    home = null; if (!main || !ex || !price) return;
+    var rows = ex.t > main.b - 2, L = Math.max(ex.r, price.r), R = card && card.l > price.r ? card.l : W - 14, gap = R - L;
+    var w = Math.min(SIGN.most, gap - (rows ? 26 : 44)); if (rows && W < 700) w = Math.max(Math.min(w, SIGN.least), w * .88);   // (on a phone a little smaller and off the edge: the camera's turn carries it to the right, and it's read whole first)
+    var h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l);
+    var top = rows ? main.b + 14 : main.t + 2, sk = film.querySelector(".skip-film").getBoundingClientRect(), mid = rows ? (W < 700 ? L + 12 : R - 4 - w) + w / 2 : (L + R) / 2; if (still && !rows) top = Math.min(top, main.b - h);
+    if (w < SIGN.least && !still && sk.width) {   // no room beside the buttons (a tablet held upright): under them, left of the skip button
+      top = main.b + 18; w = Math.min(190, (sk.bottom - s.top - top) * 1.35, sk.left - s.left - 60); h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l); mid = sk.left - s.left - 34 - w / 2;
+    }
+    if (w < SIGN.least) return;
+    home = { x: mid, y: top - lift + h / 2, w: w };
+  }
+  /* ---- where it is now: it stands at one fixed spot in the film's land, on the line of sight to its place in the hero, and is seen
+     through the film's own camera (Jason, 2026-12-13: its size has to follow from its distance). Nothing here sets its size by hand ---- */
+  function look(q){   // the film's camera at scroll q: its place, its three directions, and pixels per unit at distance 1
+    var v = window.__zwdFilmView.at(q, H > W * 1.1), f = v.tgt.sub(v.pos).normalize(), r = f.clone().set(-f.z, 0, f.x).normalize(), u = r.clone().cross(f);
+    return { o: v.pos, f: f, r: r, u: u, k: H / 2 / Math.tan(v.fov * Math.PI / 360) };
+  }
+  function place(){
+    var from = home || { x: W * .62, y: H * .8, w: Math.min(SIGN.most, W * .3) }, show = home ? 1 : soft(p, .02, .05), still0 = { x: from.x, y: from.y, w: from.w, show: show };
+    if (still || !window.__zwdFilmView || p <= 0) return still0;
+    var far = H > W * 1.1 ? SIGN.tall : H < 480 ? SIGN.low : SIGN.far, a = look(0), b = look(p);
+    var spot = a.o.clone().addScaledVector(a.f, far).addScaledVector(a.r, (from.x - W / 2) / a.k * far).addScaledVector(a.u, (H / 2 - from.y) / a.k * far).sub(b.o), z = spot.dot(b.f);
+    if (z < far * .1) return { x: 0, y: 0, w: 1, show: 0 };   // behind the camera, or as good as
+    var s = { x: W / 2 + spot.dot(b.r) / z * b.k, y: H / 2 - spot.dot(b.u) / z * b.k, w: from.w * far / z, show: show };
+    if (s.x - s.w * .7 > W || s.y - s.w > H) s.show = 0; return s;
+  }
+
+  /* ---- the fireflies: places are in board widths from the board's middle ---- */
+  function rnd(a, b){ return a + Math.random() * (b - a); }
+  function edge(k){   // a place along the board's edge, k from 0 to 1
+    var h = (IMG.b - IMG.t) / (IMG.r - IMG.l) / 2, d = k * (2 + 4 * h), e;
+    if (d < 1) e = [d - .5, -h + .2 * Math.pow(Math.abs(d - .5) * 2, 1.3) * h * 2 - .01];   // the top, over its ridge line
+    else if (d < 1 + 2 * h) e = [.51, -h * .55 + (d - 1) * .77];
+    else if (d < 2 + 2 * h) e = [.5 - (d - 1 - 2 * h), h + .01];
+    else e = [-.51, h - (d - 2 - 2 * h) * .77];
+    return e;
+  }
+  function spotOn(k, i){   // where it goes when the sign is pressed: two in five settle on its rim, the rest keep to the air round it, some well out
+    var e = edge(k), perch = i % 5 < 2, out = perch ? rnd(.94, 1.04) : rnd(1.12, 1.3) + Math.pow(Math.random(), 2) * .9; return [e[0] * out, e[1] * out - (perch ? 0 : .03), perch ? rnd(.002, .01) : rnd(.03, .09)];
+  }
+  function fly(i, extra){
+    var a = rnd(0, 6.283), r = extra ? rnd(1.1, 1.9) : rnd(.45, .95);
+    return { x: Math.cos(a) * r, y: Math.sin(a) * r * .6 - .1, vx: 0, vy: 0, hx: 0, hy: 0, next: 0, e: spotOn(extra ? (i + rnd(.1, .9)) / (SIGN.swarm - SIGN.flies) : Math.random(), i), s: rnd(0, 100), per: rnd(2, 4), size: rnd(.55, 1.25), far: i % 4 === 1, back: !extra && i % 3 === 0, extra: !!extra, b: 0, gone: false };
+  }
+  for (var i = 0; i < SIGN.flies; i++) flies.push(fly(i));
+
+  function sync(s){   // all together: quick on, slower off
+    var c = SIGN.flashes * SIGN.beat + SIGN.dark, u = (s + c - 1.5) % c; if (u > SIGN.flashes * SIGN.beat) return 0;
+    return flash(u % SIGN.beat / SIGN.beat);
+  }
+  function flash(k){ return k < .16 ? k / .16 : Math.pow(1 - (k - .16) / .84, 2.2); }
+  function move(dt){
+    var since = t - litAt, on = since < SIGN.hold + 1.2, leaving = since > SIGN.hold + .6;
+    gather += ((near && !on ? 1 : 0) - gather) * Math.min(1, dt * 3);
+    lit += ((since > .75 && since < SIGN.hold + 1 ? 1 : 0) - lit) * Math.min(1, dt * (since < 3 ? 2.6 : 1.5));
+    var all = sync(t), n = flies.length;
+    for (var i = n - 1; i >= 0; i--) {
+      var f = flies[i], tx, ty, k = 3.2, drag = 3;
+      if (on && !leaving) { tx = f.e[0] + Math.sin(t * 1.6 + f.s) * f.e[2]; ty = f.e[1] + Math.cos(t * 1.3 + f.s * 3) * f.e[2]; k = 14 + f.s * .16; drag = 7; }
+      else {
+        if (t > f.next) { var a = rnd(0, 6.283), r = f.extra && !on ? 2.4 : rnd(.42, .95); f.hx = Math.cos(a) * r; f.hy = Math.sin(a) * r * .62 - .06; f.next = t + rnd(1.6, 4); }
+        tx = f.hx * (1 - .42 * gather); ty = f.hy * (1 - .42 * gather);
+      }
+      f.vx += ((tx - f.x) * k - f.vx * drag + Math.sin(t * 2.3 + f.s * 7) * .5) * dt; f.vy += ((ty - f.y) * k - f.vy * drag + Math.cos(t * 1.9 + f.s * 5) * .42) * dt;
+      f.x += f.vx * dt; f.y += f.vy * dt;
+      // its light: by itself now and then, all together in bursts; on the sign a run of flashes, then a steady glow
+      var own = Math.pow(Math.sin(Math.PI * Math.min(1, (t + f.s) % f.per / f.per * 1.35)), 1.4) * .75, want = Math.max(own, all, gather * .8);
+      if (on) { var u = since - .8, run = u > 0 && u < SIGN.flashes * SIGN.beat; want = u < 0 ? .5 : run ? .3 + .7 * flash(u % SIGN.beat / SIGN.beat) : leaving ? Math.max(own, .25) : .5 + .32 * Math.sin(t * (1 + f.per * .4) + f.s * 9); }
+      f.b += (want - f.b) * Math.min(1, dt * (want > f.b ? 22 : 9));
+      if (f.extra && leaving) { f.fade = (f.fade == null ? 1 : f.fade) - dt * .7; if (f.fade <= 0) { flies.splice(i, 1); continue; } }
+      else if (f.extra) f.fade = Math.min(1, (f.fade || 0) + dt * 2.5);
+    }
+  }
+
+  /* ---- drawing ---- */
+  function ready(img){   // one picture on its own canvas, the grass at its feet sinking into the dark of the ground
+    var c = document.createElement("canvas"), x = c.getContext("2d"), g; c.width = IMG.w; c.height = IMG.h; x.drawImage(img, 0, 0, IMG.w, IMG.h);
+    g = x.createLinearGradient(0, still ? IMG.b + 60 : IMG.h * .86, 0, IMG.h * (still ? .84 : .995)); g.addColorStop(0, "#000"); g.addColorStop(1, "rgba(0,0,0,0)");
+    x.globalCompositeOperation = "destination-in"; x.fillStyle = g; x.fillRect(0, 0, IMG.w, IMG.h);
+    var all = [c]; while (all.length < 4) { var d = document.createElement("canvas"), y = d.getContext("2d"), b = all[all.length - 1]; d.width = b.width >> 1; d.height = b.height >> 1; y.drawImage(b, 0, 0, d.width, d.height); all.push(d); }   // and at half, a quarter, an eighth: drawn from the nearest, it stays smooth when small
+    return all;
+  }
+  function makeGlow(){
+    var c = document.createElement("canvas"), x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64); c.width = c.height = 128;
+    [[0, 1], [.12, .62], [.3, .24], [.6, .06], [1, 0]].forEach(function(s){ g.addColorStop(s[0], "rgba(246,212,88," + s[1] + ")"); }); x.fillStyle = g; x.fillRect(0, 0, 128, 128); return c;
+  }
+  function pic(n, w){ var all = pics[n], i = 0; while (i < 3 && all[i + 1].width >= w * dpr * .95) i++; return all[i]; }
+  function draw(){
+    if (box) cx.clearRect(box[0], box[1], box[2], box[3]); box = null;
+    var s = place(); if (s.show < .01 || p >= SIGN.gone || !pics.night) { cv.style.visibility = "hidden"; return; }
+    cv.style.visibility = "";
+    var k = s.w / (IMG.r - IMG.l), dw = IMG.w * k, dh = IMG.h * k, dx = s.x - (IMG.l + IMG.r) / 2 * k, dy = s.y - (IMG.t + IMG.b) / 2 * k;
+    var dawn = soft(p, SIGN.dawn[0], SIGN.dawn[1]), dim = 1 - soft(p, SIGN.dawn[0] + .01, SIGN.dawn[1] + .03), P = function(f){ return [s.x + f.x * s.w, s.y + f.y * s.w]; };
+    var pad = s.w * 2, x0 = Math.max(0, s.x - pad), y0 = Math.max(0, s.y - pad), x1 = Math.min(W, s.x + pad), y1 = Math.min(H, s.y + pad);
+    box = [x0, y0, x1 - x0, y1 - y0]; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    function spot(f){
+      var q = P(f), b = f.b * dim * (f.fade == null ? 1 : f.fade), r = Math.max(9, s.w * .085) * f.size; if (b < .02) return;
+      if (f.far) { r *= 1.7; cx.globalAlpha = b * .5; cx.drawImage(glow, q[0] - r, q[1] - r, r * 2, r * 2); return; }   // (some nearer or further than the eye is focused: soft, no bright point)
+      cx.globalAlpha = Math.min(1, b * .85); cx.drawImage(glow, q[0] - r, q[1] - r, r * 2, r * 2);
+      var c = Math.max(1.1, s.w * .0085) * f.size; cx.globalAlpha = Math.min(1, b * 1.3); cx.fillStyle = "#FFF3C4"; cx.beginPath(); cx.arc(q[0], q[1], c, 0, 6.2832); cx.fill();
+    }
+    cx.save(); cx.globalCompositeOperation = "lighter";
+    var sum = 0; flies.forEach(function(f){ sum += f.b * (f.fade == null ? 1 : f.fade); }); sum = Math.min(1, sum / SIGN.flies);   // the air behind it, lit by them: its shape shows against that
+    cx.globalAlpha = dim * (.1 + .2 * sum + .16 * lit); cx.drawImage(glow, s.x - s.w * 1.15, s.y - s.w * .8, s.w * 2.3, s.w * 1.6);
+    flies.forEach(function(f){ if (f.back && lit < .05) spot(f); }); cx.restore();
+    cx.globalAlpha = s.show; cx.drawImage(pic("night", dw), dx, dy, dw, dh);
+    if (dim > .01) {   // the firefly picture, only where their light falls: each one lights the wood near it
+      var m = Math.min(dpr, IMG.w / dw), ow = Math.ceil(dw * m), oh = Math.ceil(dh * m); if (off.width !== ow || off.height !== oh) { off.width = ow; off.height = oh; }
+      ox.setTransform(m, 0, 0, m, -dx * m, -dy * m); ox.globalCompositeOperation = "source-over"; ox.clearRect(dx, dy, dw, dh);
+      var R = s.w * .34; flies.forEach(function(f){ if (f.back && lit < .05) return; var q = P(f); ox.globalAlpha = Math.min(1, f.b * (f.fade == null ? 1 : f.fade) * .85); ox.drawImage(glow, q[0] - R, q[1] - R, R * 2, R * 2); });
+      if (lit > .01) { ox.globalAlpha = Math.min(1, lit * 1.02); ox.fillStyle = "#000"; ox.fillRect(dx, dy, dw, dh); }
+      ox.globalAlpha = 1; ox.globalCompositeOperation = "source-in"; ox.drawImage(pic("fire", dw), dx, dy, dw, dh);
+      cx.globalAlpha = dim * s.show; cx.drawImage(off, dx, dy, dw, dh);
+    }
+    if (dawn > .01) { cx.globalAlpha = dawn * .94 * s.show; cx.drawImage(pic("dawn", dw), dx, dy, dw, dh); }
+    cx.save(); cx.globalCompositeOperation = "lighter"; flies.forEach(function(f){ if (!f.back || lit >= .05) spot(f); }); cx.restore(); cx.globalAlpha = 1;
+  }
+  function button(){
+    var on = !!home && !!pics.night && p < .06; if (btn.hidden === on) btn.hidden = !on; if (!on) return;
+    var s = place(), h = s.w * (IMG.b - IMG.t) / (IMG.r - IMG.l); btn.style.width = s.w + "px"; btn.style.height = h + "px"; btn.style.transform = "translate(" + (s.x - s.w / 2).toFixed(1) + "px," + (s.y - h / 2).toFixed(1) + "px)";
+  }
+
+  /* ---- running: only while the hero or the start of the film is on screen, and not under the opening ---- */
+  function seen(){ return !document.hidden && !document.documentElement.classList.contains("intro-on") && (still || p < SIGN.gone) && stage.getBoundingClientRect().bottom > 0; }
+  function tick(now){
+    raf = 0; p = still ? 0 : window.__zwdFilmView ? window.__zwdFilmView.p : window.__zwdFilmP || 0;
+    if (!seen()) { draw(); last = 0; if (document.documentElement.classList.contains("intro-on")) setTimeout(kick, 300); return; }
+    raf = requestAnimationFrame(tick);
+    skip = !skip; if (skip && !near && t - litAt > SIGN.hold + 3 && (p < .0005 || p === tick.p)) return;   // at rest: every other frame is enough
+    tick.p = p; var dt = last ? Math.min(.05, (now - last) / 1000) : .016; last = now; t += dt; move(dt); draw(); button();
+  }
+  function kick(){ if (!raf && pics.night && !still) raf = requestAnimationFrame(tick); }
+  function showStill(){ p = 0; flies.forEach(function(f, i){ if (lit) { f.x = f.e[0]; f.y = f.e[1]; } f.b = lit ? .7 : .45; }); draw(); button(); }
+  function press(){
+    said.textContent = ""; setTimeout(function(){ said.textContent = "The sign reads: Great Smoky Mountains, Tennessee."; }, 60);
+    if (still) { lit = lit ? 0 : 1; if (!lit) flies.forEach(function(f, i){ flies[i] = fly(i); }); showStill(); return; }
+    if (t - litAt < SIGN.hold - .5 && t - litAt > 1) { litAt = t - 4; return; }   // lit already: it stays lit a while longer
+    if (t - litAt < SIGN.hold + 1.2) return;
+    for (var i = 0; i < SIGN.swarm - SIGN.flies; i++) flies.push(fly(i, true));
+    litAt = t; kick();
+  }
+  btn.addEventListener("click", press);
+  btn.addEventListener("pointerenter", function(e){ if (e.pointerType === "mouse") near = true; }); btn.addEventListener("pointerleave", function(){ near = false; });
+  btn.addEventListener("focus", function(){ near = true; }); btn.addEventListener("blur", function(){ near = false; });
+  window.addEventListener("scroll", kick, { passive: true }); document.addEventListener("visibilitychange", kick);
+  var again = function(){ layout(); if (still) showStill(); else { draw(); button(); kick(); } };
+  function start(){   // after the page itself: the sign never holds up the hero
+    var names = ["night", "fire", "dawn"];
+    Promise.all(names.map(function(n){ var im = new Image(); im.src = "media/sign-" + n + ".webp"; return im.decode().then(function(){ return im; }); })).then(function(a){
+      glow = makeGlow(); names.forEach(function(n, i){ pics[n] = ready(a[i]); }); again();
+      if (window.ResizeObserver) new ResizeObserver(again).observe(stage); else window.addEventListener("resize", again);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    }, function(){});   // (a picture missing: no sign)
+  }
+  if (document.readyState === "complete") setTimeout(start, 200); else window.addEventListener("load", function(){ setTimeout(start, 200); });
+  function follow(){ if (still || !raf || !pics.night) return; p = window.__zwdFilmView.p; draw(); button(); }   // called by the film as its camera moves, so the two are never a frame apart
+  window.__zwdSign = { follow: follow, state: function(){ return { home: home, at: place(), p: p, lit: lit, flies: flies.length, running: !!raf }; } };
+})();
+</script>
 <script>
 /* The ZENGERS card (2026-12-13): while the mouse is over it, one printed photo after another drops onto the pile; when the
    first one's turn comes again the others lift off it. It holds still when the mouse leaves. A click, a tap or the keyboard
@@ -7602,6 +7805,20 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     if (FINE) { fineTrees(); fineLine(); finePost(); }
   }
 
+  /* ---- where the camera is for scroll progress p (also read by "The trail sign", which stands in this land) ---- */
+  function view(p, tall){   // wide pre-dawn shot → follow the head up the ridge → wide shot of the whole climb
+    var L = Math.pow(seg(p, LINE_A, LINE_B), 1.1), F = trend(L);
+    var E = mixV(new V3(-150, 80, 860), new V3(-210, 70, 760), seg(p, 0, .12)), Et = new V3(-250, 140, 0);
+    // the head stays above and right of centre, clear of the words in the lower left (on phones: above centre)
+    var Fp = new V3(F.x + (tall ? 40 : 75), F.y + 34 + 40 * L, F.z + 330 - 60 * L), Ft = new V3(F.x + (tall ? 0 : -55), F.y - (tall ? 34 : 20), F.z - 10);
+    var Hp = new V3(-210, 72, 650 + 30 * seg(p, .86, 1)), Ht = new V3(-275, 150, 0);
+    var wF = smooth(.1, .27, p) * (1 - smooth(.72, .9, p)), wH = smooth(.72, .9, p), wE = 1 - wF - wH;
+    var pos = new V3().addScaledVector(E, wE).addScaledVector(Fp, wF).addScaledVector(Hp, wH);
+    var tgt = new V3().addScaledVector(Et, wE).addScaledVector(Ft, wF).addScaledVector(Ht, wH);
+    if (tall) { tgt.x += 155 * wH + 70 * wE; pos.x += 60 * wH; pos.sub(tgt).multiplyScalar(1.5).add(tgt); }   // phones: pull back, and centre the wide shots on the summit
+    pos.y = Math.max(pos.y, height(pos.x, pos.z) + 12);
+    return { pos: pos, tgt: tgt, fov: tall ? 56 : 40 };
+  }
   /* ---- one frame for scroll progress p ---- */
   function update(p, rise){
     var W = host.clientWidth || 1, H = host.clientHeight || 1, tall = H > W * 1.1;
@@ -7641,16 +7858,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     a.burst.scale.setScalar(20 + 140 * b); a.burst.material.opacity = b > 0 && b < 1 ? (1 - b) * .9 : 0;
     a.glint.scale.setScalar(30 + 50 * smooth(LINE_B, LINE_B + .03, p) - 25 * smooth(LINE_B + .03, LINE_B + .12, p)); a.glint.material.opacity = smooth(LINE_B - .01, LINE_B + .01, p);
 
-    // camera: wide pre-dawn shot → follow the head up the ridge → wide shot of the whole climb
-    var F = trend(L);
-    var E = mixV(new V3(-150, 80, 860), new V3(-210, 70, 760), seg(p, 0, .12)), Et = new V3(-250, 140, 0);
-    // the head stays above and right of centre, clear of the words in the lower left (on phones: above centre)
-    var Fp = new V3(F.x + (tall ? 40 : 75), F.y + 34 + 40 * L, F.z + 330 - 60 * L), Ft = new V3(F.x + (tall ? 0 : -55), F.y - (tall ? 34 : 20), F.z - 10);
-    var Hp = new V3(-210, 72, 650 + 30 * seg(p, .86, 1)), Ht = new V3(-275, 150, 0);
-    var wF = smooth(.1, .27, p) * (1 - smooth(.72, .9, p)), wH = smooth(.72, .9, p), wE = 1 - wF - wH;
-    var pos = new V3().addScaledVector(E, wE).addScaledVector(Fp, wF).addScaledVector(Hp, wH);
-    var tgt = new V3().addScaledVector(Et, wE).addScaledVector(Ft, wF).addScaledVector(Ht, wH);
-    if (tall) { tgt.x += 155 * wH + 70 * wE; pos.x += 60 * wH; pos.sub(tgt).multiplyScalar(1.5).add(tgt); }   // phones: pull back, and centre the wide shots on the summit
+    var v = view(p, tall), pos = v.pos, tgt = v.tgt;
     if (rise > 0) {   // after the summit: straight up past the peak, then on over the ranges and into the cloud
       var e1 = inOut(rise), e2 = inOut(seg(rise, .1, 1)), m = smooth(.68, 1, rise), m2 = m * m;
       pos.set(pos.x + ((tall ? -40 : -60) - pos.x) * e2, pos.y + (1050 - pos.y) * e1, pos.z + ((tall ? 420 : 260) - pos.z) * e2);
@@ -7663,7 +7871,8 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     a.veil.material.opacity = smooth(.84, 1, rise);
     pos.y = Math.max(pos.y, height(pos.x, pos.z) + 12);
     cam.fov = tall ? 56 : 40; cam.aspect = W / H; cam.updateProjectionMatrix();
-    cam.position.copy(pos); cam.lookAt(tgt);
+    cam.position.copy(pos); cam.lookAt(tgt); window.__zwdFilmView = { p: p, at: view, ground: height };   // (what's on screen now: the trail sign keeps to it)
+    if (window.__zwdSign) window.__zwdSign.follow();
     a.sky.position.copy(pos); a.stars.position.copy(pos);
     renderer.toneMappingExposure = keys(p, [[0, 1.05], [1, 1.08]]);
     if (FINE) fineUpdate(p, rise, el);
@@ -8387,7 +8596,7 @@ var SITE = {
     var diff = target - current;
     current = Math.abs(diff) < 0.0005 ? target : current + diff * 0.14;
     rise = readRise();                 // not eased: the flight that drives it is smooth already, and the hand-over must be exact
-    updateBeats(current);
+    updateBeats(current); win.__zwdFilmP = current;   // (the trail sign follows the film)
     if (videoReady) seekTo(current); else if (film3d && film3d.ready) film3d.render(current, rise);
     if (current !== target) requestFrame();
   }
@@ -8540,7 +8749,7 @@ var SITE = {
       // mist puffs where the pointer passes through the words, and (the mouse) anywhere over the film while it moves;
       // spread back along the last frame's movement, so a quick sweep leaves an unbroken trail
       var over = false;   // the mouse over the film itself (not About us laid over its end, nor the header's buttons)
-      if (stirring && !near && mouse && mx >= sr.left && mx <= sr.right && my >= Math.max(0, sr.top) && my <= Math.min(innerHeight, sr.bottom)) { var hit = document.elementFromPoint(mx, my); over = !!hit && film.contains(hit) && !hit.closest(".hero-cred"); }
+      if (stirring && !near && mouse && mx >= sr.left && mx <= sr.right && my >= Math.max(0, sr.top) && my <= Math.min(innerHeight, sr.bottom)) { var hit = document.elementFromPoint(mx, my); over = !!hit && film.contains(hit) && !hit.closest(".hero-cred,.sign-btn"); }
       var spawn = stirring ? (near ? Math.min(3, near) : over ? Math.min(3, Math.ceil(speed / GAS.trail)) : 0) : 0;
       for (var k = 0; k < spawn && puffs.length < GAS.puffs; k++) {
         var back = Math.random();
