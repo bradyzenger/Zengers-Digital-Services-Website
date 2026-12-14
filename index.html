@@ -589,7 +589,11 @@ html.film-wait .skip-film{opacity:0}
   .hero-block .hero-lede{font-size:24px}
   .skip-film{right:6px;bottom:calc(14px + 100lvh - 100svh)}
 }
-@media (max-width:600px){.film:not(.is-static) .hero-block{bottom:calc(132px - clamp(40px,9vh,96px))}}   /* phones: the longer skip button clears the price, also while the sound question's bar lifts it 62 px */
+@media (max-width:600px){
+  .film:not(.is-static) .hero-block{bottom:calc(76px - clamp(40px,9vh,96px))}   /* phones: down where the skip button used to be (Jason, 2026-12-14); the scroll line ends 24 px from the bottom */
+  html.snd-asking .film-go{visibility:hidden}   /* the sound question's bar lies there: the line is back once it's answered */
+}
+@media (max-width:1023px) and (max-height:480px){.film:not(.is-static) .hero-block{bottom:33px}}   /* a phone held sideways */
 
 /* The headline in ZENGERS Round, the typeface drawn from the logo's Z (Jason, 2026-12-14). --em: its longest line's width in ems;
    the size is whatever lets that line fill the room it has. */
@@ -622,9 +626,11 @@ html.film-wait .skip-film{opacity:0}
 .hc-next:focus-visible{outline:3px solid var(--lamp);outline-offset:3px}
 @media (min-width:1024px){
   .hero-block{--words:clamp(580px,53.2vw,760px);--side:calc(max(0px,(100vw - 15px - var(--maxw)) / 2) + var(--gutter) - var(--out,0px));--room:calc(100vw - 15px - var(--side) - var(--words));--card:min(561px,var(--room) - 72px);max-width:var(--words)}   /* --room: what's free right of the words (15 px: a scrollbar) */
-  .hero-cred{position:absolute;left:calc(100% + min(240px,var(--room) - var(--card) - 36px));bottom:-21px;width:var(--card);padding:16px 16px 0;border-radius:24px;box-shadow:0 18px 50px rgba(4,9,16,.35)}
+  .hero-cred{position:absolute;left:calc(100% + min(240px,var(--room) - var(--card) - 36px));bottom:0;width:var(--card);padding:16px 16px 0;border-radius:24px;box-shadow:0 18px 50px rgba(4,9,16,.35)}
+  .hero-actions .hero-price{white-space:nowrap}
   .hc-cap{padding:16px 2px 19px;font-size:clamp(12px,calc((var(--card) - 36px) / 29.5),17px);line-height:1.2;text-align:center;white-space:nowrap}
 }
+@media (min-width:1024px) and (max-width:1139px){.hero-block .hero-price{margin:0 calc(100% - 230px) 0 0}.hero-cred{bottom:56px}}   /* the price has a row of its own: the card's foot stays level with the two buttons */
 @media (min-width:1024px) and (max-width:1179px){.hc-cap{padding:12px 2px 14px;line-height:1.35;white-space:normal}.hc-cap span{display:block}.hc-cap i{display:none}}   /* a narrow card: two lines */
 @media (max-width:1023px){
   .hero-block{display:flex;flex-direction:column}
