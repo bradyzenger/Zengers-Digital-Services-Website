@@ -417,7 +417,7 @@ html.dev-moving,html.dev-moving body{touch-action:none}   /* while the camera mo
 @font-face{font-family:"ZWD About";src:url(media/fonts/nunito-700.ttf) format("truetype");font-weight:700;font-display:swap}
 @font-face{font-family:"ZWD About";src:url(media/fonts/nunito-800.ttf) format("truetype");font-weight:800;font-display:swap}
 @font-face{font-family:"ZWD About";src:url(media/fonts/nunito-900.ttf) format("truetype");font-weight:900;font-display:swap}
-.about{--about:"ZWD About",var(--body)}
+.about{overflow-x:clip;--about:"ZWD About",var(--body)}
 .about{position:relative;background:var(--cloud);color:#1F2430}   /* var(--cloud): the cloud the mountain film rises into */
 .ab-stage{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--cloud) center/cover no-repeat}
 .ab-video,.ab-glass,.ab-veil{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -593,7 +593,7 @@ html.film-wait .skip-film{opacity:0}
   .film:not(.is-static) .hero-block{bottom:calc(76px - clamp(40px,9vh,96px))}   /* phones: down where the skip button used to be (Jason, 2026-12-14); the scroll line ends 24 px from the bottom */
   html.snd-asking .film-go{visibility:hidden}   /* the sound question's bar lies there: the line is back once it's answered */
 }
-@media (max-width:1023px) and (max-height:480px){.film:not(.is-static) .hero-block{bottom:33px}}   /* a phone held sideways */
+
 
 /* The headline in ZENGERS Round, the typeface drawn from the logo's Z (Jason, 2026-12-14). --em: its longest line's width in ems;
    the size is whatever lets that line fill the room it has. */
@@ -603,7 +603,6 @@ html.film-wait .skip-film{opacity:0}
 @media (min-width:1024px){.hero-block .hero-title{--line:calc(var(--words) + max(0px,min(240px,var(--room) - var(--card) - 36px) - 48px))}}   /* as far as the card, less a margin */
 @media (max-width:600px){.hero-block .hero-title{line-height:1.03}}   /* phones: no taller than the old headline, so the card above it stays clear of the header */
 @media (max-width:600px) and (max-height:660px){.hero-block .hero-title{font-size:min(31px,calc(var(--line)/var(--em)))}}
-@media (max-width:1023px) and (max-height:480px){.hero-block .hero-title{font-size:min(48px,calc(var(--line)/var(--em)))}}   /* a phone held sideways */
 
 /* The ZENGERS card in the hero (Jason's design, 2026-12-13). From 1024 px it stands right of the words, near the window's
    edge; below that it's a slim strip over the headline. */
@@ -656,7 +655,14 @@ html.film-wait .skip-film{opacity:0}
   .hero-block .hero-actions{margin-top:20px;row-gap:8px}
   .hero-block .hero-price{margin:0 0 0 4px}
 }
-@media (max-width:1023px) and (max-height:480px){.hero-cred{display:none}}
+@media (max-width:1023px) and (max-height:480px){   /* a phone held sideways (2026-12-14): the headline takes the height that's left, so it stays clear of the header */
+  .hero-cred{display:none}
+  .film:not(.is-static) .hero-block{bottom:calc(56px - clamp(40px,9vh,96px))}
+  .hero-block .hero-title{font-size:clamp(22px,calc((100svh - var(--header-h) - 186px) / 3.1),48px);line-height:1.03}
+  .hero-block .hero-lede{max-width:none;margin-top:8px;font-size:16px;line-height:1.4}
+  .hero-block .hero-actions{margin-top:14px}
+  .film-go{margin-top:4px}
+}
 @media (prefers-reduced-motion:reduce){.hc-p,.hc-p.is-in{transition:none}}
 
 /* The trail sign (Jason's idea, 2026-12-13): a dark wooden sign low in the hero with fireflies round it. Drawn by "The trail sign" script */
@@ -2387,6 +2393,9 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     var top = rows ? main.b + 14 : main.t + 2, sk = film.querySelector(".skip-film").getBoundingClientRect(), mid = rows ? (W < 700 ? L + 12 : R - 4 - w) + w / 2 : (L + R) / 2; if (still && !rows) top = Math.min(top, main.b - h);
     if (w < SIGN.least && !still && sk.width) {   // no room beside the buttons (a tablet held upright): under them, left of the skip button
       top = main.b + 18; w = Math.min(190, (sk.bottom - s.top - top) * 1.35, sk.left - s.left - 60); h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l); mid = sk.left - s.left - 34 - w / 2;
+    }
+    if (W < 700 && top < Math.max(ex.b, price.b) && mid - w / 2 < L) {   // the smallest phones: the buttons fill the rows under the first one, so it stands beside that one, or waits for the film
+      w = Math.min(130, W - 14 - main.r - 16); h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l); top = ex.t - 5 - h; mid = W - 14 - w / 2;
     }
     if (w < SIGN.least) return;
     home = { x: mid, y: top - lift + h / 2, w: w };
