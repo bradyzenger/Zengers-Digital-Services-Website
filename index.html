@@ -600,7 +600,11 @@ html.film-wait .skip-film{opacity:0}
 @font-face{font-family:"ZENGERS Round";src:url(media/fonts/zengers-round.woff) format("woff");font-display:swap}
 .hero-block .hero-title{--em:11.7;--line:min(100vw - 2*var(--gutter),760px);font-family:"ZENGERS Round",var(--display);font-weight:400;font-size:calc(var(--line)/var(--em));line-height:1.1;letter-spacing:0;text-transform:uppercase}
 .hero-title span{white-space:nowrap}
-@media (min-width:1024px){.hero-block .hero-title{--line:calc(var(--words) + max(0px,min(240px,var(--room) - var(--card) - 36px) - 48px))}}   /* as far as the card, less a margin */
+@media (min-width:1024px){
+  .hero-block{--tline:calc(var(--words) + max(0px,min(240px,var(--room) - var(--card) - 36px) - 48px))}   /* the headline goes as far as the card, less a margin */
+  .hero-block .hero-title{--line:var(--tline)}
+  .hero-block .hero-cred{top:calc(var(--tline) / 11.7 * 2.972);bottom:auto}   /* the card's top is level with the top of the period after “clients.” (Jason, 2026-12-14): the third line's top is 2 × 1.1 em down, the period's top .772 em below that */
+}
 @media (max-width:600px){.hero-block .hero-title{line-height:1.03}}   /* phones: no taller than the old headline, so the card above it stays clear of the header */
 @media (max-width:600px) and (max-height:660px){.hero-block .hero-title{font-size:min(31px,calc(var(--line)/var(--em)))}}
 
@@ -629,7 +633,7 @@ html.film-wait .skip-film{opacity:0}
   .hero-actions .hero-price{white-space:nowrap}
   .hc-cap{padding:16px 2px 19px;font-size:clamp(12px,calc((var(--card) - 36px) / 29.5),17px);line-height:1.2;text-align:center;white-space:nowrap}
 }
-@media (min-width:1024px) and (max-width:1139px){.hero-block .hero-price{margin:0 calc(100% - 230px) 0 0}.hero-cred{bottom:56px}}   /* the price has a row of its own: the card's foot stays level with the two buttons */
+@media (min-width:1024px) and (max-width:1139px){.hero-block .hero-price{margin:0 calc(100% - 230px) 0 0}}   /* the price has a row of its own */
 @media (min-width:1024px) and (max-width:1179px){.hc-cap{padding:12px 2px 14px;line-height:1.35;white-space:normal}.hc-cap span{display:block}.hc-cap i{display:none}}   /* a narrow card: two lines */
 @media (max-width:1023px){
   .hero-block{display:flex;flex-direction:column}
@@ -2393,6 +2397,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     var top = rows ? main.b + 14 : main.t + 2, sk = film.querySelector(".skip-film").getBoundingClientRect(), mid = rows ? (W < 700 ? L + 12 : R - 4 - w) + w / 2 : (L + R) / 2; if (still && !rows) top = Math.min(top, main.b - h);
     if (w < SIGN.least && !still && sk.width) {   // no room beside the buttons (a tablet held upright): under them, left of the skip button
       top = main.b + 18; w = Math.min(190, (sk.bottom - s.top - top) * 1.35, sk.left - s.left - 60); h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l); mid = sk.left - s.left - 34 - w / 2;
+      if (card && card.l > L) mid = Math.min(mid, card.l - 30 - w / 2);   // and clear of the ZENGERS card, which reaches lower than the buttons
     }
     if (W < 700 && top < Math.max(ex.b, price.b) && mid - w / 2 < L) {   // the smallest phones: the buttons fill the rows under the first one, so it stands beside that one, or waits for the film
       w = Math.min(130, W - 14 - main.r - 16); h = w * (IMG.b - IMG.t) / (IMG.r - IMG.l); top = ex.t - 5 - h; mid = W - 14 - w / 2;
