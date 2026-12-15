@@ -105,6 +105,10 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 }
 .cta{background:var(--ink);color:#EEF1EE;padding-block:clamp(56px,8vw,96px)}
 .cta .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px}
+.work-more p{margin:0 0 14px;color:var(--muted);max-width:26em}
+.work-more .btn{background:var(--text);color:var(--paper)} .work-more .btn:hover{background:var(--ink)}
+.cta-go{display:flex;flex-wrap:wrap;gap:12px}
+.btn-ghost-dark{border-color:rgba(238,241,238,.45);color:#EEF1EE} .btn-ghost-dark:hover{border-color:#EEF1EE}
 .cta h2{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(36px,5vw,64px);line-height:.95}
 .site-footer{background:var(--card);border-top:1px solid var(--line);color:var(--muted);padding-block:40px calc(32px + env(safe-area-inset-bottom,0px));font-size:15px}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
@@ -117,6 +121,10 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
    spaced from it) but lets clicks through, except on its buttons. */
 .site-header{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important;box-shadow:none!important;pointer-events:none}
 .site-header .header-inner{position:relative;gap:10px}
+/* Once the page is scrolled, a faint frosted strip behind the floating buttons, so headings don't run under the logo (2026-12-14, site critic) */
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(238,241,238,.78);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 1px 0 rgba(204,212,210,.7);opacity:0;pointer-events:none}
+.site-header.is-scrolled::before{opacity:1}
+@media (prefers-reduced-motion:no-preference){.site-header::before{transition:opacity .2s ease-out}}
 .site-header .wordmark,.site-header .menu-btn,.site-header .header-cta,.site-header .hdr-price,.site-header .nav{pointer-events:auto}
 .site-header .wordmark{order:0;margin-right:auto;padding:6px 0;background:none;border:0;box-shadow:none}   /* just the logo, no pill (Jason, 2026-11-12) */
 .site-header .logo-lockup{filter:drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 1px 8px rgba(255,255,255,.28))}   /* a thin light edge, so the dark letters read over the dark mountain and the street */
@@ -238,7 +246,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 <main id="main">
   <div class="wrap intro">
     <h1>Recent work</h1>
-    <p>Websites we’ve built for real businesses.</p>
+    <p>Websites we’ve built for real businesses. Below them, three concept sites of our own to click through.</p>
   </div>
 
   <div class="wrap work">
@@ -251,7 +259,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
           </div>
           <span class="work-name">BLACK Industrial &amp; Safety Supply<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
-        <a class="work-more" href="work/black-industrial.html">About this website<span class="sr-only">: BLACK Industrial &amp; Safety Supply</span></a>
+        <div class="work-more"><p>A three-page website for an industrial and safety supplier in Hammond, Indiana. Live since November 2026.</p><a class="btn" href="work/black-industrial.html">About this website<span class="sr-only">: BLACK Industrial &amp; Safety Supply</span></a></div>
       </li>
     </ul>
   </div>
@@ -266,7 +274,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/landscaping.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/landscaping.svg" alt="" loading="lazy"><span class="nm nm-land">Fernhill Landscapes</span></div>
+        <div class="stage"><img src="media/examples/landscaping.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Landscaping</p>
@@ -278,7 +286,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/electrical.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/electrical.svg" alt="" loading="lazy"><span class="nm nm-elec">Northgate Electric</span></div>
+        <div class="stage"><img src="media/examples/electrical.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Electrical services</p>
@@ -290,7 +298,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/retail.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/retail.svg" alt="" loading="lazy"><span class="nm nm-retail">Marigold &amp; Mill</span></div>
+        <div class="stage"><img src="media/examples/retail.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Retail</p>
@@ -304,7 +312,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
   <section class="cta" aria-labelledby="cta-title">
     <div class="wrap">
       <h2 id="cta-title">Want one for your business?</h2>
-      <a class="btn btn-primary" href="index.html#pricing">See plans</a>
+      <div class="cta-go"><a class="btn btn-primary" href="index.html#pricing">See plans</a><a class="btn btn-ghost-dark" href="index.html#contact">Ask a question</a></div>
     </div>
   </section>
 </main>
@@ -360,5 +368,6 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 })();
 </script>
 <script src="media/sound.js"></script>
+<script>/* The header's frosted strip once the page is scrolled (2026-12-14) */(function(){var h=document.querySelector(".site-header");if(!h)return;function f(){h.classList.toggle("is-scrolled",scrollY>4);}addEventListener("scroll",f,{passive:true});f();})();</script>
 </body>
 </html>

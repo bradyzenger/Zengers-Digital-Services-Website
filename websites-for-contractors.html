@@ -88,6 +88,10 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
    spaced from it) but lets clicks through, except on its buttons. */
 .site-header{background:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-bottom:0!important;box-shadow:none!important;pointer-events:none}
 .site-header .header-inner{position:relative;gap:10px}
+/* Once the page is scrolled, a faint frosted strip behind the floating buttons, so headings don't run under the logo (2026-12-14, site critic) */
+.site-header::before{content:"";position:absolute;inset:0;z-index:-1;background:rgba(238,241,238,.78);-webkit-backdrop-filter:blur(12px) saturate(1.3);backdrop-filter:blur(12px) saturate(1.3);box-shadow:0 1px 0 rgba(204,212,210,.7);opacity:0;pointer-events:none}
+.site-header.is-scrolled::before{opacity:1}
+@media (prefers-reduced-motion:no-preference){.site-header::before{transition:opacity .2s ease-out}}
 .site-header .wordmark,.site-header .menu-btn,.site-header .header-cta,.site-header .hdr-price,.site-header .nav{pointer-events:auto}
 .site-header .wordmark{order:0;margin-right:auto;padding:6px 0;background:none;border:0;box-shadow:none}   /* just the logo, no pill (Jason, 2026-11-12) */
 .site-header .logo-lockup{filter:drop-shadow(0 0 .6px rgba(255,255,255,.95)) drop-shadow(0 0 1px rgba(255,255,255,.7)) drop-shadow(0 1px 8px rgba(255,255,255,.28))}   /* a thin light edge, so the dark letters read over the dark mountain and the street */
@@ -291,5 +295,6 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 </script>
 <!-- The site's music and sound effects, made in code (2026-12-09): media/sound.js. -->
 <script src="media/sound.js"></script>
+<script>/* The header's frosted strip once the page is scrolled (2026-12-14) */(function(){var h=document.querySelector(".site-header");if(!h)return;function f(){h.classList.toggle("is-scrolled",scrollY>4);}addEventListener("scroll",f,{passive:true});f();})();</script>
 </body>
 </html>

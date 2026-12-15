@@ -408,6 +408,10 @@ html.dev-moving,html.dev-moving body{touch-action:none}   /* while the camera mo
  #examples .work-list>li:only-child .work-more{grid-area:2/2/3/3;align-self:start;justify-self:start;margin:16px 0 0;z-index:1}
 }
 #examples .ex-cta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:20px;margin-top:clamp(36px,5cqw,56px);padding:clamp(28px,4cqw,44px);border-radius:16px;background:var(--ink);color:var(--paper)}
+#examples .work-more p{margin:0 0 14px;color:var(--muted);max-width:26em}
+#examples .work-more .btn{background:var(--text);color:var(--paper)}
+#examples .work-more .btn:hover{background:var(--ink)}
+#examples .cta-go{display:flex;flex-wrap:wrap;gap:12px}
 #examples .ex-cta h3{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:clamp(32px,4.4cqw,56px);line-height:.95}
 /* ---------- about us (see the "About" script) ---------- */
 /* About us's own face (Jason, 2026-11-17): Nunito, a rounded sans, so the liquid glass reads as one poured piece, no
@@ -605,7 +609,8 @@ html.film-wait .skip-film{opacity:0}
   .hero-block .hero-title{--line:var(--tline)}
   .hero-block .hero-cred{top:calc(var(--tline) / 11.7 * 2.972);bottom:auto}   /* the card's top is level with the top of the period after “clients.” (Jason, 2026-12-14): the third line's top is 2 × 1.1 em down, the period's top .772 em below that */
 }
-@media (max-width:600px){.hero-block .hero-title{line-height:1.03}}   /* phones: no taller than the old headline, so the card above it stays clear of the header */
+@media (max-width:600px){.hero-block .hero-title{line-height:1.03}}
+@media (max-width:600px){.skip-film .sf-long{display:none}}   /* "About us ↓" on phones, so it fits beside the gold button at the film's end (2026-12-14) */   /* phones: no taller than the old headline, so the card above it stays clear of the header */
 @media (max-width:600px) and (max-height:660px){.hero-block .hero-title{font-size:min(31px,calc(var(--line)/var(--em)))}}
 
 /* The ZENGERS card in the hero (Jason's design, 2026-12-13). From 1024 px it stands right of the words, near the window's
@@ -1744,11 +1749,11 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
           <!-- The ZENGERS card: who stands behind the company. Printed photos drop onto a loose pile while the mouse is over it, and hold still otherwise -->
           <div class="hero-cred" role="group" aria-label="ZENGERS, the company behind us">
             <div class="hc-pics">
-              <span class="hc-p is-in"><img src="media/zengers-hardware.jpg" width="460" height="238" alt="Black-and-white photo of the Zenger’s Hardware store, its awning reading Hardware and Paints."></span>
+              <span class="hc-p is-in"><img src="media/zengers-building.jpg" width="374" height="193" alt="A long brick building in the snow, with a glass front door and a loading door."></span>
               <span class="hc-p" aria-hidden="true"><img src="media/zengers-storefront.jpg" width="570" height="296" alt="The Zenger’s Industrial Supply storefront, a brick building with tool brands in its windows."></span>
               <span class="hc-p" aria-hidden="true"><img src="media/zengers-counter.jpg" width="348" height="180" alt="Inside the store: staff at a long counter, shelves of tools and a large American flag."></span>
-              <span class="hc-p" aria-hidden="true"><img src="media/zengers-building.jpg" width="374" height="193" alt="A long brick building in the snow, with a glass front door and a loading door."></span>
               <span class="hc-p hc-z" aria-hidden="true"><svg viewBox="0 0 1000 587.2" role="img" aria-label="The ZENGERS logo, a black and blue Z"><polygon fill="#101113" points="313.5,0.0 1000.0,0.0 609.2,390.8 471.5,390.8 764.6,97.7 215.8,97.7"/><polygon fill="#11448E" points="686.5,587.2 0.0,587.2 390.8,196.4 528.5,196.4 235.4,489.5 784.2,489.5"/></svg></span>
+              <span class="hc-p" aria-hidden="true"><img src="media/zengers-hardware.jpg" width="460" height="238" alt="Black-and-white photo of the Zenger’s Hardware store, its awning reading Hardware and Paints."></span>
               <span class="hc-n" aria-hidden="true">1 / 5</span>
             </div>
             <p class="hc-cap"><span>Backed by ZENGERS</span><i aria-hidden="true"> • </i><span>Serving businesses since 1951</span></p>
@@ -1772,7 +1777,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     </div>
 
     <button class="sign-btn" type="button" aria-label="Light up the trail sign" hidden></button><span class="sr-only sign-said" role="status"></span>
-    <a class="skip-film" href="#about" aria-label="Jump ahead to About us">Jump ahead ↓</a>
+    <a class="skip-film" href="#about" aria-label="Skip to About us"><span class="sf-long">Skip to </span>About us ↓</a>
   </div>
 </section>
 
@@ -2117,7 +2122,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   <div class="wrap">
     <div class="ex-intro">
       <h2 id="examples-title">Recent work</h2>
-      <p>Websites we’ve built for real businesses.</p>
+      <p>Websites we’ve built for real businesses. Below them, three concept sites of our own to click through.</p>
     </div>
     <ul class="work-list">
       <li>
@@ -2128,7 +2133,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
           </div>
           <span class="work-name">BLACK Industrial &amp; Safety Supply<span class="sr-only"> (opens in a new tab)</span></span>
         </a>
-        <a class="work-more" href="work/black-industrial.html">About this website<span class="sr-only">: BLACK Industrial &amp; Safety Supply</span></a>
+        <div class="work-more"><p>A three-page website for an industrial and safety supplier in Hammond, Indiana. Live since November 2026.</p><a class="btn" href="work/black-industrial.html">About this website<span class="sr-only">: BLACK Industrial &amp; Safety Supply</span></a></div>
       </li>
     </ul>
     <div class="ex-more" role="group" aria-labelledby="ex-more-title">
@@ -2140,7 +2145,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       <article class="ex">
         <a class="shot" href="examples/landscaping.html" tabindex="-1" aria-hidden="true">
           <div class="chrome"><i></i><i></i><i></i><span></span></div>
-          <div class="ex-stage"><img src="media/examples/landscaping.svg" alt="" loading="lazy"><span class="nm nm-land">Fernhill Landscapes</span></div>
+          <div class="ex-stage"><img src="media/examples/landscaping.webp" alt="" width="960" height="600" loading="lazy"></div>
         </a>
         <div class="ex-body">
           <p class="label">Landscaping</p>
@@ -2152,7 +2157,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       <article class="ex">
         <a class="shot" href="examples/electrical.html" tabindex="-1" aria-hidden="true">
           <div class="chrome"><i></i><i></i><i></i><span></span></div>
-          <div class="ex-stage"><img src="media/examples/electrical.svg" alt="" loading="lazy"><span class="nm nm-elec">Northgate Electric</span></div>
+          <div class="ex-stage"><img src="media/examples/electrical.webp" alt="" width="960" height="600" loading="lazy"></div>
         </a>
         <div class="ex-body">
           <p class="label">Electrical services</p>
@@ -2164,7 +2169,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
       <article class="ex">
         <a class="shot" href="examples/retail.html" tabindex="-1" aria-hidden="true">
           <div class="chrome"><i></i><i></i><i></i><span></span></div>
-          <div class="ex-stage"><img src="media/examples/retail.svg" alt="" loading="lazy"><span class="nm nm-retail">Marigold &amp; Mill</span></div>
+          <div class="ex-stage"><img src="media/examples/retail.webp" alt="" width="960" height="600" loading="lazy"></div>
         </a>
         <div class="ex-body">
           <p class="label">Retail</p>
@@ -2176,7 +2181,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     </div>
     <div class="ex-cta">
       <h3>Want one for your business?</h3>
-      <a class="btn btn-primary" href="#pricing">See plans</a>
+      <div class="cta-go"><a class="btn btn-primary" href="#pricing">See plans</a><a class="btn btn-ghost-dark" href="#contact">Ask a question</a></div>
     </div>
   </div>
 </section>
@@ -5709,8 +5714,8 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     thickness: 1.6,        // the glass's thickness, in half-strokes: how far the rim bends what's behind
     round: .3,             // how much the letters' bevels are rounded, in half-strokes
     tint: [.06, .24],      // white frosting in the glass: headings, paragraphs (paragraphs need more to read); the paragraphs' is the glass slider's clear end, the default
-    shadow: [.22, .28],    // the soft, warm shadow under the letters: headings (and the logos), paragraphs (the slider's clear end)
-    bright: [.3, 1.6],     // over the brightest clouds the clear glass washes out, so the shadow there is this much deeper (headings, paragraphs at the clear end; 2026-11-18)
+    shadow: [.22, .42],    // the soft, warm shadow under the letters: headings (and the logos), paragraphs (the slider's clear end; .28 until 2026-12-14, deepened after the site critic found them hard to read)
+    bright: [.3, 2.2],     // over the brightest clouds the clear glass washes out, so the shadow there is this much deeper (headings, paragraphs at the clear end; 2026-11-18; 1.6 until 2026-12-14)
     frosted: { tint: .8, blur: 14, shadow: .55 },   // the paragraphs at the glass slider's frosted end (Jason, 2026-11-10): whiter, the clouds behind blurred (px), a stronger shadow so the letters keep a crisp edge
     light: 30,             // degrees: where the light comes from (top left), as in Glisse
     gold: [1.05, .72, .14]   // the <strong> phrase's glass: the clouds through it multiplied by this (one phrase a block, Jason, 2026-11-17)
