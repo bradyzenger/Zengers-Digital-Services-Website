@@ -192,8 +192,8 @@ p{margin:0}
    The script sets the sizes that depend on the window: --vw, --vx, --vy (the film's width and its centre), --lh, --lt
    (the logo's height and top, the header logo's own). Timings and amounts are in CFG in the script. */
 .intro{display:none}
-html.intro-on{overflow:hidden;background:#000}   /* the page waits underneath, at its top; black also where a classic scrollbar keeps its gutter */
-html.intro-on:not(.intro-open){scrollbar-gutter:auto}   /* the opening has the whole window (no strip kept for a scrollbar, which would cut the film short); the strip comes back once the digits cover the screen, so the page is already at its own width when the plexus opens it */
+html.intro-on{background:#000}   /* the page waits underneath, at its top. Not locked with overflow:hidden (since 2026-12-17, Jason's iPad): when that lock came off, Safari on iPad kept stale places for the pinned screens and a finger scrolled the film away; the opening itself stops wheel, touch and scroll keys instead */
+@media (hover:hover) and (pointer:fine){html.intro-on:not(.intro-open){scrollbar-gutter:auto;scrollbar-width:none}html.intro-on:not(.intro-open)::-webkit-scrollbar{display:none}}   /* the opening has the whole window (no scrollbar strip, which would cut the film short; only where scrollbars take room); the scrollbar comes back once the digits cover the screen, so the page is already at its own width when the plexus opens it */
 html.intro-on .intro{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;
   --iz:clamp(64px,9.5vmin,112px)}                /* the Z's width on the loading screen (smaller since the count, 2026-12-17) */
 html.intro-on .intro{--cf:min(calc(var(--iz)*4.4),50vw,calc(64vh - var(--iz)*1.75))}   /* the count's size: bigger since 2026-12-17 (Jason: more noticeable), within the window's width and height */
@@ -1232,7 +1232,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(window.__zwdIntroSafe); showEnd(); if (LD) { LD.end(); LD.space = false; }
     root.classList.remove("intro-on", "intro-logo-hidden", "intro-busy", "intro-open");
     held.forEach(function(el){ el.inert = false; }); held = [];
-    document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
+    document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize); window.removeEventListener("scroll", atTop);
     if (intro.parentNode) intro.parentNode.removeChild(intro);
     // Safari (Jason's screen recordings, 2026-11-19): after the page's overflow lock comes off, its pinned screens
     // (position: sticky, the film's above all) scroll away with the page on the first scrolls, showing the film's bare
@@ -1248,7 +1248,12 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     try { intro.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: "ease", fill: "forwards" }).onfinish = finish; } catch(e){ finish(); return; }
     setTimeout(finish, 420);
   }
-  function onKey(e){ if (e.key === "Escape" || e.key === "Esc") skip(); }
+  function atTop(){ if (!done && (window.scrollY || window.scrollX)) window.scrollTo(0, 0); }   // whatever scrolls the page while the opening is up, it waits at its top
+  function onKey(e){
+    if (e.key === "Escape" || e.key === "Esc") { skip(); return; }
+    // the page behind isn't locked (see html.intro-on), so the keys that would scroll it do nothing while the opening is up; Space and Enter still press its buttons
+    if (/^(PageDown|PageUp|ArrowDown|ArrowUp|ArrowLeft|ArrowRight|Home|End)$/.test(e.key) || (e.key === " " && !(e.target && e.target.closest && e.target.closest("button,a,input")))) e.preventDefault();
+  }
   function hold(){ [].forEach.call(document.body.children, function(el){ if (el !== intro && !/^(SCRIPT|STYLE|LINK|TEMPLATE|NOSCRIPT)$/.test(el.tagName) && !el.inert) { el.inert = true; held.push(el); } }); }
 
   // ---------- sizes that follow the window ----------
@@ -1698,7 +1703,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     intro.addEventListener("pointerdown", function(e){ if (phase === "load") { var r = intro.getBoundingClientRect(); energize(e.clientX - r.left, e.clientY - r.top); } });
     intro.addEventListener("wheel", function(e){ e.preventDefault(); }, { passive: false }); intro.addEventListener("touchmove", function(e){ e.preventDefault(); }, { passive: false });
     start.addEventListener("click", decode); skipBtn.addEventListener("click", skip);
-    document.addEventListener("keydown", onKey, true); window.addEventListener("resize", onResize);
+    document.addEventListener("keydown", onKey, true); window.addEventListener("resize", onResize); window.addEventListener("scroll", atTop);
     intro.tabIndex = -1; try { intro.focus({ preventScroll: true }); } catch(e){}   // the keyboard starts inside the opening: Tab goes to its buttons
     raf = requestAnimationFrame(frame);
   } catch(e){ finish(); }
