@@ -11,7 +11,7 @@
 <meta property="og:title" content="ZENGERS Digital Services: websites for local businesses in Nashville">
 <meta property="og:description" content="We build it, host it, and keep it up to date.">
 <meta property="og:url" content="https://zengersdigital.com/">
-<meta property="og:image" content="https://zengersdigital.com/media/share-card.jpg?v=2">
+<meta property="og:image" content="https://zengersdigital.com/media/share-card.jpg?v=3">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="The ZENGERS Digital Services logo over mountains at sunrise, with a gold line climbing to the summit.">
@@ -535,9 +535,9 @@ html.film-pic .film-media{background:url(media/film-start-wide.webp) center/cove
 .film-media .film-3d{opacity:0;transition:opacity .3s ease}   /* quick: the picture under it is the same shot */
 .film-media .film-3d.is-on{opacity:1}
 .film-scrim{position:absolute;inset:0;pointer-events:none;background:
-  radial-gradient(ellipse 58% 40% at 30% 74%,rgba(14,24,34,.5),rgba(14,24,34,0) 100%),   /* a pool of shade where the words sit, so the gold line's glow passing behind them doesn't wash them out (design score, 2026-11-17) */
-  linear-gradient(to top,rgba(14,24,34,.92) 0%,rgba(14,24,34,.55) 30%,rgba(14,24,34,0) 58%),
-  linear-gradient(to right,rgba(14,24,34,.55) 0%,rgba(14,24,34,0) 55%)}
+  radial-gradient(ellipse 58% 40% at 30% 74%,rgba(14,24,34,0.5) 0%,rgba(14,24,34,0.479) 12.5%,rgba(14,24,34,0.422) 25%,rgba(14,24,34,0.342) 37.5%,rgba(14,24,34,0.25) 50%,rgba(14,24,34,0.158) 62.5%,rgba(14,24,34,0.078) 75%,rgba(14,24,34,0.021) 87.5%,rgba(14,24,34,0) 100%),   /* a pool of shade where the words sit, so the gold line's glow passing behind them doesn't wash them out (design score, 2026-11-17) */
+  linear-gradient(to top,rgba(14,24,34,0.92) 0%,rgba(14,24,34,0.89) 7.25%,rgba(14,24,34,0.81) 14.5%,rgba(14,24,34,0.692) 21.75%,rgba(14,24,34,0.547) 29%,rgba(14,24,34,0.388) 36.25%,rgba(14,24,34,0.229) 43.5%,rgba(14,24,34,0.087) 50.75%,rgba(14,24,34,0) 58%),
+  linear-gradient(to right,rgba(14,24,34,0.55) 0%,rgba(14,24,34,0.526) 6.875%,rgba(14,24,34,0.464) 13.75%,rgba(14,24,34,0.376) 20.625%,rgba(14,24,34,0.275) 27.5%,rgba(14,24,34,0.174) 34.375%,rgba(14,24,34,0.086) 41.25%,rgba(14,24,34,0.024) 48.125%,rgba(14,24,34,0) 55%)}   /* each eased out to nothing (2026-12-16: a straight fade ends in a crease, and over a phone's smooth dawn sky the side shade's edge at 55% stood out as a pale column) */
 .film-copy{position:absolute;left:0;right:0;bottom:0;padding-bottom:clamp(40px,9vh,96px);padding-bottom:calc(clamp(40px,9vh,96px) + 100lvh - 100svh)}   /* clear of a phone's toolbars when they show */
 .film-copy .wrap{position:relative;min-height:clamp(300px,46vh,440px)}
 .beat{position:absolute;left:var(--gutter);right:var(--gutter);bottom:0;max-width:760px;will-change:opacity,transform}
@@ -7576,8 +7576,8 @@ window.__zwdFilmData = function(buf){
   try {
     var dv = new DataView(buf); if (dv.getUint32(0, true) !== 0x4D44575A) return Promise.resolve(null);   // "ZWDM"
     var n = dv.getUint32(4, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, n))), base = 8 + n;
-    if (head.v !== 3 || head.kind !== "film" || !window.createImageBitmap || !(head.size > 0) || base + head.size > buf.byteLength) return Promise.resolve(null);   // (not this film's file, or cut short: the plain mountain)
-    var small = Math.min(screen.width, screen.height) < 700, pics = { a: head.near.a, b: head.near.b, c: head.near.c, far: head.far.a, canopy: head.canopy, sky: head.sky, cloud: head.cloud }, names = Object.keys(pics);
+    if (head.v !== 4 || head.kind !== "film" || !window.createImageBitmap || !(head.size > 0) || base + head.size > buf.byteLength) return Promise.resolve(null);   // (not this film's file, or cut short: the plain mountain)
+    var small = Math.min(screen.width, screen.height) < 700, pics = { a: head.near.a, b: head.near.b, c: head.near.c, far: head.far.a, farb: head.far.b, mist: head.mist.near, mistf: head.mist.far, canopy: head.canopy, crowns: head.crowns, sky: head.sky, cloud: head.cloud }, names = Object.keys(pics);
     for (var i = 0; i < names.length; i++) if (base + pics[names[i]].off + pics[names[i]].len > buf.byteLength) return Promise.resolve(null);   // cut short
     return Promise.all(names.map(function(k){
       var q = pics[k], blob = new Blob([new Uint8Array(buf, base + q.off, q.len)], { type: "image/webp" });
@@ -7623,14 +7623,26 @@ window.__zwdFilm3D = function(THREE, host, on, D){
   if (window.__zwdFilmStill) SIZES = [[1e9, 4]];              // (set by resources/film-stills' scripts when they render the still pictures: as large as the window)
   // shader text shared by Blender's land, far ranges and trees (see "the scenery made in Blender", below)
   var G_LIGHT = "uniform vec3 uSky,uGround,uSunCol,uSunDir,uHead,uHeadCol;uniform float uSunEl;\n" +
-    "vec3 lit(vec3 alb,vec3 n,vec3 w,float ao,float hz,float leaf){float vis=smoothstep(hz-.45,hz+.75,uSunEl);vec3 v=normalize(w-cameraPosition);" +
-    "vec3 c=alb*(mix(uGround,uSky,n.y*.5+.5)*ao+uSunCol*vis*(max(dot(n,uSunDir),0.0)+leaf*(.3*pow(max(dot(v,uSunDir),0.0),5.0)+.05)));" +   // leaves glow a little with the sun behind them
+    "vec3 lit(vec3 alb,vec3 n,vec3 w,float ao,float hz,float leaf){float vis=smoothstep(hz-.25,hz+.5,uSunEl);vec3 v=normalize(w-cameraPosition);" +   // (2026-12-16: a narrower band of first light, warmer where it has only just arrived)
+    "vec3 sc=uSunCol*mix(vec3(1.2,.9,.66),vec3(1.0),smoothstep(0.0,5.0,uSunEl-hz));" +
+    "vec3 c=alb*(mix(uGround,uSky,n.y*.5+.5)*ao+sc*vis*(max(dot(n,uSunDir),0.0)+leaf*(.12*pow(max(dot(v,uSunDir),0.0),8.0)+.04)));" +   // leaves glow a little with the sun behind them
     "vec3 hl=uHead-w;float hd=length(hl);c+=alb*uHeadCol*max(dot(n,hl/hd)*.7+.3,0.0)*pow(max(hd,1.0),-1.6)*pow(clamp(1.0-pow(hd/110.0,4.0),0.0,1.0),2.0);return c;}\n";
-  var G_HAZE = "uniform vec3 uFogBlue,uFogWarm,uHazeSun;uniform float uHazeK;\n" +   // haze, thicker low down in the valleys' air: blue away from the sun, warm toward it
+  var G_HAZE = "uniform vec3 uFogBlue,uFogWarm,uHazeSun;uniform float uHazeK;uniform sampler2D tSkyH;uniform float uKeyH,uKeysH,uAzH;\n" +   // haze, thicker low down in the valleys' air: blue away from the sun, warm toward it
+    "vec3 skyH(float az){float k0=floor(uKeyH);vec3 a=texture2D(tSkyH,vec2(az,(k0+.29)/uKeysH)).rgb,b=texture2D(tSkyH,vec2(az,(min(k0+1.0,uKeysH-1.0)+.29)/uKeysH)).rgb;return mix(a/max(1.0-a,vec3(.012)),b/max(1.0-b,vec3(.012)),uKeyH-k0);}\n" +   // the sky 2 degrees up, toward the same compass point
     "vec3 hazed(vec3 col,vec3 w){vec3 v=w-cameraPosition;float d=length(v),dy=w.y-cameraPosition.y,a0=exp(-max(cameraPosition.y,0.0)/130.0),a1=exp(-max(w.y,0.0)/130.0);" +
-    "float low=abs(dy)>1.0?(a0-a1)*130.0/dy:a0;float f=1.0-exp(-d*uHazeK*(.62+1.5*low));return mix(col,mix(uFogBlue,uFogWarm,pow(max(dot(v/d,uHazeSun),0.0),7.0)),f);}\n";
+    "float low=abs(dy)>1.0?(a0-a1)*130.0/dy:a0;float f=1.0-exp(-d*uHazeK*(.62+1.5*low)),s=max(dot(v/d,uHazeSun),0.0);" +
+    "vec3 hc=mix(uFogBlue,uFogWarm,smoothstep(.74,.985,s)*.9+.1*s*s);float az=clamp(acos(clamp(dot(normalize(v.xz+vec2(1e-5)),normalize(uHazeSun.xz+vec2(1e-5))),-1.0,1.0))/3.14159265,.5/uAzH,1.0-.5/uAzH);" +
+    "hc*=min(1.0,dot(skyH(az),vec3(.2126,.7152,.0722))*.92/max(dot(hc,vec3(.2126,.7152,.0722)),1e-5));return mix(col,hc,f);}\n";   // (never brighter than the sky low down behind it: the far ridges stood out pale against a darker dawn sky; 2026-12-16)   // (2026-12-16: cool blue-grey haze, gold only within about 40 degrees of the sun; it turned the whole picture sepia)
   var G_NOISE = "float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n" +   // a small 3D noise: leaves in clumps, grass in tufts
     "float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.0-2.0*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}\n";
+  var G_MIST = "uniform sampler2D tMist,tMistF;uniform vec3 uMistL,uMistD;uniform vec2 uMistN;uniform float uMistS;\n" +   // mist lying in the hollows (2026-12-16): it fills each to a level that lifts as the sun climbs, broken by drifting noise
+    "float mistAt(vec3 w,float depth,float up,float sc){float n=n3(vec3(w.x/(190.0*sc)+uMistD.x,uMistD.z,w.z/(190.0*sc)+uMistD.y))*.62+n3(vec3(w.x/(64.0*sc)-uMistD.x*1.6,uMistD.z*1.3+5.0,w.z/(64.0*sc)))*.38;" +
+    "float th=max(depth*uMistL.x*(.35+1.2*n)-uMistL.y*sc-up,0.0);th=th*th/(th+9.0*sc);vec3 v=w-cameraPosition;float d=length(v),s=max(abs(v.y)/d,.22);" +   // (how thick it stands over this place, softly from nothing, and how far the eye goes through it)
+    "float st=n3(vec3(w.x/(260.0*sc)+uMistD.x*.7,uMistD.z*.7+3.0,w.z/(75.0*sc)));return clamp((1.0-exp(-th/(uMistS*sc*s)))*uMistL.z*smoothstep(60.0,280.0,d)*min(.55+.7*st,1.0),0.0,.78);}\n" +   // (none right by the camera; thinner in long streaks, so the forest shows through as it does in a photo of mist)
+    "vec3 misted(vec3 col,vec3 w,float m,float hz){vec3 mc=lit(vec3(.75),vec3(0.0,1.0,0.0),w,1.0,hz-1.5,0.0);vec3 v=w-cameraPosition;" +
+    "float az=clamp(acos(clamp(dot(normalize(v.xz+vec2(1e-5)),normalize(uHazeSun.xz+vec2(1e-5))),-1.0,1.0))/3.14159265,.5/uAzH,1.0-.5/uAzH);" +
+    "mc*=min(1.0,dot(skyH(az),vec3(.2126,.7152,.0722))*1.08/max(dot(mc,vec3(.2126,.7152,.0722)),1e-5));" +
+    "mc*=.8+.32*n3(vec3(w.x/70.0+uMistD.x*2.0,uMistD.z*2.0+9.0,w.z/45.0))+.12*n3(vec3(w.xz/18.0,uMistD.z*3.0).xzy);return mix(col,mc,m);}\n";   // (billowed: lighter tops and darker hollows in it, not a flat sheet)   // lit as the land is, by the sky and by the sun once it clears the ridges; never brighter than the sky low down behind it   // lit as the land is: by the sky, and by the sun once it clears the ridges
   var G_END = "\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}";
   var V_LAND = "varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}";
 
@@ -7643,10 +7655,10 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     renderer = new THREE.WebGLRenderer({canvas:canvas, context:gl, antialias:true});
   } catch(e){ on.fail(); return null; }
 
-  var api = {ready:false, render:render, resize:resize, stop:stop};
+  var api = {ready:false, render:render, resize:resize, stop:stop, filmAt:function(s){ return filmAt(s); }, scrollAt:function(p){ return scrollAt(p); }};
   var stopped = false, shown = false, timer = 0, textures = [], gaps = [], lastDraw = 0, lastP = 0, lastRise = 0, steady = false;
   var MAXD = Math.min(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE), gl.getParameter(gl.MAX_VIEWPORT_DIMS)[0]);
-  var scene, cam, flareScene, flareCam, a = {}, lastD = 0, lastCrest = 0, tmpA = new THREE.Color(), tmpB = new THREE.Color();
+  var scene, cam, flareScene, flareCam, a = {}, lastD = 0, lastCrest = 0, tmpA = new THREE.Color(), tmpB = new THREE.Color(), tmpC = new THREE.Color();
   var perm = new Uint8Array(512);
   (function(){ var s = 20261021, i, j, t; for (i = 0; i < 256; i++) perm[i] = i;
     for (i = 255; i > 0; i--) { s = s * 16807 % 2147483647; j = s % (i + 1); t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
@@ -7814,6 +7826,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     fm.setAttribute("color", new THREE.BufferAttribute(fcol, 4));
     a.farMist = new THREE.Mesh(fm, new THREE.MeshBasicMaterial({map:cloud, transparent:true, opacity:.55, depthWrite:false, vertexColors:true}));
     haze(a.farMist.material); scene.add(a.farMist);
+    if (FINE) { a.mist.forEach(function(q){ q.visible = false; }); a.farMist.visible = false; }   // (with Blender's scenery the mist lies in the hollows instead: fineMist)
     function mist(y, op){
       var geo = a.mistGeo.clone(); geo.translate(0, y, 0);
       var p = geo.attributes.position, cols = new Float32Array(p.count * 4);
@@ -7858,6 +7871,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
       var s = sprite(f[0], f[1], 0); s.userData = {size:f[2], along:f[3], op:f[4]}; flareScene.add(s); return s;
     });
     a.flare[1].userData.streak = true; a.flare[1].userData.op = .35;
+    if (FINE) { a.flare[0].userData.op = .2; a.flare[0].userData.size = .7; a.flare[1].userData.streak = false; a.flare[1].userData.op = .1; a.flare.forEach(function(s, i){ if (i > 1) s.userData.op = 0; }); }   // (one starburst in the picture: the line's at the summit; the sun keeps a soft glow, and no ghosts: they read as floating puffs, 2026-12-16)
     a.cloud = cloud;
 
     // the rise: a bank of morning cloud above the summit, and the mist it ends in, drawn over everything
@@ -7871,7 +7885,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     }
     a.veil = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({color:MIST, transparent:true, opacity:0, toneMapped:false, depthTest:false, depthWrite:false}));
     a.veil.renderOrder = 9; flareScene.add(a.veil);
-    if (FINE) { fineTrees(); fineLine(); finePost(); }
+    if (FINE) { fineTrees(); fineMist(); fineLine(); finePost(); }
   }
 
   /* ---- where the camera is for scroll progress p (also read by "The trail sign", which stands in this land) ---- */
@@ -7880,19 +7894,50 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     var E = mixV(new V3(-150, 80, 860), new V3(-210, 70, 760), seg(p, 0, .12)), Et = new V3(-250, 140, 0);
     // the head stays above and right of centre, clear of the words in the lower left (on phones: above centre)
     var Fp = new V3(F.x + (tall ? 40 : 75), F.y + 34 + 40 * L, F.z + 330 - 60 * L), Ft = new V3(F.x + (tall ? 0 : -55), F.y - (tall ? 34 : 20), F.z - 10);
-    var Hp = new V3(-210, 72, 650 + 30 * seg(p, .86, 1)), Ht = new V3(-275, 150, 0);
+    var Hp = new V3(-210, 72, 590 + 90 * smooth(.8, 1, p)), Ht = new V3(-275, 150, 0);   // (it arrives a little closer and drifts back to the last shot, so the camera never stops dead: Jason, 2026-12-16, the same speed throughout)
     var wF = smooth(.1, .27, p) * (1 - smooth(.72, .9, p)), wH = smooth(.72, .9, p), wE = 1 - wF - wH;
     var pos = new V3().addScaledVector(E, wE).addScaledVector(Fp, wF).addScaledVector(Hp, wH);
     var tgt = new V3().addScaledVector(Et, wE).addScaledVector(Ft, wF).addScaledVector(Ht, wH);
-    if (tall) { tgt.x += 155 * wH + 70 * wE; pos.x += 60 * wH; pos.sub(tgt).multiplyScalar(1.5).add(tgt); }   // phones: pull back, and centre the wide shots on the summit
+    if (tall) { tgt.x += 155 * wH + 70 * wE; pos.x += 60 * wH; var dy = pos.y - tgt.y; pos.sub(tgt).multiplyScalar(1.5).add(tgt); pos.y = tgt.y + dy * (1 + .5 * wF); }   // phones: pull back, and centre the wide shots on the summit (in the wide shots at the computer's height: pulled down too, the camera sat 12 m over the trees, 2026-12-16)
     pos.y = Math.max(pos.y, height(pos.x, pos.z) + 12);
     return { pos: pos, tgt: tgt, fov: tall ? 56 : 40 };
+  }
+  /* ---- equal scroll, equal camera motion (Jason, 2026-12-16: "keep the camera the same speed through out the scene") ----
+     The film's moments (the line, the sun, the words) keep their places in the film; the scroll is shared out by how far the
+     picture moves between them: how far the camera turns, plus how far it travels against how far off it looks. It rushed
+     from the wide shots into the climb and out of it (3 to 4 times the climb's pace) and all but stopped at the end.
+     Once the sun is up it counts too, wherever it moves further than the camera's view does: at the end the camera has
+     nearly stopped while the sun climbs its last 8 degrees, and by the camera alone that had 2% of the scroll, so the
+     sun leapt up from behind the summit. */
+  function sunEl(p){ return keys(p, FINE ? [[0, -6], [.35, -1.2], [.6, 2.4], [.8, 6.5], [.9, 11.5], [1, 20]] : [[0, -6], [.35, -1.2], [.6, 2.4], [.8, 6.5], [1, 8]]); }   // the sun's height, degrees
+  var TIMES;   // (made on first use: the setup returns its api before it reaches this line)
+  function timeline(tall){
+    TIMES = TIMES || []; var T = TIMES[tall ? 1 : 0]; if (T) return T;
+    var N = 600, A = new Float64Array(N + 1), d0 = null, p0 = null, e0 = 0, sum = 0, i, v, d, D, e;
+    for (i = 0; i <= N; i++) {
+      v = view(i / N, tall); d = v.tgt.clone().sub(v.pos); D = Math.max(d.length(), 1); d.multiplyScalar(1 / D); e = sunEl(i / N) * Math.PI / 180;
+      if (d0) sum += Math.max(Math.acos(Math.min(1, d.dot(d0))) + v.pos.distanceTo(p0) / D, e > 0 ? e - e0 : 0);
+      A[i] = sum; d0 = d; p0 = v.pos; e0 = e;
+    }
+    for (i = 0; i <= N; i++) A[i] = (A[i] + sum * .04 * i / N) / (sum * 1.04);   // (a little scroll for any still moment, so none is skipped)
+    return (TIMES[tall ? 1 : 0] = A);
+  }
+  function isTall(){ return (host.clientHeight || 1) > (host.clientWidth || 1) * 1.1; }
+  function filmAt(s){   // scroll share (0 to 1) → the film's moment
+    var A = timeline(isTall()), N = A.length - 1, lo = 0, hi = N;
+    if (s <= 0) return 0; if (s >= 1) return 1;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (A[m] <= s) lo = m; else hi = m; }
+    return (lo + (s - A[lo]) / Math.max(A[hi] - A[lo], 1e-9)) / N;
+  }
+  function scrollAt(p){   // and back
+    var A = timeline(isTall()), N = A.length - 1, x = Math.min(Math.max(p, 0), 1) * N, i = Math.min(Math.floor(x), N - 1);
+    return A[i] + (A[i + 1] - A[i]) * (x - i);
   }
   /* ---- one frame for scroll progress p ---- */
   function update(p, rise){
     var W = host.clientWidth || 1, H = host.clientHeight || 1, tall = H > W * 1.1;
     // sun and sky, from before dawn to full sunrise
-    var el = keys(p, [[0, -6], [.35, -1.2], [.6, 2.4], [.8, 6.5], [1, 8]]) * Math.PI / 180;
+    var el = sunEl(p) * Math.PI / 180;   // (with Blender's scenery the sun climbs on to 20 degrees: at the end it stands right behind the summit, which is nearly 15 degrees up from the last camera)
     a.sunDir.set(Math.sin(SUN_AZ) * Math.cos(el), Math.sin(el), -Math.cos(SUN_AZ) * Math.cos(el));
     pal(a.skyU.uZenith.value, p, [[0, 0x070D1C], [.4, 0x12244A], [.78, 0x22406E], [1, 0x2A4A80]]);
     pal(a.skyU.uHorizon.value, p, [[0, 0x33395E], [.4, 0x6A4F6E], [.78, 0xF29A5C], [1, 0xFFB06A]]);
@@ -7940,7 +7985,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     a.veil.material.opacity = smooth(.84, 1, rise);
     pos.y = Math.max(pos.y, height(pos.x, pos.z) + 12);
     cam.fov = tall ? 56 : 40; cam.aspect = W / H; cam.updateProjectionMatrix();
-    cam.position.copy(pos); cam.lookAt(tgt); window.__zwdFilmView = { p: p, at: view, ground: height };   // (what's on screen now: the trail sign keeps to it)
+    cam.position.copy(pos); cam.lookAt(tgt); window.__zwdFilmView = { p: p, at: view, ground: height, scrollAt: scrollAt };   // (what's on screen now: the trail sign keeps to it)
     if (window.__zwdSign) window.__zwdSign.follow();
     a.sky.position.copy(pos); a.stars.position.copy(pos);
     renderer.toneMappingExposure = keys(p, [[0, 1.05], [1, 1.08]]);
@@ -7948,10 +7993,10 @@ window.__zwdFilm3D = function(THREE, host, on, D){
 
     // flare: only when the sun is above the horizon, on screen and not behind the mountain
     var sp = cam.position.clone().addScaledVector(a.sunDir, 3000).project(cam), vis = 0;
-    if (sp.z < 1 && Math.abs(sp.x) < 1.2 && Math.abs(sp.y) < 1.2 && el > -.01) {
+    if (sp.z < 1 && Math.abs(sp.x) < 1.4 && Math.abs(sp.y) < 1.4 && el > -.01) {
       var worst = -1;
-      for (var k = 1; k <= 48; k++) { var d = k * k * 1.2, q = cam.position.clone().addScaledVector(a.sunDir, d); worst = Math.max(worst, (height(q.x, q.z) - q.y) / d); }
-      vis = smooth(.012, -.006, worst) * smooth(-.01, .03, el);
+      for (var k = 1; k <= 48; k++) { var d = k * k * 1.2, q = cam.position.clone().addScaledVector(a.sunDir, d); worst = Math.max(worst, ((FINE ? fineHeight : height)(q.x, q.z) - q.y) / d); }   // (Blender's land, with its trees, where it's drawn)
+      vis = smooth(FINE ? .045 : .012, FINE ? -.015 : -.006, worst) * smooth(-.01, .03, el) * smooth(1.4, 1.05, Math.max(Math.abs(sp.x), Math.abs(sp.y)));   // (fading in at the frame's edge, not switched on; and as the sun clears a ridge over about 3 degrees: over 1 its glow flicked on in a single step of the scroll, 2026-12-16)
     }
     a.flareVis = vis; a.sunAt = sp;
     var asp = W / H;
@@ -8048,6 +8093,9 @@ window.__zwdFilm3D = function(THREE, host, on, D){
   function fineCommon(){
     a.cU = { uSky:{value:new THREE.Color()}, uGround:{value:new THREE.Color()}, uSunCol:{value:new THREE.Color()}, uSunDir:{value:a.sunDir}, uSunEl:{value:-6}, uHead:{value:new V3()}, uHeadCol:{value:new THREE.Color()},
       uFogBlue:a.fogBlue, uFogWarm:{value:scene.fog.color}, uHazeSun:{value:a.sunDir}, uHazeK:a.hazeK };
+    var st = a.skyTex = ftex(D.img.sky, true); st.generateMipmaps = false; st.minFilter = st.magFilter = THREE.LinearFilter;
+    a.cU.tMist = {value:ftex(D.img.mist)}; a.cU.tMistF = {value:ftex(D.img.mistf)}; a.cU.uMistL = {value:new V3(.6, 1.5, 1)}; a.cU.uMistD = {value:new V3()}; a.cU.uMistN = {value:new THREE.Vector2(D.head.mist.scale[0], D.head.mist.scale[1])}; a.cU.uMistS = {value:12};
+    a.cU.tSkyH = {value:st}; a.cU.uKeyH = {value:0}; a.cU.uKeysH = {value:D.head.sky.el.length}; a.cU.uAzH = {value:D.head.sky.az};
     a.farU = { uSky:a.cU.uSky, uGround:a.cU.uGround, uSunCol:a.cU.uSunCol };   // (update fills these, as it does for the plain far ranges)
   }
   function uni(more){ var u = {}, k; for (k in a.cU) u[k] = a.cU[k]; for (k in more) u[k] = more[k]; return u; }
@@ -8060,29 +8108,53 @@ window.__zwdFilm3D = function(THREE, host, on, D){
   function fineLand(){                                       // the near land: Blender's heights, relief, shadows and colours; forest canopy drawn over its slopes
     var n = D.head.near, G = n.grid, hs = new Uint16Array(D.buf, D.base + n.h, (G + 1) * (G + 1)), B = n.box;
     var geo = grid(G, G, fine ? 1 : 2, function(c, r){ return [warp(c / G, B[0], B[1], B[2]), n.min + hs[r * (G + 1) + c] / 65535 * (n.max - n.min), warp(r / G, B[3], B[4], B[5])]; });
-    var land = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uni({ tA:{value:ftex(D.img.a)}, tB:{value:ftex(D.img.b, true)}, tC:{value:ftex(D.img.c)}, tCan:{value:ftex(D.img.canopy, false, true)}, uTile:{value:D.head.canopy.size}, uHz:{value:new THREE.Vector2(n.hz[0], n.hz[1])}, uTrees:{value:new THREE.Vector4(D.head.trees.box[0], D.head.trees.box[1], D.head.trees.box[4], D.head.trees.box[5])}, uUnder:{value:fine ? .5 : .4} }),
-      vertexShader: V_LAND, fragmentShader: "varying vec2 vUv;varying vec3 vW;uniform sampler2D tA,tB,tC,tCan;uniform float uTile,uUnder;uniform vec2 uHz;uniform vec4 uTrees;\n" + G_LIGHT + G_HAZE + G_NOISE +
+    var S = D.head.season, cid = ftex(D.img.crowns, false, true); cid.magFilter = THREE.NearestFilter;   // (each crown's own number: sharp edges close up, averaged far off)
+    var land = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uni({ tA:{value:ftex(D.img.a)}, tB:{value:ftex(D.img.b, true)}, tC:{value:ftex(D.img.c)}, tCan:{value:ftex(D.img.canopy, false, true)}, tCid:{value:cid}, uTile:{value:D.head.canopy.size}, uHz:{value:new THREE.Vector2(n.hz[0], n.hz[1])}, uTrees:{value:new THREE.Vector4(D.head.trees.box[0], D.head.trees.box[1], D.head.trees.box[4], D.head.trees.box[5])}, uUnder:{value:fine ? .5 : .4},
+        uG:{value:S.groups.map(function(c){ return new V3(c[0], c[1], c[2]); })}, uMix:{value:S.mix[0].concat(S.mix[1], S.mix[2])}, uBand:{value:new THREE.Vector2(S.at[0], S.at[1])} }),
+      vertexShader: V_LAND, fragmentShader: "varying vec2 vUv;varying vec3 vW;uniform sampler2D tA,tB,tC,tCan,tCid;uniform float uTile,uUnder;uniform vec2 uHz;uniform vec4 uTrees;uniform vec3 uG[5];uniform float uMix[15];uniform vec2 uBand;\n" + G_LIGHT + G_HAZE + G_NOISE + G_MIST +
+        "vec3 group(float r,float y){float wl=1.0-smoothstep(uBand.x-20.0,uBand.x+20.0,y),wh=smoothstep(uBand.y-20.0,uBand.y+20.0,y),wm=1.0-wl-wh,acc=0.0;" +   // a group from the spring palette, by the band at this height (as Blender picks them)
+        "for(int i=0;i<5;i++){acc+=wl*uMix[i]+wm*uMix[5+i]+wh*uMix[10+i];if(r<acc)return uG[i];}return uG[4];}\n" +
         "void main(){vec4 A=texture2D(tA,vUv);vec3 n=vec3(A.r*2.0-1.0,0.0,A.b*2.0-1.0);n.y=sqrt(max(1.0-dot(n.xz,n.xz),.03));" +
         "vec3 C=texture2D(tC,vUv).rgb;float forest=1.0-C.g,d=length(vW-cameraPosition),nearK=1.0-smoothstep(700.0,2400.0,d);" +
         "vec4 c1=texture2D(tCan,vW.xz/uTile),c2=texture2D(tCan,vW.zx/(uTile*3.3)+.37);" +   // crowns, and again larger and turned, so the tile doesn't show
         "float under=forest*smoothstep(uTrees.x,uTrees.x+60.0,vW.x)*(1.0-smoothstep(uTrees.y-60.0,uTrees.y,vW.x))*smoothstep(uTrees.z,uTrees.z+60.0,vW.z)*(1.0-smoothstep(uTrees.w-60.0,uTrees.w,vW.z));" +   // where the trees stand, this is the forest's floor, in their shade
         "float floorK=under*(1.0-smoothstep(70.0,300.0,d)),cf=forest*(1.0-floorK);" +   // (and close by, plain ground between the trunks: no crowns painted on it)
-        "vec2 bump=((c1.rb*2.0-1.0)+(c2.rb*2.0-1.0)*.6)*cf*nearK;n=normalize(n+vec3(bump.x,0.0,bump.y)*1.15);" +
+        "float bare=C.b,rid=texture2D(tCid,vW.xz/uTile).r,each=cf*(1.0-smoothstep(350.0,1100.0,d));" +   // bare stands (high up): flatter, twiggy crowns; each crown its own colour close by
+        "vec2 bump=((c1.rb*2.0-1.0)+(c2.rb*2.0-1.0)*.6)*cf*nearK*(1.0-.55*bare);n=normalize(n+vec3(bump.x,0.0,bump.y)*1.15);" +
         "float crown=mix(1.0,(c1.g*1.2+.22)*(c2.g*.6+.62),cf*(.3+.7*nearK));" +
-        "vec3 alb=texture2D(tB,vUv).rgb*crown*(1.0-uUnder*under);if(floorK>.01)alb*=mix(1.0,.66+.5*n3(vW*.45),floorK);float gk=(1.0-forest)*(1.0-smoothstep(120.0,420.0,d));" +
+        "vec3 alb=texture2D(tB,vUv).rgb;alb=mix(alb,group(fract(rid*7.31),vW.y),step(.66,fract(rid*3.17))*each)*mix(1.0,.84+.32*rid,each);" +   // three crowns in ten differ from their stand (the patchwork inside it)
+        "alb*=mix(1.0,.5+.75*n3(vW*vec3(1.7,.9,1.7)),bare*cf*nearK*.8);alb*=crown*(1.0-uUnder*under);if(floorK>.01)alb*=mix(1.0,.66+.5*n3(vW*.45),floorK);float gk=(1.0-forest)*(1.0-smoothstep(120.0,420.0,d));" +
         "if(gk>.01){float g=n3(vW*.3)*.55+n3(vW*vec3(1.9,.6,1.9))*.45;alb*=mix(1.0,.62+.8*g,gk);}" +   // the bald's grass, in tufts and patches, where it's close
 
-        "gl_FragColor=vec4(hazed(lit(alb,n,vW,C.r*mix(1.0,c1.g*1.1+.3,forest*.5),mix(uHz.x,uHz.y,A.g),forest),vW),1.0);" + G_END }));
+        "float hz=mix(uHz.x,uHz.y,A.g);gl_FragColor=vec4(hazed(misted(lit(alb,n,vW,C.r*mix(1.0,c1.g*1.1+.3,forest*.5),hz,forest),vW,mistAt(vW,texture2D(tMist,vUv).r*uMistN.x,9.0*forest,1.0),hz),vW),1.0);" + G_END }));
     land.frustumCulled = false; scene.add(land); a.land = land;
   }
   function fineFar(){                                        // ridge behind ridge, from Blender's heights and relief
     var F = D.head.far, C = F.cols, R = F.rows, hs = new Uint16Array(D.buf, D.base + F.h, (C + 1) * (R + 1)), B = F.box;
     var geo = grid(C, R, fine ? 1 : 2, function(c, r){ return [B[0] + (B[1] - B[0]) * c / C, F.min + hs[r * (C + 1) + c] / 65535 * (F.max - F.min), B[2] + (B[3] - B[2]) * r / R]; });
-    a.far = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uni({ tA:{value:ftex(D.img.far)}, uAlb:{value:new THREE.Color(0x2C4230)} }),
-      vertexShader: V_LAND, fragmentShader: "varying vec2 vUv;varying vec3 vW;uniform sampler2D tA;uniform vec3 uAlb;\n" + G_LIGHT + G_HAZE +
+    a.far = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: uni({ tA:{value:ftex(D.img.far)}, tB:{value:ftex(D.img.farb, true)} }),
+      vertexShader: V_LAND, fragmentShader: "varying vec2 vUv;varying vec3 vW;uniform sampler2D tA,tB;\n" + G_LIGHT + G_HAZE + G_NOISE + G_MIST +
         "void main(){vec4 A=texture2D(tA,vUv);vec3 n=vec3(A.r*2.0-1.0,0.0,A.b*2.0-1.0);n.y=sqrt(max(1.0-dot(n.xz,n.xz),.03));" +
-        "gl_FragColor=vec4(hazed(lit(uAlb,n,vW,A.g,1.5,.6),vW),1.0);" + G_END }));
+        "float mk=mistAt(vW,texture2D(tMistF,vUv).r*uMistN.y,9.0,3.0);vec3 mc=misted(vec3(0.0),vW,1.0,1.5);" +
+        "gl_FragColor=vec4(mix(hazed(lit(texture2D(tB,vUv).rgb*.9,n,vW,A.g,1.5,.6),vW),mix(hazed(mc,vW),mc,.45),mk),1.0);" + G_END }));   // (and a sheet of mist along the valley floors between the ranges, bright through the haze, as fog lit by the sky is)
     a.far.frustumCulled = false; scene.add(a.far);
+  }
+  function fineMist(){                                       // soft cards of mist over the deepest hollows the camera sees, rising slowly as the sun climbs (2026-12-16)
+    var seed = 7, r = function(){ seed = seed * 16807 % 2147483647; return seed / 2147483647; }, maps = [];
+    for (var k = 0; k < 3; k++) {
+      var c = document.createElement("canvas"); c.width = 256; c.height = 128; var x = c.getContext("2d");
+      for (var i = 0; i < 22; i++) { var px = 36 + r() * 184, py = 58 + (r() - .5) * 34 + Math.abs(px - 128) * .12, rad = 14 + r() * 30, g = x.createRadialGradient(px, py, 0, px, py, rad);
+        g.addColorStop(0, "rgba(255,255,255,.42)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 128); }
+      x.globalCompositeOperation = "destination-in";
+      [[0, 0, 0, 128, [[0, 0], [.32, 1], [.62, 1], [1, 0]]], [0, 0, 256, 0, [[0, 0], [.25, 1], [.75, 1], [1, 0]]]].forEach(function(L){
+        var lg = x.createLinearGradient(L[0], L[1], L[2], L[3]); L[4].forEach(function(s){ lg.addColorStop(s[0], "rgba(0,0,0," + s[1] + ")"); }); x.fillStyle = lg; x.fillRect(0, 0, 256, 128); });   // (soft all round, softest underneath, where it meets the slopes)
+      var tx = new THREE.CanvasTexture(c); textures.push(tx); maps.push(tx);
+    }
+    a.cards = D.head.mist.pts.slice(0, fine ? 40 : 20).map(function(q, i){
+      var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: maps[i % 3], transparent: true, depthWrite: false, opacity: 0, fog: false }));
+      var w = 110 + q[3] * 4; s.scale.set(w, w * .26, 1); s.userData = { x: q[0], z: q[1], y: q[2] + q[3] * .55, w: w, ph: r() * 6.28, op: .3 + r() * .25 };
+      s.frustumCulled = false; scene.add(s); return s;
+    });
   }
   function fineLine(){                                       // the line, hotter: it glows through the picture's finish and comes out the site's gold
     a.core.material.color.setRGB(1.0, .5, .1).multiplyScalar(2.1); a.glow.material.uniforms.uColor.value.set(1.25, .6, .12);
@@ -8090,29 +8162,29 @@ window.__zwdFilm3D = function(THREE, host, on, D){
   function fineTrees(){                                      // the forest: each kind of tree drawn many times over (one call a kind), each with its own place, size, turn, colour and light
     var T = D.head.trees, B = T.box, share = fine ? 1 : .4; a.trees = [];
     var mat = new THREE.ShaderMaterial({ side: THREE.DoubleSide, uniforms: uni({ uB0:{value:new V3(B[0], B[2], B[4])}, uB1:{value:new V3(B[1], B[3], B[5])}, uTall:{value:T.tall}, uHz:{value:new THREE.Vector2(D.head.near.hz[0], D.head.near.hz[1])} }),
-      vertexShader: "attribute vec3 iPos,iCol;attribute vec4 iMore;attribute float aShade;uniform vec3 uB0,uB1;uniform float uTall;uniform vec2 uHz;varying vec3 vW,vN,vAlb,vS;" +
+      vertexShader: "attribute vec3 iPos,iCol;attribute vec4 iMore;attribute vec2 iAux;attribute float aShade;uniform vec3 uB0,uB1;uniform float uTall;uniform vec2 uHz;uniform vec2 uMistN;varying vec3 vW,vN,vAlb,vS;varying vec2 vX,vMd;" +
         "void main(){float h=iMore.x*uTall,t=iMore.y*6.2832,c=cos(t),s=sin(t);vec3 p=position*h;p.xz*=mix(1.1,1.5,fract(iMore.y*7.31))*clamp(10.0/h,1.0,1.8);" +   // crowns wide enough to close into a canopy; the short ones by the line are bushes
         "vec3 w=mix(uB0,uB1,iPos)+vec3(p.x*c-p.z*s,p.y-h*mix(.24,.08,smoothstep(6.0,15.0,h)),p.x*s+p.z*c);vW=w;vN=vec3(normal.x*c-normal.z*s,normal.y,normal.x*s+normal.z*c);" +
-        "vAlb=pow(iCol,vec3(2.2))*aShade;vS=vec3(mix(uHz.x,uHz.y,iMore.z),iMore.w,step(.34,aShade));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);}",
-      fragmentShader: (fine ? "#define LEAF2\n" : "") + "varying vec3 vW,vN,vAlb,vS;\n" + G_LIGHT + G_HAZE + G_NOISE +
+        "vAlb=pow(iCol,vec3(2.2))*aShade;vS=vec3(mix(uHz.x,uHz.y,iMore.z),iMore.w,step(.34,aShade));vX=iAux;vMd=vec2(iAux.y*uMistN.x,w.y-mix(uB0,uB1,iPos).y);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.0);}",
+      fragmentShader: (fine ? "#define LEAF2\n" : "") + "varying vec3 vW,vN,vAlb,vS;varying vec2 vX,vMd;\n" + G_LIGHT + G_HAZE + G_NOISE + G_MIST +
         "void main(){vec3 n=normalize(vN),v=cameraPosition-vW;float d=length(v),near=1.0-smoothstep(260.0,720.0,d),lf=n3(vW*.8);\n" +
         "#ifdef LEAF2\nlf=lf*.62+n3(vW*2.5)*.38;\n#endif\n" +
-        "lf=mix(.5,lf,near);float al=smoothstep(0.0,.14,abs(dot(n,v/d))-(.05+.5*lf)*vS.z*(.35+.65*near));if(al<.5)discard;" +   // leaves in clumps: a crown's outline is ragged, not a smooth ball's
+        "lf=mix(.5,lf,near);float bare=vX.x*vS.z,al=smoothstep(0.0,.14,abs(dot(n,v/d))-(.05+.5*lf+bare*(.2+.3*n3(vW*3.1)))*vS.z*(.35+.65*near));if(al<.5)discard;" +   // (bare crowns: twigs, more gaps)   // leaves in clumps: a crown's outline is ragged, not a smooth ball's
         "vec3 alb=vAlb*mix(1.0,.42+1.1*smoothstep(.22,.8,lf),vS.z);if(!gl_FrontFacing){n=-n;alb*=.5;}" +   // (through the gaps: the inside of the crown, darker)
-        "gl_FragColor=vec4(hazed(lit(alb,n,vW,vS.y*.92,vS.x,1.0),vW),al);" + G_END });
+        "gl_FragColor=vec4(hazed(misted(lit(alb,n,vW,vS.y*.92,vS.x,1.0-.85*bare),vW,mistAt(vW,vMd.x,max(vMd.y,9.0),1.0)*.85,vS.x),vW),al);" + G_END });   // (in the hollows' mist, a little darker than it, as trees in fog are; their tops out of it; .85, 2026-12-16: at .6 a misted forest read as static)
     ["b0", "c0", "b1", "c1"].forEach(function(k){
       var sh = T.shapes[k.charAt(0) + (fine ? k.charAt(1) : "1")], st = T.sets[k], at = D.base, g = new THREE.InstancedBufferGeometry();
       if (!st.n) return;
       g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(D.buf, at + sh.pos, sh.n * 3), 3)); g.setAttribute("normal", new THREE.BufferAttribute(new Int8Array(D.buf, at + sh.nrm, sh.n * 3), 3, true));
       g.setAttribute("aShade", new THREE.BufferAttribute(new Uint8Array(D.buf, at + sh.shade, sh.n), 1, true)); g.setIndex(new THREE.BufferAttribute(new Uint16Array(D.buf, at + sh.idx, sh.ni), 1));
       g.setAttribute("iPos", new THREE.InstancedBufferAttribute(new Uint16Array(D.buf, at + st.pos, st.n * 3), 3, true)); g.setAttribute("iMore", new THREE.InstancedBufferAttribute(new Uint8Array(D.buf, at + st.more, st.n * 4), 4, true));
-      g.setAttribute("iCol", new THREE.InstancedBufferAttribute(new Uint8Array(D.buf, at + st.col, st.n * 3), 3, true));
+      g.setAttribute("iCol", new THREE.InstancedBufferAttribute(new Uint8Array(D.buf, at + st.col, st.n * 3), 3, true)); g.setAttribute("iAux", new THREE.InstancedBufferAttribute(new Uint8Array(D.buf, at + st.aux, st.n * 2), 2, true));
       g.instanceCount = Math.max(1, Math.floor(st.n * (k.charAt(1) === "0" ? 1 : share))); g.userData.n = st.n;   // (phones: every tree near the camera's path, four in ten of the rest)
       var m = new THREE.Mesh(g, mat); m.frustumCulled = false; scene.add(m); a.trees.push(m);
     });
   }
   function fineSky(){                                        // Blender's sky for the sun's height now (between two of its ten pictures), the sun's glow and disc, and high cloud
-    var S = D.head.sky, t = ftex(D.img.sky, true); t.generateMipmaps = false; t.minFilter = t.magFilter = THREE.LinearFilter;
+    var S = D.head.sky, t = a.skyTex;
     a.skyF = { tSky:{value:t}, tCloud:{value:ftex(D.img.cloud)}, uKey:{value:0}, uKeys:{value:S.el.length}, uAz:{value:S.az}, uRows:{value:S.rows}, uSunDir:{value:a.sunDir}, uSun:a.skyU.uSun, uGlow:a.skyU.uGlow, uSunCos:a.skyU.uSunCos,
       uMistC:{value:new THREE.Color(MIST)}, uMist:{value:0}, uGain:{value:1}, uCloudLit:{value:new THREE.Color()}, uCloudDark:{value:new THREE.Color()}, uCloudK:{value:.8}, uDrift:{value:0} };
     return new THREE.ShaderMaterial({ uniforms: a.skyF, side: THREE.BackSide, depthWrite: false, fog: false,
@@ -8122,11 +8194,23 @@ window.__zwdFilm3D = function(THREE, host, on, D){
         "void main(){vec3 d=normalize(vDir);float el=degrees(asin(clamp(d.y,-1.0,1.0)));float v=clamp(sqrt(clamp((el+6.0)/96.0,0.0,1.0)),.5/uRows,1.0-.5/uRows);" +
         "float az=clamp(acos(clamp(dot(normalize(d.xz+vec2(1e-5)),normalize(uSunDir.xz)),-1.0,1.0))/3.14159265,.5/uAz,1.0-.5/uAz);" +
         "float k0=floor(uKey);vec3 col=mix(look(k0,az,v),look(min(k0+1.0,uKeys-1.0),az,v),uKey-k0)*uGain;" +
-        "float s=max(dot(d,uSunDir),0.0);col+=uGlow*(pow(s,8.0)*.22*exp(-max(d.y,0.0)*6.0)+pow(s,90.0)*.7);" +
-        "if(d.y>.012){vec2 uv=d.xz/d.y*.1+vec2(.5+uDrift,.6);float c=texture2D(tCloud,uv).r*smoothstep(.012,.11,d.y)*(1.0-smoothstep(.4,.5,max(abs(uv.x-.5),abs(uv.y-.5))));" +   // a sheet of cloud 2.6 km up
-        "col=mix(col,mix(uCloudDark,uCloudLit,.2+.8*pow(s,2.0)),c*uCloudK);}" +
+        "float s=max(dot(d,uSunDir),0.0);col+=uGlow*(pow(s,8.0)*.16*exp(-max(d.y,0.0)*6.0)+pow(s,220.0)*.22+pow(s,20000.0)*.6);" +   // (2026-12-16: a tighter glow round a smaller sun; it was a blown white disc)
+        "if(d.y>.012){vec2 uv=d.xz/d.y*.1+vec2(.5+uDrift,.6);vec2 ct=texture2D(tCloud,uv).rg;float c=ct.r*smoothstep(.012,.11,d.y)*(1.0-smoothstep(.4,.5,max(abs(uv.x-.5),abs(uv.y-.5))));" +   // a sheet of cloud 2.6 km up
+        "col=mix(col,mix(uCloudDark,uCloudLit,clamp(.15+.8*pow(s,1.6)+.4*(1.0-ct.g)*pow(s,.7),0.0,1.3)),c*uCloudK);}" +   // (its thin edges lit gold toward the sun; 2026-12-16)
         "col=mix(col,uSun,smoothstep(uSunCos-.00004,uSunCos+.00002,s)*smoothstep(-.01,.01,d.y));" +
         "gl_FragColor=vec4(mix(col,uMistC,uMist),1.0);" + G_END });
+  }
+  function fineHeight(x, z){                                 // Blender's land at x, z (from the file's grids): for the sun's hiding test
+    var N = D.head.near, G = N.grid, B = N.box, hs = a.nearH || (a.nearH = new Uint16Array(D.buf, D.base + N.h, (G + 1) * (G + 1)));
+    function unwarp(v, lo, c, hi){ var w = v < c ? (v - c) / (c - lo) : (v - c) / (hi - c), t = w; for (var i = 0; i < 5; i++) t -= (1.2 * t * t * t + t - 2.2 * w) / (3.6 * t * t + 1); return (t + 1) / 2; }   // (the grid bunches up at the middle: warp() turned round)
+    if (x > B[0] && x < B[2] && z > B[3] && z < B[5]) {
+      var u = unwarp(x, B[0], B[1], B[2]) * G, v = unwarp(z, B[3], B[4], B[5]) * G, c = Math.min(G - 1, Math.floor(u)), r = Math.min(G - 1, Math.floor(v)), fu = u - c, fv = v - r, k = r * (G + 1) + c;
+      var h = (hs[k] * (1 - fu) + hs[k + 1] * fu) * (1 - fv) + (hs[k + G + 1] * (1 - fu) + hs[k + G + 2] * fu) * fv;
+      return N.min + h / 65535 * (N.max - N.min) + 9;   // (and its trees)
+    }
+    var F = D.head.far, C = F.cols, R = F.rows, FB = F.box, fh = a.farH || (a.farH = new Uint16Array(D.buf, D.base + F.h, (C + 1) * (R + 1)));
+    var fx = clamp01((x - FB[0]) / (FB[1] - FB[0])) * C, fz = clamp01((z - FB[2]) / (FB[3] - FB[2])) * R, c2 = Math.min(C - 1, Math.floor(fx)), r2 = Math.min(R - 1, Math.floor(fz)), gu = fx - c2, gv = fz - r2, j = r2 * (C + 1) + c2;
+    return F.min + ((fh[j] * (1 - gu) + fh[j + 1] * gu) * (1 - gv) + (fh[j + C + 1] * (1 - gu) + fh[j + C + 2] * gu) * gv) / 65535 * (F.max - F.min);
   }
   function skyAt(out, kf, az, el){                           // the sky's colour toward az degrees from the sun, el degrees up (from the file's pictures)
     var S = D.head.sky, W = S.w, R = S.rows, j = Math.min(R - 1, Math.floor(Math.sqrt(clamp01((el + 6) / 96)) * R)), i = Math.min(W - 1, Math.floor(az / 180 * W)), k0 = Math.floor(kf), k1 = Math.min(k0 + 1, S.el.length - 1), f = kf - k0;
@@ -8137,20 +8221,33 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     var deg = el * 180 / Math.PI, K = D.head.sky.el, i = 0, U = a.cU, F = a.skyF, m = smooth(.68, 1, rise);
     while (i < K.length - 2 && K[i + 1] <= deg) i++;
     var kf = i + clamp01((deg - K[i]) / (K[i + 1] - K[i]));
-    F.uKey.value = kf; U.uSunEl.value = deg;
-    U.uSky.value.multiplyScalar(1.75); U.uGround.value.multiplyScalar(1.5);   // the sky's light on the forest, a little more than the plain film's (its shadows were near black)
+    F.uKey.value = U.uKeyH.value = kf; U.uSunEl.value = deg;
+    U.uSky.value.multiplyScalar(1.75 * keys(p, [[0, 1.2], [.25, 1.35], [.65, 1.3], [.85, 1.1], [1, 1]])).multiply(tmpA.setRGB(.9, .98, 1.12)); U.uGround.value.multiplyScalar(1.5);   // the sky's light on the forest, a little more than the plain film's (its shadows were near black), and cooler (2026-12-16); more before the sun is up, so the forest below the camera reads as forest in shadow, not a black floor (critic round 2)
+    a.skyU.uSunCos.value = Math.cos(.0049); pal(a.skyU.uSun.value, p, [[0, 0xFFC890], [1, 0xFFDCB4]]).multiplyScalar(3.6);   // a real sun's size (half a degree across), warm white, less blinding (2026-12-16, the critic: it read as the moon)
+    a.hazeK.value *= keys(p, [[0, 1], [.7, 1], [1, .72]]);   // (a little clearer air by the end, so the summit a kilometre off keeps its forest; 2026-12-16)
     U.uHead.value.copy(a.headLight.position); U.uHeadCol.value.copy(a.headLight.color).multiplyScalar(a.headLight.intensity / Math.PI * .5);
     // the haze takes the sky's own colours at the horizon (toward the sun, and to one side), so far ridges fade into the sky they stand against
-    skyAt(scene.fog.color, kf, 30, 2).multiplyScalar(.5); skyAt(a.fogBlue.value, kf, 110, 3).multiplyScalar(.85);
+    // (2026-12-16: its colours from set ramps at the sky's brightness, a cool blue-grey away from the sun and gold toward it; the sky's own warm horizon turned the haze sepia)
+    var lum = function(c){ return Math.max(.2126 * c.r + .7152 * c.g + .0722 * c.b, 1e-5); };
+    skyAt(tmpC, kf, 120, 3).multiplyScalar(keys(p, [[0, 1.1], [.5, 1.25], [.75, 1], [1, .9]])); pal(a.fogBlue.value, p, [[0, 0x1B2539], [.35, 0x3A4766], [.6, 0x7484A0], [.8, 0x8A9BB0], [1, 0x8A9BB0]]); a.fogBlue.value.multiplyScalar(lum(tmpC) / lum(a.fogBlue.value)).lerp(tmpC, .25);   // (tmpC: pal() writes tmpA and tmpB, and with the sky's sample in tmpB the haze jumped at each of its keys)
+    skyAt(tmpC, kf, 25, 2); pal(scene.fog.color, p, [[0, 0x2C2A3C], [.35, 0x8A6A72], [.6, 0xDDA070], [.8, 0xEDBB86], [1, 0xF0CDA2]]); tmpC.multiplyScalar(lum(scene.fog.color) / lum(tmpC)); scene.fog.color.lerp(tmpC, .2).multiplyScalar(lum(a.fogBlue.value) * keys(p, [[0, 1.1], [.45, 1.6], [.75, 1.35], [1, .95]]) / lum(scene.fog.color));   // (as bright as the blue haze or a little more, never the sky's glare by the sun: that washed out the summit)
     a.fogBlue.value.lerp(a.mistC, m); scene.fog.color.lerp(a.mistC, m); F.uMist.value = m;
     pal(F.uCloudDark.value, p, [[0, 0x141A2E], [.4, 0x3A3654], [.78, 0x6E6384], [1, 0x8E84A4]]);
     pal(F.uCloudLit.value, p, [[0, 0x1E2038], [.22, 0x7A3A52], [.45, 0xFF6A4A], [.78, 0xFFA868], [1, 0xFFD2A0]]).multiplyScalar(1 + 1.2 * smooth(.2, .6, p));
-    F.uCloudK.value = .85 * (1 - m); F.uDrift.value = p * .03;
+    F.uCloudK.value = .7 * (1 - m); F.uDrift.value = p * .03;
     skyAt(tmpA, kf, 60, 4); a.mist.forEach(function(q){ q.material.color.copy(scene.fog.color).lerp(a.fogBlue.value, .5).lerp(tmpA, .35).multiplyScalar(1.25); });   // the valleys' mist: lighter than the haze, the sky's light caught in it
     if (a.farMist) a.farMist.material.color.copy(a.mist[0].material.color);
+    var ML = U.uMistL.value; ML.set(keys(p, [[0, 1.5], [.6, 1.6], [1, 1.7]]), keys(p, [[0, 1], [.5, 1.3], [1, 5]]), keys(p, [[0, .85], [.4, 1], [.6, .6], [.75, .4], [1, .32]]) * (1 - m));   // (the mist burns off as the sun climbs: thinner, and its shores draw back, 2026-12-16; at full strength the pools read as lakes in the climb's morning light) U.uMistD.value.set(p * .9, -p * .35, p * 1.6); U.uMistS.value = 16;   // the mist: a little lower and thinner as the sun climbs, drifting as the visitor scrolls
+    if (a.cards) {
+      var se = Math.sin(el), lc = tmpA.copy(U.uSky.value).add(tmpB.copy(U.uSunCol.value).multiplyScalar(Math.max(se, 0) * smooth(-1, 3, deg))).multiplyScalar(.7 * 1.15), cp = cam.position;   // lit as the land's mist is
+      a.cards.forEach(function(s){ var u = s.userData, dx = u.x - cp.x, dz = u.z - cp.z, d = Math.sqrt(dx * dx + dz * dz + Math.pow(u.y - cp.y, 2)), f = 1 - Math.exp(-d * a.hazeK.value * .9), sv = Math.max(0, (dx * a.sunDir.x + dz * a.sunDir.z + (u.y - cp.y) * a.sunDir.y) / Math.max(d, 1));
+        s.position.set(u.x + Math.sin(u.ph + p * 2.2) * 14, u.y + 2 + p * 10, u.z + Math.cos(u.ph + p * 1.7) * 10);
+        s.material.color.copy(lc).lerp(tmpC.copy(a.fogBlue.value).lerp(scene.fog.color, smooth(.74, .985, sv) * .9), f);
+        s.material.opacity = u.op * smooth(160, 420, d) * (1 - .7 * smooth(700, 1600, d)) * ML.z; s.visible = s.material.opacity > .004; });   // (far off, only a wisp over its pool, not a puff in the air)
+    }
     if (a.post) {
-      var P = a.post, sp = a.sunAt, on = sp && sp.z < 1 && Math.abs(sp.x) < 1.5 && Math.abs(sp.y) < 1.5 ? 1 : 0;
-      P.rays.uniforms.uSun.value.set(sp ? sp.x * .5 + .5 : .5, sp ? sp.y * .5 + .5 : .5); P.fin.uniforms.uRays.value = .55 * on * smooth(-2.5, 1.5, deg) * (1 - m);
+      var P = a.post, sp = a.sunAt, on = sp && sp.z < 1 ? smooth(1.3, .95, Math.max(Math.abs(sp.x), Math.abs(sp.y))) : 0;   // (faded in as the sun nears the frame: switched on at once it flicked, and from just above the frame it streaked a column down the picture, 2026-12-16)
+      P.rays.uniforms.uSun.value.set(sp ? sp.x * .5 + .5 : .5, sp ? sp.y * .5 + .5 : .5); P.fin.uniforms.uRays.value = .55 * on * smooth(2, 8, deg) * (1 - .45 * smooth(8, 20, deg)) * (1 - m);   // (not while the sun sits on the horizon: they streaked its glow into a column straight up)
       P.fin.uniforms.uExp.value = renderer.toneMappingExposure * 1.12; P.fin.uniforms.uSeed.value = (p * 977 + rise * 331) % 1;
     }
   }
@@ -8178,7 +8275,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
       "vec2 q=vec2(min(abs(vUv.x-.5)*uAsp,.8)/1.6,vUv.y-.5);c*=1.0-.3*smoothstep(.3,.85,length(q));" +   // darker toward the corners (measured in screen heights from the middle, so the first shot's still picture, cropped at its sides, matches on any screen)
       "c*=uExp/.6;c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=fit(c);c=clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.0,1.0);" +
       "float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.07)+vec3(-.004,0.0,.01)*(1.0-l)*(1.0-l)+vec3(.01,.003,-.008)*l;" +   // a touch more colour; cool in the shadows, warm in the lights
-      "c=mix(c*12.92,1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-.055,step(.0031308,c));" +
+      "c=mix(c*12.92,1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-.055,step(.0031308,c));c=mix(vec3(.015,.019,.026),vec3(1.0),c);" +   // (the blacks lifted a little, toward blue-grey, as film's are; 2026-12-16)
       "float g=fract(sin(dot(gl_FragCoord.xy+uSeed*371.0,vec2(12.9898,78.233)))*43758.5453);c+=(g-.5)*.022;" +   // grain
       "gl_FragColor=vec4(c,1.0);}");
     P.rsrc = rt(true); P.all = [P.main, P.ray, P.rsrc].concat(P.b); a.post = P;
@@ -8659,9 +8756,12 @@ var SITE = {
     var span = r.height - filmStage.offsetHeight - (+film.dataset.tail || 0);
     return span > 0 ? clamp(-r.top / span, 0, 1) : 0;
   }
+  function filmAt(s){ return film3d && film3d.ready ? film3d.filmAt(s) : s; }   // (equal scroll, equal camera motion; the video and the still keep the scroll as it is)
+  function scrollAt(p){ return film3d && film3d.ready ? film3d.scrollAt(p) : p; }
   function tick(){
     rafId = 0;
     if (isStatic) return;
+    target = filmAt(scrollS);
     var diff = target - current;
     current = Math.abs(diff) < 0.0005 ? target : current + diff * 0.14;
     rise = readRise();                 // not eased: the flight that drives it is smooth already, and the hand-over must be exact
@@ -8670,12 +8770,13 @@ var SITE = {
     if (current !== target) requestFrame();
   }
   function requestFrame(){ if (!rafId) rafId = win.requestAnimationFrame(tick); }
-  function onScroll(){ target = readProgress(); requestFrame(); }
+  var scrollS = 0;
+  function onScroll(){ scrollS = readProgress(); target = filmAt(scrollS); requestFrame(); }
 
   // "Scroll to start the sunrise", pressed: the page scrolls on to the film's first sentence by itself
   var go = film.querySelector(".film-go");
   if (go) go.addEventListener("click", function(){
-    var r = film.getBoundingClientRect(), span = r.height - filmStage.offsetHeight - (+film.dataset.tail || 0), from = win.scrollY, to = from + r.top + span * .21, t0 = 0, off = false;
+    var r = film.getBoundingClientRect(), span = r.height - filmStage.offsetHeight - (+film.dataset.tail || 0), from = win.scrollY, to = from + r.top + span * scrollAt(.21), t0 = 0, off = false;
     function stop(){ off = true; ["wheel", "touchstart", "keydown"].forEach(function(e){ win.removeEventListener(e, stop); }); }
     ["wheel", "touchstart", "keydown"].forEach(function(e){ win.addEventListener(e, stop, { passive: true }); });   // the visitor's own scrolling takes over at once
     win.requestAnimationFrame(function step(now){
@@ -8691,7 +8792,7 @@ var SITE = {
   if (isStatic) film.classList.add("is-static");
   if (pickVideoSrc()) setupVideo(); else setup3D();
   if (!isStatic) {
-    target = current = readProgress();
+    scrollS = readProgress(); target = current = filmAt(scrollS);
     updateBeats(current);
     win.addEventListener("scroll", onScroll, {passive:true});
     win.addEventListener("resize", function(){ if (film3d) film3d.resize(); onScroll(); requestFrame(); });
