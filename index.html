@@ -4492,10 +4492,35 @@ window.__zwdRooms = function(THREE, o){
       specks(x, W, H, 2600, "0,0,0", .07); specks(x, W, H, 1200, "255,255,255", .1); }, [1 / .09, 1 / .09]);
     else if (name === "leather") t = tex(256, 256, function(x, W, H){ x.fillStyle = "#EFEFEF"; x.fillRect(0, 0, W, H);
       for (var i = 0; i < 500; i++) { x.fillStyle = "rgba(0,0,0," + (rnd() * .05).toFixed(3) + ")"; x.beginPath(); x.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, 7); x.fill(); } specks(x, W, H, 1500, "255,255,255", .08); }, [1 / .25, 1 / .25]);
+    else if (name === "cork") t = tex(256, 256, function(x, W, H){ x.fillStyle = "#EEEAE4"; x.fillRect(0, 0, W, H);   // cork: packed granules a few mm across, light and dark (2026-12-16, the studio's board)
+      for (var i = 0; i < 2600; i++) { var dk = rnd() < .55; x.fillStyle = dk ? "rgba(70,40,14," + (.05 + rnd() * .1).toFixed(3) + ")" : "rgba(255,248,236," + (.08 + rnd() * .14).toFixed(3) + ")"; x.beginPath(); x.ellipse(rnd() * W, rnd() * H, 1 + rnd() * 3, .8 + rnd() * 2.4, rnd() * 3, 0, 7); x.fill(); }
+      specks(x, W, H, 2000, "40,20,6", .12); }, [1 / .12, 1 / .12]);
+    else if (name === "carpet") t = tex(512, 512, function(x, W, H){ x.fillStyle = "#16121F"; x.fillRect(0, 0, W, H);   // arcade carpet (2026-12-16, the realism critic): small motifs, 4-8 cm, woven dense into a near-black pile; the floor's own colour is pale so these show as drawn
+      var C = ["rgb(214,70,180)", "rgb(60,196,224)", "rgb(226,178,64)", "rgb(128,100,236)"], n, ox, oy;
+      for (n = 0; n < 150; n++) {
+        var cx = rnd() * W, cy = rnd() * H, s = 13 + rnd() * 20, k = (rnd() * 6) | 0, a = rnd() * 6.3; x.strokeStyle = x.fillStyle = C[(rnd() * 4) | 0]; x.lineWidth = 3 + rnd() * 3; x.lineCap = "round";
+        for (ox = -W; ox <= W; ox += W) for (oy = -H; oy <= H; oy += H) {
+          x.save(); x.translate(cx + ox, cy + oy); x.rotate(a); x.beginPath();
+          if (k === 0) { x.arc(0, 0, s * .6, 0, 6.3); x.stroke(); }                                              // a ring
+          else if (k === 1) { for (var q = -s; q <= s; q += 3) { var yy = Math.sin(q / s * 4.7) * s * .3; if (q === -s) x.moveTo(q, yy); else x.lineTo(q, yy); } x.stroke(); }   // a squiggle
+          else if (k === 2) { x.moveTo(0, -s * .7); x.lineTo(s * .62, s * .45); x.lineTo(-s * .62, s * .45); x.closePath(); x.stroke(); }   // a triangle
+          else if (k === 3) { for (var d = 0; d < 4; d++) { x.moveTo(s * .45 * Math.cos(d * 1.57) + 4, s * .45 * Math.sin(d * 1.57)); x.arc(s * .45 * Math.cos(d * 1.57), s * .45 * Math.sin(d * 1.57), 4, 0, 6.3); } x.fill(); }   // a cluster of dots
+          else if (k === 4) { x.moveTo(0, -s * .8); x.quadraticCurveTo(0, 0, s * .8, 0); x.quadraticCurveTo(0, 0, 0, s * .8); x.quadraticCurveTo(0, 0, -s * .8, 0); x.quadraticCurveTo(0, 0, 0, -s * .8); x.fill(); }   // a sparkle
+          else { x.moveTo(-s, s * .2); for (var z = 0; z < 4; z++) x.lineTo(-s + (z + .5) * s / 2, (z % 2 ? s : -s) * .25); x.lineTo(s, s * .2); x.stroke(); }   // a zigzag
+          x.restore(); }
+      }
+      specks(x, W, H, 14000, "0,0,0", .3); specks(x, W, H, 5000, "255,255,255", .06); }, [1 / .64, 1 / .64]);
+    else if (name === "butcher") t = tex(512, 512, function(x, W, H){ var n = 16, ph = H / n, i, j;   // butcher block (2026-12-17, the kitchen): oak staves 4 cm wide along the counter, each its own tone, glue lines, a few end joints
+      for (i = 0; i < n; i++) { var v = 226 + ((rnd() * 24) | 0); x.fillStyle = "rgb(" + v + "," + (v - 4) + "," + (v - 11) + ")"; x.fillRect(0, i * ph, W, ph);
+        for (j = 0; j < 2; j++) if (rnd() < .6) { var ex = rnd() * W; x.fillStyle = "rgba(50,30,12,.22)"; x.fillRect(ex, i * ph, 1.2, ph); }
+        x.fillStyle = "rgba(50,30,12,.32)"; x.fillRect(0, i * ph, W, 1.2); }
+      lines(x, W, H, 260, .08, 1.5); specks(x, W, H, 2200, "40,20,8", .05); }, [1 / 1.2, 1 / .64]);
     else if (name === "stone") t = tex(512, 512, function(x, W, H){ x.fillStyle = "#F0EFEC"; x.fillRect(0, 0, W, H);
       for (var i = 0; i < 60; i++) { x.fillStyle = "rgba(60,50,40," + (rnd() * .035).toFixed(3) + ")"; x.beginPath(); x.arc(rnd() * W, rnd() * H, 20 + rnd() * 70, 0, 7); x.fill(); }
       specks(x, W, H, 5200, "40,34,28", .09); specks(x, W, H, 1600, "255,255,255", .12); }, [1 / 1.2, 1 / 1.2]);
-    else t = tex(256, 256, function(x, W, H){ x.fillStyle = "#F5F5F4"; x.fillRect(0, 0, W, H); specks(x, W, H, 2600, "0,0,0", .045); specks(x, W, H, 1200, "255,255,255", .1); }, [1 / .5, 1 / .5]);   // plaster: paint on a wall
+    else t = tex(512, 512, function(x, W, H){ x.fillStyle = "#F5F5F4"; x.fillRect(0, 0, W, H);   // plaster: paint on a wall, a fine faint tooth (about 2%), never stains: 256 px over half a metre made blotches close to (2026-12-16)
+      for (var i = 0; i < 40; i++) { var px = rnd() * W, py = rnd() * H, r = 40 + rnd() * 90, dk = rnd() < .5; for (var ox = -W; ox <= W; ox += W) for (var oy = -H; oy <= H; oy += H) { var g = x.createRadialGradient(px + ox, py + oy, 0, px + ox, py + oy, r); g.addColorStop(0, dk ? "rgba(0,0,0,.012)" : "rgba(255,255,255,.012)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(px + ox - r, py + oy - r, 2 * r, 2 * r); } }
+      specks(x, W, H, 10400, "0,0,0", .022); specks(x, W, H, 4800, "255,255,255", .03); }, [1 / .5, 1 / .5]);
     seed = keep; return DETAIL[name] = t;
   }
   function noIBL(sh){                                        // a baked surface takes its diffuse light from the lightmap alone: the room's picture adds only its reflections
@@ -4601,8 +4626,8 @@ window.__zwdRooms = function(THREE, o){
    box fitted onto its 3D screen every frame (a CSS matrix3d). Without this script (reduced motion, Data Saver, slow
    connection, no WebGL 2, software graphics, opened from the folder) the sections stay ordinary page sections and
    Examples stays its own page.
-   Tune: FLY (the hold at the summit, the scroll room of the rise and of Nashville, their pace), STOP (scroll room at the street), MOVE
-   (seconds to go in, out, and from house to house), FRAME (how the street is framed), FILL (how much of the window a
+   Tune: FLY (the hold at the summit, the scroll room of the rise and of Nashville, their pace), STOP (scroll room at the street), PACE
+   (the even pace of the flights in, out and from house to house), FRAME (how the street is framed), FILL (how much of the window a
    screen fills). __zwdDevices.state() in the browser console shows where it is.
    Everything is made a little at a time so the page never stalls (2026-11-09): the city and the street just after the
    opening (in calm moments, or regardless once the film is a third of the way down), then in calm moments only, a short
@@ -4637,7 +4662,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
   var FLY = { hold: .3, rise: 1, city: 4, band: .3, pace: 2.25, back: .5, top: 1900, ease: 3 };   // a hold at the summit; the rise (in the film) and Nashville, in screens of scroll; they play by themselves at pace seconds a screen (Nashville, 4 screens: about 9 s), back in half the time; top: how far up the flight's line it starts (m), in the clouds; ease: how gently it sets off and lands
   var STOP = .05;                             // scroll room at the street, in screen heights, before the turn down to the pond (any scroll on starts it)
   var POND = { run: .9, secs: 2.1, back: .8, hold: .35, k: .0145, tilt: 24, fov: 30, top: 21.5, mz: 1.6 };   // the pond: the turn down to it (screens of scroll, seconds, back in .8 of the time), scroll room at its end before the footer; k: metres a pixel of the form; tilt: the camera's angle from straight down (degrees); fov; where its far bank is (z, m); the water beyond the form at each end (m)
-  var MOVE = { dive: 2.3, out: 1.8, hop: [1.3, 1.9] };   // seconds: in at a window, out to the street, from house to house (out, in)
+  // The flights in at a window, out and from house to house take as long as their paths need at one even pace: PACE, by the dive's code below (2026-12-16; MOVE's fixed seconds before)
   var FRAME = { wide: { fov: 33, across: 61, h: 13, base: .87 }, tall: { fov: 42, perPx: 1 / 19, min: 19.5, h: 12, base: .9 } };   // the street at rest: lens, metres across at the houses, camera height, where the houses' feet sit
   var FILL = { wide: [.86, .86], tall: [.94, .88] };
   var ROW = { x: 100, z: 2.3, gap: 9, n: 6 }, WIN = { y: .85, w: 1.1, h: 1.5 }, GROUND = -3.8;   // the six houses (their middles 9 m apart, fronts at z), their upper windows, the street level
@@ -5060,24 +5085,60 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       var look = DOWN.clone().lerp(TD, smooth(1450, 800, D));   // down at the city through the clouds; up to downtown as it comes out under them
       return { pos: S.pos.clone().addScaledVector(dir, D), target: look.lerp(S.target, smooth(.3, 1, u)), up: UP, fov: wide + (S.fov - wide) * smooth(.25, 1, u) };
     }
-    // ---------- in at a window: from a street pose S toward house i's upper window, the distance falling away
-    // exponentially, through it, and on to the device (k 0 → 1). Out is the same path backwards ----------
-    var KA = .72, NIN = new V3(0, .06, 1).normalize(), IN_FOV = 44;
-    function outside(S, i, v){
-      var C = wins[i], a = 2.5, D0 = S.pos.distanceTo(C), g = Math.pow(v, 1.3), D = (D0 + a) * Math.pow((.02 + a) / (D0 + a), g) - a;
+    // ---------- in at a window: from a street pose S toward house i's upper window, through it, on through the room with
+    // a wide view and a little sideways drift (DRIFT, so the furniture slides against the walls), into the device. Out is
+    // the same path backwards; from house to house, out to a point between them and in again. The pace is even on screen
+    // (2026-12-16, Jason: it rushed between the street and the house): the camera's speed is kept in proportion to how far
+    // away what's ahead of it is (the window, then the room), PACE.rate times that distance a second, so the picture grows
+    // at one rate all the way; only the first and last moments ease (PACE.ramp). A move's length comes from its path, so
+    // in, out and house to house all go at the same pace. k is the share of the move's time ----------
+    var PACE = { rate: 1.3, near: .6, floor: .9, gone: .7, room: 1.8, open: 2, end: .7, ramp: [.12, .2] };   // rate: per second; near: m added to the window's distance; floor: the least distance counted; gone: m before the window where its frame has left the screen, and the camera starts picking up (open: how fast) so it doesn't crawl into the room; room: the most counted in the room (no surge across it); end: m from the rest pose to the device
+    var NIN = new V3(0, .06, 1).normalize(), IN_FOV = 52, LIFT = .25, DRIFT = [-.4, .4, -.35, .35, -.4, .4], UW = .5, NTAB = 480;
+    function outside(S, i, v){                          // v 0..1, street to window; the distance falls away exponentially
+      var C = wins[i], a = 2.5, D0 = S.pos.distanceTo(C), D = (D0 + a) * Math.pow((.02 + a) / (D0 + a), v) - a;
       return C.clone().addScaledVector(S.pos.clone().sub(C).normalize().lerp(NIN, smooth(0, 1, v)).normalize(), D);
     }
-    function divePath(S, i, k){
-      var R = poses[i];
-      if (k < KA) {
-        var v = k / KA;
-        return { pos: outside(S, i, v), target: S.target.clone().lerp(R.target, smooth(.05, .8, v)), up: UP, fov: S.fov + (IN_FOV - S.fov) * smooth(.45, 1, v), win: i, out: true };
+    function divePose(S, i, u){                         // the path's shape, u 0..1 (UW at the window); no timing here
+      var R = poses[i], T0 = R.target.clone().addScaledVector(UP, LIFT);
+      if (u < UW) {
+        var v = u / UW;
+        return { pos: outside(S, i, v), target: S.target.clone().lerp(T0, smooth(.05, .8, v)), up: UP, fov: S.fov + (IN_FOV - S.fov) * smooth(.45, 1, v), win: i, out: true };
       }
-      var w = (k - KA) / (1 - KA), Pw = outside(S, i, 1), vel = Pw.clone().sub(outside(S, i, 1 - 1e-4)).multiplyScalar(1e4 / KA), L = R.pos.distanceTo(Pw);   // carry the speed in through the window
-      var p1 = Pw.clone().addScaledVector(vel, (1 - KA) / 3); if (p1.distanceTo(Pw) > .45 * L) p1 = Pw.clone().addScaledVector(vel.normalize(), .45 * L);
-      var p2 = R.pos.clone().addScaledVector(R.pos.clone().sub(R.target).normalize(), .35 * L), m = 1 - w;
-      var pos = Pw.multiplyScalar(m * m * m).addScaledVector(p1, 3 * m * m * w).addScaledVector(p2, 3 * m * w * w).addScaledVector(R.pos, w * w * w);
-      return { pos: pos, target: R.target.clone(), up: UP.clone().lerp(R.up, smooth(0, 1, w)).normalize(), fov: IN_FOV + (FOV - IN_FOV) * smooth(0, 1, w), win: i, out: pos.z > ROW.z + .03 };
+      var w = (u - UW) / (1 - UW), Pw = outside(S, i, 1), L = R.pos.distanceTo(Pw), tan = Pw.clone().sub(outside(S, i, .999)).setLength(1.2 * L);
+      var h10 = w * w * w - 2 * w * w + w, h01 = 3 * w * w - 2 * w * w * w, h00 = 1 - h01, sw = Math.sin(Math.PI * w);
+      var pos = Pw.multiplyScalar(h00).addScaledVector(tan, h10).addScaledVector(R.pos, h01); pos.x += (DRIFT[i] || 0) * sw * sw;
+      return { pos: pos, target: T0.lerp(R.target, smooth(.15, .85, w)), up: UP.clone().lerp(R.up, smooth(.3, 1, w)).normalize(), fov: IN_FOV + (FOV - IN_FOV) * smooth(.3, 1, w), win: i, out: pos.z > ROW.z + .03 };
+    }
+    function ease(t){                                   // share of the way at share t of the time: even, with eased ends
+      var ra = PACE.ramp[0], rb = PACE.ramp[1], vm = 1 / (1 - ra / 2 - rb / 2), x;
+      t = clamp(t);
+      if (t < ra) { x = t / ra; return vm * ra * (x * x * x - x * x * x * x / 2); }
+      if (t > 1 - rb) { x = (1 - t) / rb; return 1 - vm * rb * (x * x * x - x * x * x * x / 2); }
+      return vm * (ra / 2 + t - ra);
+    }
+    function diveTable(S, i){                           // how much "screen time" each stretch of the path is worth
+      var R = poses[i], C = wins[i], dw, hg, us = [0], ts = [0], prev = divePose(S, i, 0).pos, s = 0, sWin = -1, Lin = 0, k, j, P, ds, h, tWin = 0;
+      var pts = [prev];
+      for (j = 1; j <= NTAB; j++) pts.push(divePose(S, i, j / NTAB).pos);
+      var cum = [0]; for (j = 1; j <= NTAB; j++) cum.push(cum[j - 1] + pts[j].distanceTo(pts[j - 1]));
+      var jw = Math.round(UW * NTAB), Ltot = cum[NTAB];
+      for (j = 1; j <= NTAB; j++) {
+        ds = cum[j] - cum[j - 1]; P = pts[j].clone().add(pts[j - 1]).multiplyScalar(.5);
+        dw = P.distanceTo(C); hg = Math.max(PACE.floor, PACE.gone + PACE.near);
+        h = j <= jw ? (dw > PACE.gone ? Math.max(PACE.floor, dw + PACE.near) : Math.min(PACE.room, hg + PACE.open * (PACE.gone - dw))) : Math.min(PACE.room, hg + PACE.open * (PACE.gone + cum[j] - cum[jw]), Ltot - (cum[j] + cum[j - 1]) / 2 + PACE.end);   // what's ahead: the window, then the room (slow through the frame, the room opening up, slowing into the device)
+        ts.push(ts[j - 1] + ds / h); us.push(j / NTAB);
+        if (j === jw) tWin = ts[j];
+      }
+      var tot = ts[NTAB], ra = PACE.ramp[0], rb = PACE.ramp[1];
+      var secs = tot / PACE.rate / (1 - ra / 2 - rb / 2);
+      var lo = 0, hi = 1; for (k = 0; k < 40; k++) { var m = (lo + hi) / 2; if (ease(m) < tWin / tot) lo = m; else hi = m; }
+      return { S: S, i: i, ts: ts, tot: tot, secs: secs, kWin: lo };
+    }
+    function divePath(tab, k){
+      var x = ease(k) * tab.tot, ts = tab.ts, lo = 0, hi = ts.length - 1;
+      while (hi - lo > 1) { var m = (lo + hi) >> 1; if (ts[m] < x) lo = m; else hi = m; }
+      var f = ts[hi] > ts[lo] ? (x - ts[lo]) / (ts[hi] - ts[lo]) : 0;
+      return divePose(tab.S, tab.i, (lo + clamp(f)) / NTAB);
     }
     function midPose(i, j){                             // between two houses, close in, for going from one to the other
       var x = (houses[i].x + houses[j].x) / 2, D = 15 + Math.abs(houses[i].x - houses[j].x) * .55, pos = new V3(x, GROUND + 4.5 + D * .12, ROW.z + D);
@@ -5089,7 +5150,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     function view(){                                    // the camera and what to draw for where things are now
       if (mode === "room") { var R = poses[inRoom]; return { pose: R, fov: FOV, win: inRoom, out: false, open: [inRoom], scr: inRoom, o: 1 }; }
       if (mode === "move") {
-        var mv = move, f = divePath(mv.S, mv.i, mv.k);
+        var mv = move, f = divePath(mv.tab, mv.k);
         f.open = mv.open; f.scr = mv.i; f.o = smooth(.88, .97, mv.k); f.pose = f; return f;
       }
       if (cur <= 0) return null;
@@ -5152,7 +5213,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     // lawn are dark; About us, the flight, the street, the office and the kitchen are bright.
     var BRIGHT_ROOM = [true, false, false, true, false, false], RISE_BRIGHT = .47;   // RISE_BRIGHT: how far up into the cloud the sky has turned bright
     function logoTone(s){
-      var r = moves.rise, b = mode === "room" ? BRIGHT_ROOM[inRoom] : mode === "move" ? move.k < KA || BRIGHT_ROOM[move.i] : cur <= 0 ? s > r.a + (r.b - r.a) * RISE_BRIGHT : pondAt(s) < .5;
+      var r = moves.rise, b = mode === "room" ? BRIGHT_ROOM[inRoom] : mode === "move" ? move.k < move.tab.kWin || BRIGHT_ROOM[move.i] : cur <= 0 ? s > r.a + (r.b - r.a) * RISE_BRIGHT : pondAt(s) < .5;
       window.__zwdLogoBy = true; root.classList.toggle("logo-bright", b);
     }
     function hide(sc){ if (sc.el.classList.contains("is-open")) { sc.el.classList.remove("is-open", "is-on"); sc.el.style.opacity = "0"; } }
@@ -5223,7 +5284,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
           }
         }
         if (move) {                                                     // in at a window, out, or from house to house
-          var mt = Math.min(1, (now - move.t0) / move.d); move.k = move.k0 + (move.k1 - move.k0) * inOut(mt);
+          var mt = Math.min(1, (now - move.t0) / move.d); move.k = move.k0 + (move.k1 - move.k0) * (move.even ? mt : inOut(mt));
           if (mt >= 1) { var done = move.then; move.k = move.k1; done(); }
         }
         if (Math.abs(panTo - panX) > .002) panX += (panTo - panX) * Math.min(1, dt * 7); else panX = panTo;
@@ -5388,9 +5449,10 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       if (focusLabel && was >= 0) focusAfter = was;        // once the label shows again (next frame)
     }
     function pageFor(i, now){ for (var p = 0; p < stops.length; p++) { var L2 = stops[p] - (perPage - 1) / 2 * ROW.gap - .1, R2 = stops[p] + (perPage - 1) / 2 * ROW.gap + .1; if (houses[i].x >= L2 && houses[i].x <= R2) { page = p; panTo = stops[p]; if (now) panX = panTo; return; } } }
-    function startMove(kind, S, i, k0, k1, secs, open, then){
+    function startMove(kind, S, i, k0, k1, open, then){
       room(i); if (!poses[i]) posesFor(i);
-      move = { kind: kind, S: S, i: i, k0: k0, k1: k1, k: k0, t0: performance.now(), d: secs * 1000 * Math.abs(k1 - k0), open: open, then: then };
+      var tab = diveTable(S, i);
+      move = { kind: kind, S: S, i: i, tab: tab, k0: k0, k1: k1, k: k0, t0: performance.now(), d: tab.secs * 1000 * Math.abs(k1 - k0), open: open, then: then, even: k0 === 0 || k0 === 1 };   // a whole move runs at an even k (its path paces itself, PACE); turning round mid-way eases in and out
       mode = "move"; lock(true); root.classList.add("dev-moving"); back.classList.remove("is-on"); kick();
     }
     var queued = null;
@@ -5402,20 +5464,20 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       if (!animate || (mode === "scroll" && !onStreet)) { if (mode === "scroll") { pageFor(i, true); toTop(st0); } arrive(i); return; }
       if (mode === "room") {                                // from another house: out to a point between them, then in
         var a = inRoom, M = midPose(a, i);
-        startMove("hop", M, a, 1, 0, MOVE.hop[0], [a], function(){ startMove("hop", M, i, 0, 1, MOVE.hop[1], [i], function(){ arrive(i); next2(); }); });
+        startMove("hop", M, a, 1, 0, [a], function(){ startMove("hop", M, i, 0, 1, [i], function(){ arrive(i); next2(); }); });
         return;
       }
       pageFor(i, false); var S = street(panTo);
-      startMove("in", S, i, 0, 1, MOVE.dive, [i], function(){ arrive(i); next2(); });
+      startMove("in", S, i, 0, 1, [i], function(){ arrive(i); next2(); });
     }
     function leave(animate){                              // back out to the street
-      if (mode === "move") { if (move.kind === "in") { var i = move.i, S = move.S; startMove("out", S, i, move.k, 0, MOVE.out, [i], function(){ toStreet(true); next2(); }); } else queued = -1; return; }   // turn round mid-way in
+      if (mode === "move") { if (move.kind === "in") { var i = move.i, S = move.S; startMove("out", S, i, move.k, 0, [i], function(){ toStreet(true); next2(); }); } else queued = -1; return; }   // turn round mid-way in
       if (mode !== "room") return;
       var j = inRoom;
       toTop(st0);                                          // out to the street, from the street, wherever the page had got to
       if (!animate) { toStreet(true); return; }
       pageFor(j, true);
-      startMove("out", street(panX), j, 1, 0, MOVE.out, [j], function(){ toStreet(true); next2(); });
+      startMove("out", street(panX), j, 1, 0, [j], function(){ toStreet(true); next2(); });
     }
     function next2(){ var q = queued; queued = null; if (q === -1) leave(true); else if (q !== null && q >= 0) enter(q, true); }
     function toTop(y){ var top = track.getBoundingClientRect().top + window.scrollY + y; window.scrollTo({ top: top, behavior: "instant" }); lastY = window.scrollY; }
@@ -5677,7 +5739,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       for (var k = 0; k < screens.length; k++) { prepScreen(screens[k]); yield; }
     }
     stepper(ahead(), { who: "street", polite: true, due: function(){ return phase === "city" && (cur > 0 || mode !== "scroll" || -track.getBoundingClientRect().top > moves.city.a - 1.5 * vpH); } });
-    window.__zwdDevices = { pick: function(x, y){ return houseAt(x, y); }, state: function(){ return { mode: mode, room: inRoom, move: move ? { i: move.i, k: +move.k.toFixed(3) } : null, fly: glideAnim ? glideAnim.dir : 0, cur: +cur.toFixed(3), s: Math.round(-track.getBoundingClientRect().top),
+    window.__zwdDevices = { pick: function(x, y){ return houseAt(x, y); }, state: function(){ return { mode: mode, room: inRoom, move: move ? { i: move.i, k: +move.k.toFixed(3), secs: +(move.d / 1000).toFixed(2), kWin: +move.tab.kWin.toFixed(3) } : null, cam: cam.position.toArray().map(function(v){ return +v.toFixed(3); }), fly: glideAnim ? glideAnim.dir : 0, cur: +cur.toFixed(3), s: Math.round(-track.getBoundingClientRect().top),
       P: Math.round(P), st0: Math.round(st0), flyRange: fly.map(Math.round), rise: [moves.rise.a, moves.rise.b].map(Math.round), city: [moves.city.a, moves.city.b].map(Math.round), about: [Math.round(abA), Math.round(abZ)], page: page, stops: stops.length, panX: +panX.toFixed(2), screens: screens.map(function(sc){ return sc.W + "x" + sc.H; }), dpr: dpr, built: rooms.filter(Boolean).length, baked: IDS.map(function(_, k){ return rooms[k] ? (rooms[k].baked ? 1 : 0) : -1; }), roomFiles: IDS.map(function(_, k){ return roomWhy[k] || (roomAsk[k] ? "coming" : "not asked"); }), building: building ? building.i : -1, pond: pondBox ? { a: Math.round(pd.A), b: Math.round(pd.B), pan: Math.round(pd.pan), W: pd.W, H: pd.H, Hf: pd.Hf, at: +pondAt(-track.getBoundingClientRect().top).toFixed(3) } : null }; } };
   }
 })();
