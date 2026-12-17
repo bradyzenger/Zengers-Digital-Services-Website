@@ -36,6 +36,17 @@
   try { sessionStorage.setItem("zwd-intro","1"); } catch(e){}
   d.classList.add("intro-on","intro-logo-hidden");
   window.__zwdIntroT0 = performance.now();
+  window.__zwdLoad = (function(){
+    var W = { page: 8, film: 30, probe: 8, city: 24, ahead: 12, about: 18 }, parts = {}, rush = true, log = [];
+    return {
+      rush: function(){ return rush; }, end: function(){ rush = false; }, space: false,
+      set: function(k, f){ f = Math.max(parts[k] || 0, Math.min(1, +f || 0)); if (f === 1 && parts[k] !== 1) log.push(k + " " + Math.round(performance.now())); parts[k] = f; },
+      skip: function(k){ this.set(k, 1); },
+      frac: function(){ var s = 0, n = 0; for (var k in W) { n += W[k]; s += W[k] * (parts[k] || 0); } return s / n; },
+      done: function(){ return this.frac() > .999; },
+      state: function(){ var o = {}; for (var k in W) o[k] = +(parts[k] || 0).toFixed(3); o.rush = rush; o.log = log; return o; }
+    };
+  })();
   var l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.href = "media/intro-z.svg"; document.head.appendChild(l);
   // Safety net: if the opening's own script hasn't taken over within 10 seconds (it failed to arrive or to run), the overlay goes away by itself.
   window.__zwdIntroSafe = setTimeout(function(){ if (!window.__zwdIntroAlive) d.classList.remove("intro-on","intro-logo-hidden"); }, 10000);
@@ -184,7 +195,13 @@ p{margin:0}
 html.intro-on{overflow:hidden;background:#000}   /* the page waits underneath, at its top; black also where a classic scrollbar keeps its gutter */
 html.intro-on:not(.intro-open){scrollbar-gutter:auto}   /* the opening has the whole window (no strip kept for a scrollbar, which would cut the film short); the strip comes back once the digits cover the screen, so the page is already at its own width when the plexus opens it */
 html.intro-on .intro{display:block;position:fixed;inset:0;z-index:200;overflow:hidden;background:#000;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;
-  --iz:clamp(136px,22vmin,220px)}                /* the Z's width on the loading screen */
+  --iz:clamp(64px,9.5vmin,112px)}                /* the Z's width on the loading screen (smaller since the count, 2026-12-17) */
+html.intro-on .intro{--cf:min(calc(var(--iz)*4.4),50vw,calc(64vh - var(--iz)*1.75))}   /* the count's size: bigger since 2026-12-17 (Jason: more noticeable), within the window's width and height */
+html.intro-on .intro .in-z{top:calc(50% - (var(--iz)*1.257 + var(--cf)*.72)/2 + var(--iz)*.4535)}   /* the Z above the count (the Z, a gap, the count), the two together in the middle */
+.in-count{position:absolute;left:0;right:0;top:calc(50% - (var(--iz)*1.257 + var(--cf)*.72)/2 + var(--iz)*1.257);display:flex;justify-content:center;pointer-events:none;
+  font:400 var(--cf)/.72 "ZENGERS Round",var(--display);color:transparent;opacity:0}   /* only its place: the figures are drawn in the screen's binary digits (the "in-code" canvas) */
+.in-count.is-in{opacity:1;transition:opacity .35s ease-out}
+.in-count i{font-style:normal;display:inline-block;width:.6em;text-align:center}
 html.intro-logo-hidden .site-header .logo-lockup{opacity:0}   /* the header's own logo waits unseen until the opening's lands on it */
 .in-stars,.in-code,.in-plex{position:absolute;inset:0;width:100%;height:100%;display:block}
 .in-plex{pointer-events:none}
@@ -1146,6 +1163,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   <canvas class="in-code" aria-hidden="true"></canvas>
   <canvas class="in-plex" aria-hidden="true"></canvas>
   <video class="in-film" muted playsinline disablepictureinpicture preload="none" aria-hidden="true"></video>
+  <div class="in-count" role="progressbar" aria-label="Loading the site" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i>0</i></div>
   <div class="in-z" aria-hidden="true">
     <img class="in-mark" data-src="media/intro-z.svg" alt="" width="520" height="472">
     <div class="in-turn"><div class="in-rows"><div class="in-cols"><div class="in-sheet"></div></div></div></div>
@@ -1177,9 +1195,11 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   window.__zwdIntroAlive = true; clearTimeout(window.__zwdIntroSafe);
   var CFG = {
     film: { on: false, start: 3000, stall: 2000, after: 250, wait: 4000 },   // the reveal: whether there is one (its files must be in media/ and FILM's numbers its own); ms it has to start playing in (or the Z alone instead), ms it can stall before the Z takes over, ms the Z then stays at least, and ms it then waits for the page at most
-    hold: 3000,          // ms the Z alone stays on black at least, from when it shows
+    hold: 1200,          // ms the Z alone stays on black at least, from when it shows (3000 before the count)
     turnAfter: 700,      // ms before the Z starts turning, if the page is still loading then
-    wait: 9000,          // ms on the loading screen at most, loaded or not
+    wait: 15000,         // ms on the loading screen at most, loaded or not (9000 before the count)
+    count: .085,         // the count's fastest climb, per ms (100 in about 1.2 s)
+    full: 650,           // ms it holds at 100 before it fades and the push follows
     turn: 1300,          // ms one turn of the Z takes
     rest: 170,           // ms it rests between turns
     web: { gap: 74, reach: 290, drift: 9 },   // the space screen's plexus round the pointer: px between its points, how far from the pointer it shows, px a second the points drift
@@ -1209,7 +1229,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   function rng(seed){ return function(){ seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
   function finish(){
-    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(window.__zwdIntroSafe); showEnd();
+    if (done) return; done = true; cancelAnimationFrame(raf); clearTimeout(window.__zwdIntroSafe); showEnd(); if (LD) { LD.end(); LD.space = false; }
     root.classList.remove("intro-on", "intro-logo-hidden", "intro-busy", "intro-open");
     held.forEach(function(el){ el.inert = false; }); held = [];
     document.removeEventListener("keydown", onKey, true); window.removeEventListener("resize", onResize);
@@ -1300,11 +1320,19 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     cx.clearRect(0, 0, W, H);
     var any = false, k = Math.exp(-dt / CFG.fade), zr = zbox.offsetWidth, zx = zbox.offsetLeft, zy = zbox.offsetTop, n = energy.length;   // (the Z's box: its left and top are its centre)
     for (var i = 0; i < n; i++) {
-      var e = energy[i]; if (e < .02) { if (e) energy[i] = 0; continue; }
+      var e = energy[i]; if (e < .02 || (countSet && countSet[i])) { if (e < .02 && e) energy[i] = 0; continue; }
       any = true; energy[i] = e * k; if (e > .45 && Math.random() < .03) glyph[i] ^= 1;
       var x = (i % cols + .5) * cw, y = (Math.floor(i / cols) + .5) * chh, dx = x - zx, dy = y - zy, keep =clamp01((Math.sqrt(dx * dx + dy * dy) - zr * .6) / (zr * .45));   // none over the Z itself
       if (keep <= 0) continue;
       cx.globalAlpha = e * keep * .62; cx.drawImage(stamp, glyph[i] ? stampW : 0, 0, stampW, stampH, x - cw / 2, y - chh / 2, cw, chh);
+    }
+    if (countList.length && (phase === "load" || phase === "push")) {   // the count, in digits
+      if (!countIn) countIn = performance.now();
+      cx.globalAlpha = clamp01((performance.now() - countIn) / 350) * .95; any = true;
+      for (var j = 0; j < countList.length; j++) {
+        var q = countList[j]; if (Math.random() < .025) glyph[q] ^= 1;
+        cx.drawImage(stamp, glyph[q] ? stampW : 0, 0, stampW, stampH, (q % cols) * cw, Math.floor(q / cols) * chh, cw, chh);
+      }
     }
     cx.globalAlpha = 1; lit = any;
   }
@@ -1393,7 +1421,51 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
 
   // ---------- 1. load ----------
   var pageLoaded = document.readyState === "complete", logoReady = false, fontReady = false, sheetReady = false, turning = false, nextTurn = 0;
-  function allReady(){ return pageLoaded && !!showReady && logoReady && fontReady && (!!window.__zwdFilmUp || !root.classList.contains("film-pic")); }
+  var LD = window.__zwdLoad || null, countEl = $(".in-count"), shownN = -1, countV = 0, countLast = 0, fullAt = 0, countFont = false;
+  function allReady(){ return pageLoaded && !!showReady && logoReady && fontReady && (!!window.__zwdFilmUp || !root.classList.contains("film-pic")) && (!LD || LD.done()); }
+  // The count drawn in the screen's own binary digits (Jason, 2026-12-17): its figures, in ZENGERS Round at the count's
+  // size and place (thickened as the bold look was), drawn once into a mask; every digit cell it covers by more than 40%
+  // shows a digit, nearly full strength, flickering now and then like the rest. The same digits, size and face.
+  var maskC = null, maskCols = 0, countList = [], countSet = null, countIn = 0;
+  function countMask(){
+    maskCols = cols; countList = []; countSet = new Uint8Array(cols * rows);
+    var spans = countEl.querySelectorAll("i"); if (!spans.length || !cols) return;
+    var ir = intro.getBoundingClientRect(), a = spans[0].getBoundingClientRect(), b = spans[spans.length - 1].getBoundingClientRect();
+    var x0 = Math.max(0, Math.floor(a.left - ir.left - a.width)), y0 = Math.max(0, Math.floor(a.top - ir.top - a.height * .5)), x1 = Math.min(W, Math.ceil(b.right - ir.left + a.width)), y1 = Math.min(H, Math.ceil(a.bottom - ir.top + a.height * .5));
+    if (x1 <= x0 || y1 <= y0) return;
+    maskC = maskC || document.createElement("canvas"); maskC.width = x1 - x0; maskC.height = y1 - y0;
+    var g = maskC.getContext("2d", { willReadFrequently: true }), fs = parseFloat(getComputedStyle(countEl).fontSize);
+    g.font = "400 " + fs + 'px "ZENGERS Round"'; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillStyle = g.strokeStyle = "#fff"; g.lineWidth = fs * .045; g.lineJoin = "round";
+    [].forEach.call(spans, function(sp){
+      var r = sp.getBoundingClientRect(), d = sp.textContent, mt = g.measureText(d);
+      var x = r.left - ir.left + r.width / 2 - x0, y = r.top - ir.top + r.height / 2 + (mt.actualBoundingBoxAscent - mt.actualBoundingBoxDescent) / 2 - y0;
+      g.strokeText(d, x, y); g.fillText(d, x, y);
+    });
+    var px = g.getImageData(0, 0, maskC.width, maskC.height).data, mw = maskC.width;
+    for (var rr = Math.floor(y0 / chh); rr <= Math.min(rows - 1, Math.floor(y1 / chh)); rr++) for (var cc = Math.floor(x0 / cw); cc <= Math.min(cols - 1, Math.floor(x1 / cw)); cc++) {
+      var hit = 0;                                     // how much of the cell the figure covers (5 x 5 points): more than 40% shows a digit
+      for (var sy = 0; sy < 5; sy++) for (var sx2 = 0; sx2 < 5; sx2++) {
+        var x = Math.round((cc + (sx2 + .5) / 5) * cw) - x0, y = Math.round((rr + (sy + .5) / 5) * chh) - y0;
+        if (x >= 0 && y >= 0 && x < mw && y < maskC.height && px[(y * mw + x) * 4 + 3] >= 128) hit++;
+      }
+      if (hit < 10) continue;
+      var i = rr * cols + cc; countList.push(i); countSet[i] = 1;
+    }
+  }
+  function count(now, late){                             // the count: as far as the loading has really got, never faster than CFG.count
+    if (LD) LD.set("page", document.readyState === "complete" ? 1 : document.readyState === "interactive" ? .5 : .2);
+    if (!LD || !countFont) return true;
+    if (!countEl.classList.contains("is-in")) countEl.classList.add("is-in");
+    var dt = countLast ? now - countLast : 16; countLast = now;
+    var want = late || allReady() ? 100 : Math.min(99, Math.floor(LD.frac() * 100));
+    countV = Math.min(want, countV + CFG.count * dt);
+    var n = Math.floor(countV);
+    if (n !== shownN || maskCols !== cols) { shownN = n; countEl.innerHTML = String(n).split("").map(function(d){ return "<i>" + d + "</i>"; }).join(""); if (n % 10 === 0) countEl.setAttribute("aria-valuenow", n); countMask(); }
+    lit = true;
+    if (n < 100) { fullAt = 0; return false; }
+    if (!fullAt) fullAt = now;
+    return now - fullAt >= CFG.full;
+  }
   function turn(){                                       // one turn: the 40 frames, slow-fast-slow, stepped on the graphics chip (so the page's loading can't stall it)
     turning = true; zbox.classList.add("is-turning");
     var n = SHEET.frames, kc = [], kr = [];
@@ -1440,9 +1512,10 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   }
   function tick(now){
     if (filmOn && !handed) { filmTick(now); return; }
+    var full = shownAt ? count(now, now - t0 > CFG.wait) : false;
     if (turning || !shownAt) { if (!shownAt && now - t0 > CFG.wait) skip(); return; }
     var ready = allReady(), late = handed ? now - handed > CFG.film.wait : now - t0 > CFG.wait;
-    if ((ready || late) && now - shownAt >= (handed ? CFG.film.after : CFG.hold)) { push(now); return; }
+    if ((ready || late) && full && now - shownAt >= (handed ? CFG.film.after : CFG.hold)) { push(now); return; }
     if (!ready && now - shownAt >= CFG.turnAfter && sheetReady && now >= nextTurn) turn();
   }
 
@@ -1457,6 +1530,8 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   }
   function push(now){
     phase = "push"; pushAt = now; root.classList.add("intro-busy"); place(); showPlay();
+    if (LD) LD.end();
+    try { countEl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: "ease-in", fill: "forwards" }); } catch(e){ countEl.style.opacity = 0; }
     codeAnim = codeC.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(3.4)", opacity: 0 }], { duration: 1150, delay: 260, easing: "cubic-bezier(.55,0,.9,.45)", fill: "forwards" });
     spaceOn = true; space.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 380, easing: "ease-out", fill: "forwards" });
     show.animate([{ transform: "translate(26%,5%) scale(1.32)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 1750, delay: 480, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
@@ -1478,7 +1553,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     if (keyed) try { start.focus({ preventScroll: true }); } catch(e){}
     setTimeout(function(){
       if (done || leaving || phase !== "push") return;
-      phase = "space"; spaceAt = performance.now(); root.classList.remove("intro-busy");
+      phase = "space"; spaceAt = performance.now(); root.classList.remove("intro-busy"); if (LD) LD.space = true;
       if (codeAnim) codeAnim.cancel(); cx.clearRect(0, 0, W, H); lit = false; energy.fill(0);
     }, 540);
   }
@@ -1505,7 +1580,7 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
   }
   function decode(){
     if (done || leaving || phase === "decode" || start.style.visibility !== "visible") return;
-    phase = "decode"; root.classList.add("intro-busy"); show.style.transform = "";
+    phase = "decode"; root.classList.add("intro-busy"); show.style.transform = ""; if (LD) LD.space = false;
     try { if (window.__zwdSound) window.__zwdSound.experience(); } catch(e){}   // its sound: a deep hit, the digits ticking, a whoosh, then the music (media/sound.js, 2026-12-09)
     start.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, easing: "ease-out", fill: "forwards" }); start.style.pointerEvents = "none";
     if (codeAnim) codeAnim.cancel(); cx.clearRect(0, 0, W, H); px.setTransform(DPR, 0, 0, DPR, 0, 0); px.clearRect(0, 0, W, H);
@@ -1615,6 +1690,9 @@ html.logo-bright .lg-ink{fill:#0C1C33}html.logo-bright .lg-sub{fill:#6E4300}
     var si = new Image(); si.onload = function(){ sheet.style.backgroundImage = "url(" + SHEET.src + ")"; turnBox.classList.add("is-warm"); (si.decode ? si.decode() : Promise.resolve()).then(function(){ sheetReady = true; }, function(){ sheetReady = true; }); }; si.src = SHEET.src;
     try { Promise.all([document.fonts.load("400 14px Michroma"), document.fonts.load("500 14px 'IBM Plex Mono'")]).then(function(){ fontReady = true; stamps(); }, function(){ fontReady = true; }); } catch(e){ fontReady = true; }
     setTimeout(function(){ fontReady = true; }, 2600);   // (the fonts come from another server: never wait long for them)
+    try { document.fonts.load('400 40px "ZENGERS Round"', "0123456789").then(function(){ countFont = true; }, function(){ countFont = true; }); } catch(e){ countFont = true; }
+    setTimeout(function(){ countFont = true; }, 2500);
+    if (LD && !root.classList.contains("film-pic")) { LD.skip("film"); LD.skip("probe"); }   // no 3D film here: nothing of it to wait for
     intro.addEventListener("pointermove", function(e){ var r = intro.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; par.tx = x / W - .5; par.ty = y / H - .5; ptr.x = x; ptr.y = y; if (phase === "load") energize(x, y); });
     intro.addEventListener("pointerleave", function(){ ptr.x = ptr.y = -1e4; });
     intro.addEventListener("pointerdown", function(e){ if (phase === "load") { var r = intro.getBoundingClientRect(); energize(e.clientX - r.left, e.clientY - r.top); } });
@@ -4648,7 +4726,9 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     now: function(quiet, who){                         // a calm moment? (quiet: ms since the visitor last moved the page, 400 if not given; who: whose step it would be)
       if (document.hidden) return true;                // nobody is looking
       var t = performance.now();
-      return !held && t - stir > (quiet == null ? 400 : quiet) && (lastBy === who || t - last > 50) && !root.classList.contains("intro-on") && !any(busy);
+      var L = window.__zwdLoad, under = root.classList.contains("intro-on");
+      if (under && L && L.rush()) return lastBy === who || t - last > 50;   // under the loading screen: nobody can see a stall
+      return !held && t - stir > (quiet == null ? 400 : quiet) && (lastBy === who || t - last > 50) && (!under || !!(L && L.space)) && !any(busy);
     },
     did: function(who){ last = performance.now(); lastBy = who; },   // a slow step has just run: someone else's next waits a frame or so
     busy: function(f){ busy.push(f); },                // f() is true while something plays by itself (a flight)
@@ -4675,7 +4755,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
   function shown(){ root.classList.remove("dev-arriving"); }   // opened at a house: show the page (see the <head>)
 
   try {
-    var noStreet = function(){ shown(); if (location.hash === "#examples") location.replace("examples.html"); };   // the Examples house's address, without the street
+    var noStreet = function(){ if (window.__zwdLoad) { __zwdLoad.skip("city"); __zwdLoad.skip("ahead"); } shown(); if (location.hash === "#examples") location.replace("examples.html"); };   // the Examples house's address, without the street
     if (!window.__zwd3dOK || !window.__zwdThreeLoad || !window.__zwdRooms) return noStreet();
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return noStreet();
     if (!(window.CSS && CSS.supports && CSS.supports("container-type", "inline-size"))) return noStreet();
@@ -4729,20 +4809,24 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       var THREE = got[0]; cityModels = got[1];
       if (dead) return shown();
       if (now) { try { var it = build(THREE), r; do { r = it.next(); } while (!r.done); } catch(e){ fail(e); } return; }
-      var t0 = performance.now();
-      stepper(build(THREE), { who: "street", due: function(){ return !!location.hash || root.classList.contains("dev-arriving") || performance.now() - t0 > 6000 || window.scrollY > film.offsetHeight * .33; } });
+      var t0 = performance.now(), nb = 0, L = window.__zwdLoad;
+      if (L) L.set("city", .15);   // the 3D library and the city's models are here
+      stepper(build(THREE), { who: "street", step: function(){ if (L) L.set("city", .15 + .8 * (1 - Math.exp(-++nb / 90))); }, due: function(){ return rushing() || !!location.hash || root.classList.contains("dev-arriving") || performance.now() - t0 > 6000 || window.scrollY > film.offsetHeight * .33; } });
     }, noStreet); };
     if (IDS.concat("nashville").indexOf(location.hash.slice(1)) >= 0) go0(true);
     else (function wait(n){
       var go = function(){ go0(false); };
-      if (document.readyState === "complete" && !root.classList.contains("intro-on")) (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200));
+      var L = window.__zwdLoad, filmFirst = L && L.rush() && L.state().probe < 1;   // (the film marks it done, or skipped where there is none)
+      if (L && L.rush() && !filmFirst) go();
+      else if (document.readyState === "complete" && !root.classList.contains("intro-on")) (window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1200 }) : setTimeout(go, 200));
+      else if (filmFirst) setTimeout(function(){ wait(n); }, 100);
       else if (n < 60) setTimeout(function(){ wait(n + 1); }, 250);
       else go();
     })(0);
   } catch(e){ return shown(); }
 
   function fail(e){
-    dead = true; shown(); window.__zwdLogoBy = false; window.dispatchEvent(new Event("zwd-logo"));
+    dead = true; shown(); window.__zwdLogoBy = false; window.dispatchEvent(new Event("zwd-logo")); if (window.__zwdLoad) { __zwdLoad.skip("city"); __zwdLoad.skip("ahead"); }
     try { if (restore) restore(); } catch(_){}
     if (e && window.console) console.warn("The street is off:", e);
   }
@@ -4751,6 +4835,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
   // About BUDGET ms of steps per turn, a turn a frame, in calm moments (o.polite: and not while About us's glass wants to
   // go first), or regardless while o.due() says it's needed soon. finish(): the rest at once. o.done(value) at the end.
   var BUDGET = 8;
+  function rushing(){ return !!(window.__zwdLoad && __zwdLoad.rush()); }
   function stepper(it, o){
     var over = false, waiting = false, t = 0;
     function later(ms){
@@ -4769,7 +4854,8 @@ window.__zwdCalm = window.__zwdCalm || (function(){
           r = it.next();
           if (r.done) { __zwdCalm.did(o.who); return end(r.value); }
           if (r.value && typeof r.value.then === "function") { waiting = true; __zwdCalm.did(o.who); r.value.then(go, go); return; }
-        } while (performance.now() - t0 < BUDGET);
+          if (o.step) o.step();
+        } while (performance.now() - t0 < (rushing() ? 30 : BUDGET));
         __zwdCalm.did(o.who); later(0);
       } catch(e){ over = true; fail(e); }
     }
@@ -5738,7 +5824,10 @@ window.__zwdCalm = window.__zwdCalm || (function(){
       }
       for (var k = 0; k < screens.length; k++) { prepScreen(screens[k]); yield; }
     }
-    stepper(ahead(), { who: "street", polite: true, due: function(){ return phase === "city" && (cur > 0 || mode !== "scroll" || -track.getBoundingClientRect().top > moves.city.a - 1.5 * vpH); } });
+    if (window.__zwdLoad) __zwdLoad.set("city", 1);
+    var na = 0;
+    stepper(ahead(), { who: "street", polite: true, step: function(){ if (window.__zwdLoad) __zwdLoad.set("ahead", phase === "city" ? 1 - Math.exp(-++na / 25) : 1); },
+      due: function(){ return phase === "city" && (rushing() || cur > 0 || mode !== "scroll" || -track.getBoundingClientRect().top > moves.city.a - 1.5 * vpH); } });
     window.__zwdDevices = { pick: function(x, y){ return houseAt(x, y); }, state: function(){ return { mode: mode, room: inRoom, move: move ? { i: move.i, k: +move.k.toFixed(3), secs: +(move.d / 1000).toFixed(2), kWin: +move.tab.kWin.toFixed(3) } : null, cam: cam.position.toArray().map(function(v){ return +v.toFixed(3); }), fly: glideAnim ? glideAnim.dir : 0, cur: +cur.toFixed(3), s: Math.round(-track.getBoundingClientRect().top),
       P: Math.round(P), st0: Math.round(st0), flyRange: fly.map(Math.round), rise: [moves.rise.a, moves.rise.b].map(Math.round), city: [moves.city.a, moves.city.b].map(Math.round), about: [Math.round(abA), Math.round(abZ)], page: page, stops: stops.length, panX: +panX.toFixed(2), screens: screens.map(function(sc){ return sc.W + "x" + sc.H; }), dpr: dpr, built: rooms.filter(Boolean).length, baked: IDS.map(function(_, k){ return rooms[k] ? (rooms[k].baked ? 1 : 0) : -1; }), roomFiles: IDS.map(function(_, k){ return roomWhy[k] || (roomAsk[k] ? "coming" : "not asked"); }), building: building ? building.i : -1, pond: pondBox ? { a: Math.round(pd.A), b: Math.round(pd.B), pan: Math.round(pd.pan), W: pd.W, H: pd.H, Hf: pd.Hf, at: +pondAt(-track.getBoundingClientRect().top).toFixed(3) } : null }; } };
   }
@@ -5899,7 +5988,20 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     } catch(e){ return Promise.resolve("mp4"); }
   }
   function play(){ if (!calm && loaded) { var p = video.play(); if (p && p.catch) p.catch(function(){}); } }
-  new IntersectionObserver(function(es){ near = es[es.length - 1].isIntersecting; if (near) { load(); loadFonts(); } }, { rootMargin: "150% 0px" }).observe(sec);
+  var pre = false;                                     // made ahead under the loading screen (2026-12-17): as if the visitor were near
+  new IntersectionObserver(function(es){ near = es[es.length - 1].isIntersecting || pre; if (near) { load(); loadFonts(); } }, { rootMargin: "150% 0px" }).observe(sec);
+  setTimeout(function ahead(){
+    var L = window.__zwdLoad; if (!L || !L.rush()) return;
+    if (!gl) { L.skip("about"); return; }
+    pre = near = true; load(); loadFonts();
+    (function poke(){
+      var all = logos.filter(function(lg){ return !lg.failed; }), ready = all.filter(function(lg){ return lg.prog && lg.warm; }).length;
+      var f = (progs ? .1 : 0) + (built ? .2 : 0) + (built && !queue.length && !pending ? .1 : 0) + (warmed ? .1 : 0) + .5 * (all.length ? ready / all.length : 1);
+      if (!gl) f = 1;
+      L.set("about", f >= .999 ? 1 : Math.min(.99, f));
+      if (f < .999 && L.rush()) { ask(); setTimeout(poke, 60); }
+    })();
+  }, 0);   // (once the rest of this script has run)
   var fontsAsked = false, fontsSettled = false, glassFont = false;   // the static copies: asked for, done (loaded or not), loaded
   function loadFonts(){
     if (fontsAsked) return; fontsAsked = true;
@@ -6700,10 +6802,11 @@ window.__zwdCalm = window.__zwdCalm || (function(){
   }
   if (gl) (function later(){
     if (progs || !gl) return;
-    if (document.documentElement.classList.contains("intro-on") || document.readyState !== "complete") { setTimeout(later, 300); return; }
+    var L = window.__zwdLoad;
+    if (!(L && L.rush()) && (document.documentElement.classList.contains("intro-on") || document.readyState !== "complete")) { setTimeout(later, 300); return; }
     (window.requestIdleCallback || setTimeout)(function(){ makeProgs(); }, { timeout: 2000 });
   })();
-  if (!gl) { canvas.remove(); canvas = null; }
+  if (!gl) { canvas.remove(); canvas = null; if (window.__zwdLoad) __zwdLoad.skip("about"); }
 
   // ---------- the glass slider: how frosted the paragraphs are, 0 clear (the default) to 1 frosted ----------
   // Remembered in this browser (a convenience only: without storage it starts clear each time).
@@ -6739,7 +6842,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   }
-  function off(){                                      // the glass is gone (the graphics chip reset): back to the video and plain words
+  function off(){ if (window.__zwdLoad) __zwdLoad.skip("about");                                      // the glass is gone (the graphics chip reset): back to the video and plain words
     gl = null; if (canvas) { canvas.remove(); canvas = null; }
     if (gctl) gctl.hidden = true;
     items.forEach(function(it){ it.el.classList.remove("is-glass"); });
@@ -7127,7 +7230,7 @@ window.__zwdCalm = window.__zwdCalm || (function(){
   function prepareLogo(lg, mayLink, on){               // near the section: its shape, and its program (once it may start)
     if (lg.failed || !gl) return;
     if (lg.target && !lg.tex) { lg.tex = texture(gl.NEAREST); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(1)); }   // the target needs no field (its rings and arrow are worked out in the shader): a stand-in, so it counts as ready
-    if (!lg.tex && !lg.busy && lg.photo && on && !fetching) {         // the photo, once About us shows (not while the film ends): fetched and decoded off the page's thread, then sent to the graphics chip once, with its smaller copies (mipmaps) so it stays smooth when small or turned
+    if (!lg.tex && !lg.busy && lg.photo && (on || pre) && !fetching) {         // the photo, once About us shows (not while the film ends): fetched and decoded off the page's thread, then sent to the graphics chip once, with its smaller copies (mipmaps) so it stays smooth when small or turned
       var img = lg.el.querySelector("img"), src = img.currentSrc || img.src; lg.busy = true; fetching = true;
       var got = window.createImageBitmap && window.fetch
         ? fetch(src).then(function(r){ if (!r.ok) throw new Error("the photo: " + r.status); return r.blob(); }).then(function(b){ return createImageBitmap(b); })
@@ -7762,13 +7865,13 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     ];
     (function next(){
       if (stopped) return;
-      try { if (steps[step]()) step++; } catch(e){ fail(); return; }
+      try { if (steps[step]()) { step++; if (window.__zwdLoad) __zwdLoad.set("film", .1 + .75 * step / steps.length); } } catch(e){ fail(); return; }
       if (step < steps.length) { timer = setTimeout(next, 0); return; }
       var go = function(){ if (stopped) return;
         if (document.documentElement.classList.contains("intro-busy")) { timer = setTimeout(go, 100); return; }   // not while the opening is in one of its moves (its pictures and first drawing would stall it): under its loading screen, which waits for this, or between its moves (2026-11-19)
         textures.forEach(function(x){ renderer.initTexture(x); }); api.ready = true;
-        if (covered()) size = SIZES.length - 1;   // hidden under the opening: drawn small until it's gone
-        resize(); on.ready(); window.__zwdFilmUp = true; probe(); };
+        if (covered() && !loading()) size = SIZES.length - 1;   // hidden under the opening: drawn small until it's gone (under the loading screen: at its real size, tried out there)
+        resize(); on.ready(); window.__zwdFilmUp = true; if (window.__zwdLoad) __zwdLoad.set("film", 1); probe(); };
       if (a.post) renderer.setRenderTarget(a.post.main);     // its programs are the ones for drawing off-screen
       var ready = renderer.extensions.has("KHR_parallel_shader_compile") ? renderer.compileAsync(scene, cam) : (renderer.compile(scene, cam), null);
       if (ready && a.post) {   // and the finish's own programs (glow, rays, tone curve), or they'd be made on the spot at the first drawing, under the opening, stalling it (2026-11-17)
@@ -7781,7 +7884,7 @@ window.__zwdFilm3D = function(THREE, host, on, D){
       if (ready) ready.then(go); else go();
     })();
   }
-  function fail(){ stop(); on.fail(); }
+  function fail(){ stop(); on.fail(); if (window.__zwdLoad) { __zwdLoad.skip("film"); __zwdLoad.skip("probe"); } }
 
   function landGeometry(N, pos, tone){
     var idx = new Uint32Array(GRID * GRID * 6), k = 0;
@@ -8126,12 +8229,13 @@ window.__zwdFilm3D = function(THREE, host, on, D){
     resize(); draw(lastP, lastRise);
   }
   function covered(){ return document.documentElement.classList.contains("intro-on"); }
-  function probe(){   // once the picture shows: a short burst of frames to find a size this device keeps up with
+  function loading(){ return !!(window.__zwdLoad && __zwdLoad.rush()); }
+  function probe(){   // once the picture shows (or under the loading screen): a short burst of frames to find a size this device keeps up with
     if (stopped) return;
-    if (covered()) { timer = setTimeout(probe, 300); return; }
+    if (covered() && !loading()) { timer = setTimeout(probe, 300); return; }
     if (size && !steady) { size = 0; lastDraw = 0; resize(); }   // the opening is gone: back to the sharpest size, then check it
-    var n = 0;
-    (function step(){ if (stopped || steady || n++ > 90) return; draw(lastP, lastRise); requestAnimationFrame(step); })();
+    var n = 0, L = window.__zwdLoad;
+    (function step(){ if (stopped || steady || n++ > 90) { if (L) L.set("probe", 1); return; } if (L) L.set("probe", n / 90); draw(lastP, lastRise); requestAnimationFrame(step); })();
   }
   function stop(){
     if (stopped) return; stopped = true; clearTimeout(timer);
