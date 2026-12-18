@@ -5,102 +5,197 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Marigold &amp; Mill · Concept website</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#3E2240">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap">
+<meta name="description" content="Marigold &amp; Mill, a concept website by ZENGERS Digital Services: a fictional shop of handmade goods in Middle Tennessee.">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<meta name="theme-color" content="#5A2E62">
+<link rel="preload" href="../media/fonts/marigold/basteleur-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../media/fonts/marigold/familjen-grotesk-400-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../media/examples/marigold/shelf.json" as="fetch" crossorigin>
 <style>
-/* Concept website: a fictional home goods and gift shop, built by ZENGERS Digital Services as an example.
-   Its idea: the shop's own furniture. Arched windows for the categories, the wooden shelf from the hero picture for
-   what's new (each piece with a hang tag), and a class ticket with a tear-off stub for the candle night. */
+/* Concept website: a fictional shop of handmade goods, built by ZENGERS Digital Services as an example.
+   Its idea (Jason, 2026-12-18): the shelf you can pick things up from, printed as a risograph.
+   The shelf is a Blender scene; the page prints it live in three riso inks (a WebGL halftone, in the
+   "Shelf" script), and every piece on it lifts off the shelf, turns, and swings out its price tag.
+   The rest of the page is the shop's own paper: hang tags on twine, the door sign, a kraft tag with
+   directions, the sign-up card by the till. Sources and scripts: resources/concept-marigold/. */
+@font-face{font-family:"Basteleur";font-style:normal;font-weight:400;font-display:swap;src:url("../media/fonts/marigold/basteleur-400.woff2") format("woff2")}
+@font-face{font-family:"Familjen Grotesk";font-style:normal;font-weight:400 700;font-display:swap;src:url("../media/fonts/marigold/familjen-grotesk-400-700.woff2") format("woff2")}
 :root{
-  --plum:#3E2240; --plum-2:#5A3559; --blush:#EBD3CB; --rose:#F6E9E4; --ochre:#C8902E; --ochre-text:#8A5C12; --sage:#7C8C6B; --ivory:#FBF6F2; --ink:#2A1A2B; --muted:#664F62; --plaster:#F3E2DA; --line:#E5D2CC; --shelf:#8B5A3C;
-  --serif:"Cormorant Garamond",Garamond,Georgia,serif; --sans:"Jost",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --g:clamp(16px,4vw,44px); --maxw:1160px;
+  --paper:#F8F0E6;   /* the riso stock the shelf is printed on */
+  --plum:#5A2E62;    /* ink 1: the shade, headings, buttons */
+  --sun:#F6B23C;     /* ink 2: the afternoon sun through the shop window */
+  --coral:#F2928A;   /* ink 3: the shop's blush wall */
+  --ink:#3A1E40;     /* text: plum at full density */
+  --muted:#6B4A66;   /* secondary text on paper (6.6:1) */
+  --kraft:#D9B88F;   /* hang tags and the directions tag */
+  --display:"Basteleur",Georgia,serif;                 /* Jason's pick (C): hand-cut serif, like a shop's printed tags */
+  --text:"Familjen Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;  /* plain grotesk for reading */
+  --g:clamp(16px,4vw,44px); --maxw:1180px;
+  --r-card:10px;     /* paper cards */
+  --ease:cubic-bezier(.2,.7,.2,1);
+  /* a riso tint: dots on a 45-degree screen */
+  --dots-coral:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cg fill='%23F2928A'%3E%3Ccircle cx='3.5' cy='3.5' r='1.55'/%3E%3Ccircle cx='0' cy='0' r='1.55'/%3E%3Ccircle cx='7' cy='0' r='1.55'/%3E%3Ccircle cx='0' cy='7' r='1.55'/%3E%3Ccircle cx='7' cy='7' r='1.55'/%3E%3C/g%3E%3C/svg%3E");
+  --dots-soft:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7'%3E%3Cg fill='%23F2928A'%3E%3Ccircle cx='3.5' cy='3.5' r='1.05'/%3E%3Ccircle cx='0' cy='0' r='1.05'/%3E%3Ccircle cx='7' cy='0' r='1.05'/%3E%3Ccircle cx='0' cy='7' r='1.05'/%3E%3Ccircle cx='7' cy='7' r='1.05'/%3E%3C/g%3E%3C/svg%3E");   /* a lighter tint, behind text */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .2 0 0 0 0 .3 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box} html{scroll-behavior:smooth} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--plaster);color:var(--ink);font:17px/1.65 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:balance;font-weight:500} p{margin:0}
-:focus-visible{outline:3px solid var(--ochre);outline-offset:3px;border-radius:3px}
-::selection{background:var(--blush);color:var(--plum)}
-.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--plum);color:var(--ivory);padding:10px 16px;border-radius:999px;text-decoration:none}
+body{margin:0;background:var(--paper) var(--grain);color:var(--ink);font:17px/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;font-weight:400;text-wrap:balance} p{margin:0}
+:focus-visible{outline:3px solid var(--plum);outline-offset:3px;border-radius:4px}
+::selection{background:var(--sun);color:var(--ink)}
+.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--plum);color:var(--paper);padding:10px 16px;border-radius:999px;text-decoration:none}
 .skip:focus{top:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{max-width:var(--maxw);margin-inline:auto;padding-inline:var(--g)}
-.concept{background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
+.concept{position:relative;z-index:8;background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
 .concept a{color:#CA8A04;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75em 1.5em;border-radius:999px;font:500 16.5px/1 var(--sans);letter-spacing:.01em;text-decoration:none;border:1.5px solid transparent;cursor:pointer;white-space:nowrap}
-.btn-plum{background:var(--plum);color:var(--ivory)} .btn-plum:hover{background:var(--plum-2)}
-.btn-line{border-color:var(--plum);color:var(--plum)} .btn-line:hover{background:var(--plum);color:var(--ivory)}
-header.top{border-bottom:1px solid var(--line);background:var(--plaster)}   /* the ground: the shop's limewashed plaster (the wall in its picture, #EBD3CB, lightened), not cream (Claude test, 2026-11-17) */
-.top-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;min-height:78px}
-.top nav{display:flex;gap:24px;font-size:16.5px}
-.top nav a{text-decoration:none;padding-block:8px} .top nav a:hover{color:var(--ochre-text)}
-.brand{font:600 30px/1 var(--serif);text-decoration:none;text-align:center;color:var(--plum);white-space:nowrap}
-.brand em{font-style:italic;color:var(--ochre)}
+.concept a:focus-visible{outline-color:#CA8A04}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.7em 1.4em;border-radius:999px;font:600 16px/1 var(--text);text-decoration:none;border:2px solid var(--plum);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s}
+.btn-plum{background:var(--plum);color:var(--paper)} .btn-plum:hover{background:#47224E;border-color:#47224E}
+.btn-line{background:transparent;color:var(--plum)} .btn-line:hover{background:var(--plum);color:var(--paper)}
+h2{font:400 clamp(36px,4.6vw,58px)/1.04 var(--display);color:var(--plum)}
+
+/* header */
+header.top{border-bottom:2px solid var(--plum)}
+.top-inner{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;min-height:76px}
+.top nav{display:flex;gap:26px;font-size:16.5px;font-weight:500}
+.top nav a{text-decoration:none;padding-block:10px;text-underline-offset:5px} .top nav a:hover{text-decoration:underline;text-decoration-color:var(--coral);text-decoration-thickness:3px}
+.brand{font:400 30px/1 var(--display);text-decoration:none;text-align:center;color:var(--plum);white-space:nowrap}
+.amp{color:var(--coral)}
 .top .right{justify-self:end}
-@media (max-width:760px){.top-inner{grid-template-columns:1fr auto}.top nav{display:none}.brand{text-align:left;font-size:27px}}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(78vh,720px)}
-.hero-copy{display:flex;flex-direction:column;justify-content:center;gap:20px;padding:clamp(40px,6vw,80px) clamp(24px,4vw,56px) clamp(40px,6vw,80px) max(var(--g),calc((100vw - var(--maxw)) / 2 + var(--g)));background:var(--rose)}
-.hero h1{font:500 clamp(46px,6vw,84px)/1 var(--serif);color:var(--plum)}
-.hero p{max-width:26em;color:var(--muted)}
+@media (max-width:760px){.top-inner{grid-template-columns:1fr auto}.top nav{display:none}.brand{text-align:left;font-size:26px}}
+
+/* hero: words left, the printed shelf right */
+.hero{--stage-w:min(50vw,calc((100svh - 120px) * 1400 / 1500));display:grid;grid-template-columns:minmax(0,1fr) var(--stage-w);align-items:center}
+.hero-copy{display:flex;flex-direction:column;gap:22px;padding:clamp(36px,6vw,80px) clamp(24px,4vw,64px) clamp(36px,6vw,80px) max(var(--g),calc((100vw - var(--maxw)) / 2 + var(--g)))}
+.hero h1{font:400 clamp(44px,5.7vw,88px)/1.02 var(--display);color:var(--plum)}
+.hero-copy > p{max-width:27em;color:var(--muted);font-size:18px}
 .hero-cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero-img{position:relative;min-height:340px}
-.hero-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-@media (max-width:860px){.hero{grid-template-columns:1fr}.hero-img{order:-1;min-height:300px}.hero-copy{padding-inline:var(--g)}}
-section{padding-block:clamp(64px,9vw,110px)}
-.head{text-align:center;display:grid;gap:10px;justify-items:center;margin-bottom:clamp(30px,5vw,52px)}
-.head h2{font:500 clamp(36px,4.4vw,56px)/1.05 var(--serif);color:var(--plum)}
-.head p{color:var(--muted);max-width:34em}
-/* Shop by category: four arched windows */
-.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.cat{display:grid;gap:12px}
-.cat .art{aspect-ratio:4/5;border-radius:200px 200px 12px 12px;display:grid;place-items:end center;padding-bottom:18%;overflow:hidden}
-.cat h3{font:500 26px/1.1 var(--serif);text-align:center}
-.cat p{text-align:center;color:var(--muted);font-size:15px}
-@media (max-width:900px){.cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-/* New on the shelf this week: pieces on a wooden shelf, each with a hang tag */
-.new{background:var(--rose);border-block:1px solid var(--line)}
-.shelf-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,36px);align-items:end;padding-inline:clamp(8px,2vw,24px);position:relative}
-.shelf-row::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:var(--shelf);border-radius:2px;box-shadow:0 10px 18px rgba(62,34,64,.18)}
-.piece{display:grid;justify-items:center;position:relative}
-.piece svg{display:block;width:min(100%,var(--w,150px));height:auto}
-.tag{position:absolute;left:50%;bottom:-66px;background:var(--ivory);border:1px solid var(--line);border-radius:3px 10px 10px 3px;padding:6px 12px 6px 18px;font:500 14.5px/1.25 var(--sans);color:var(--plum);transform:translateX(-50%) rotate(var(--r,2deg));box-shadow:0 3px 8px rgba(62,34,64,.12);white-space:nowrap}   /* a label on the shelf's edge, under its piece */
-.tag::before{content:"";position:absolute;left:6px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--ivory);border:1px solid var(--muted)}
-.tag em{display:block;font-style:normal;color:var(--muted);font-size:12.5px}
-.piece:nth-child(2) .tag{--r:-2deg} .piece:nth-child(3) .tag{--r:1deg} .piece:nth-child(4) .tag{--r:-1.5deg}
-.new-note{text-align:center;color:var(--muted);margin-top:96px}
-@media (max-width:760px){.shelf-row{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:96px}.shelf-row::after{display:none}.piece{border-bottom:12px solid var(--shelf)}.tag{font-size:13px;white-space:normal;width:max-content;max-width:150px;text-align:center}.new-note{margin-top:110px}}
-.visit{background:var(--plum);color:var(--ivory)}
-.visit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px)}
-.visit h2{font:500 clamp(36px,4.4vw,56px)/1.05 var(--serif)}
-.visit h3{font:500 24px var(--serif);color:var(--blush);margin-bottom:8px}
-.visit dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;font-variant-numeric:tabular-nums}
-.visit dt{color:var(--blush)} .visit dd{margin:0}
-.visit a{display:inline-block;padding-block:2px}
-@media (max-width:860px){.visit-grid{grid-template-columns:1fr}}
-/* Candle-pouring night: a class ticket with a tear-off stub */
-.ticket{display:grid;grid-template-columns:minmax(150px,1fr) minmax(0,3.2fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(62,34,64,.08)}
-.stub{background:var(--plum);color:var(--ivory);padding:clamp(22px,3vw,34px);display:grid;align-content:space-between;gap:20px;position:relative;border-right:2px dashed rgba(251,246,242,.55)}
-.stub .day{font:500 18px var(--sans);color:var(--blush)}
-.stub .time{font:500 clamp(38px,4vw,52px)/1 var(--serif)}
-.stub .seats{font-size:15px;color:var(--blush)}
-.ticket-main{padding:clamp(22px,3vw,36px);display:grid;gap:18px}
-.ticket-main h2{font:500 clamp(34px,4vw,50px)/1.05 var(--serif);color:var(--plum)}
-.ticket-main > p{color:var(--muted)}
+.hint{display:none;font-size:15.5px;color:var(--muted)}
+.js-shelf .hint{display:block}
+.hint::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.5em;border-radius:50%;background:var(--coral);vertical-align:.05em}
+
+/* the stage: the scene's own shape, so every place in it is a percentage */
+.stage{position:relative;width:var(--stage-w);aspect-ratio:1400/1500;background:var(--paper) var(--dots-coral);overflow:hidden;isolation:isolate}
+.stage canvas,.stage .still{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{opacity:0;transition:opacity .3s}
+.stage.ready canvas{opacity:1}
+.still{object-fit:cover}
+.shelf-label{position:absolute;transform:translate(-50%,-50%);background:var(--kraft);color:var(--ink);font:600 13px/1 var(--text);padding:5px 9px 4px;border-radius:2px;white-space:nowrap;pointer-events:none;box-shadow:0 1px 0 rgba(58,30,64,.25)}
+.hit{position:absolute;margin:0;padding:0;border:0;background:none;cursor:grab;border-radius:10px;-webkit-tap-highlight-color:transparent;transition:transform .4s var(--ease)}
+@media (prefers-reduced-motion:reduce){.hit{transition:none}}
+.hit[aria-expanded="true"]{cursor:pointer}
+.hit:focus-visible{outline:3px solid var(--plum);outline-offset:2px}
+@media (max-width:699px){.shelf-label{font-size:12px;padding:4px 7px 3px}}
+
+/* a hang tag: kraft card, clipped corners, a punched hole with a coral ring */
+.hangtag{position:relative;display:grid;gap:2px;justify-items:center;text-align:center;background:var(--kraft);color:var(--ink);padding:36px 18px 16px;
+  clip-path:polygon(22px 0,calc(100% - 22px) 0,100% 22px,100% 100%,0 100%,0 22px);
+  -webkit-mask:radial-gradient(circle 5.5px at 50% 17px,transparent 96%,#000 100%);mask:radial-gradient(circle 5.5px at 50% 17px,transparent 96%,#000 100%)}
+.hangtag::before{content:"";position:absolute;left:50%;top:17px;width:21px;height:21px;margin:-10.5px;border-radius:50%;background:var(--coral)}
+.tg-name{font:400 22px/1.12 var(--display);color:var(--plum)}
+.tg-town{font-size:14.5px;line-height:1.35;color:var(--ink)}
+.tg-price{font:400 26px/1.1 var(--display);color:var(--plum);margin-top:4px;font-variant-numeric:lining-nums}
+
+/* the tag that swings out of a lifted piece */
+.tagpop{position:absolute;width:0;height:0;z-index:3}
+.tp-swing{position:absolute;left:0;top:0;transform-origin:0 0}
+.tp-string{position:absolute;left:-120px;top:-20px;width:240px;height:120px;overflow:visible;pointer-events:none}
+.tp-string path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round}
+.tp-card{position:absolute;top:34px;width:176px;transform-origin:50% 17px}
+.tagpop.right .tp-card{left:22px;rotate:4deg} .tagpop.left .tp-card{right:22px;rotate:-4deg}
+.tp-back{margin-top:10px;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--plum);background:transparent;color:var(--plum);font:600 14.5px/1 var(--text);cursor:pointer}
+.tp-back:hover{background:var(--plum);color:var(--kraft)}
+.tagpop.swing .tp-swing{animation:swing 1.15s var(--ease) both}
+@keyframes swing{0%{rotate:var(--from);opacity:0}12%{opacity:1}38%{rotate:calc(var(--sign) * -14deg)}58%{rotate:calc(var(--sign) * 7deg)}76%{rotate:calc(var(--sign) * -3deg)}100%{rotate:0deg}}
+@media (prefers-reduced-motion:reduce){.tagpop.swing .tp-swing{animation:none}}
+@media (max-width:699px){.tp-card{width:146px;padding:32px 12px 12px}.tg-name{font-size:18px}.tg-town{font-size:13px}.tg-price{font-size:21px}.tp-back{font-size:13.5px}}
+
+@media (max-width:699px),(max-width:1000px) and (orientation:portrait){
+  /* stacked, the print first; sized so the headline still shows on the first screen */
+  .hero{grid-template-columns:1fr;--stage-w:min(100%,max(340px,calc((100svh - 380px) * 1400 / 1500)))}
+  .stage{order:-1;justify-self:center}
+  .hero-copy{padding:28px var(--g) 44px}
+}
+
+/* New on the shelf: tags hanging from a length of twine */
+.new{padding-block:clamp(64px,9vw,112px);background:var(--paper) var(--dots-soft);border-block:2px solid var(--plum)}
+.new-head{display:grid;gap:12px;max-width:40em;margin-bottom:clamp(8px,2vw,20px)}
+.new-head p{color:var(--ink);font-size:18px}
+.new-head h2{mix-blend-mode:multiply}
+.line{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,3vw,36px)}
+.twine{position:absolute;left:-4%;right:-4%;top:0;width:108%;height:60px;overflow:visible}
+.twine path{fill:none;stroke:var(--ink);stroke-width:2;stroke-dasharray:6 2.5}
+.line li{position:relative;padding-top:calc(var(--y) + 34px);display:grid;justify-items:center}
+.line li::before{content:"";position:absolute;left:50%;top:var(--y);height:42px;width:1.6px;background:var(--ink);transform-origin:top;rotate:var(--r)}
+.hang{display:block;width:min(100%,200px);text-decoration:none;transform-origin:50% 0;rotate:var(--r);transition:rotate .25s var(--ease)}
+.hang:hover{rotate:calc(var(--r) * -1)}
+.hang:focus-visible{outline:none}
+.hang:focus-visible .hangtag{outline:3px solid var(--plum);outline-offset:-6px}
+.hang .hangtag{padding-bottom:20px}
+.hang-go{font-size:14px;color:var(--plum);font-weight:600;text-decoration:underline;text-underline-offset:3px;margin-top:6px}
+.hold{margin-top:clamp(40px,6vw,64px);font-size:18px;max-width:36em}
+.hold a{color:var(--plum);font-weight:600;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.hang{transition:none}.hang:hover{rotate:var(--r)}}
+@media (max-width:860px){
+  .line{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:28px}
+  .twine{display:none}
+  .line li{--y:0px!important;border-top:2px dashed var(--ink);padding-top:44px}
+}
+
+/* Visit: a flood of the sunflower ink, the door sign and a kraft tag */
+.visit{background:var(--sun) var(--grain);padding-block:clamp(64px,9vw,112px)}
+.visit h2,.visit h3{mix-blend-mode:multiply}
+.visit-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.visit-head{display:grid;gap:14px}
+.visit-head p{font-size:18px;max-width:22em}
+.sign{position:relative;padding-top:54px}
+.sign svg{position:absolute;left:50%;top:0;width:150px;height:62px;translate:-50% 0;overflow:visible}
+.sign svg path{fill:none;stroke:var(--ink);stroke-width:2}
+.sign-card{background:var(--paper);border:2px solid var(--plum);border-radius:var(--r-card);padding:0 0 18px;rotate:-1.5deg;overflow:hidden}
+.sign-card h3{font:400 30px/1 var(--display);color:var(--plum);background:var(--paper) var(--dots-soft);padding:22px 22px 16px;border-bottom:2px solid var(--plum);mix-blend-mode:normal}
+.sign-card dl{margin:0;padding:14px 22px 0;display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:17.5px;font-variant-numeric:tabular-nums}
+.sign-card dt{font-weight:600} .sign-card dd{margin:0}
+.sign-card .shut{color:var(--muted)}
+.dir{padding-top:54px}
+.dir .hangtag{justify-items:start;text-align:left;padding:40px 24px 22px;gap:6px;rotate:2deg}
+.dir .hangtag::before{left:50%}
+.dir h3{font:400 30px/1 var(--display);color:var(--plum);mix-blend-mode:normal;justify-self:center;margin-bottom:6px}
+.dir p{font-size:17px;line-height:1.45}
+.dir a{color:var(--plum);font-weight:600;text-underline-offset:3px;display:inline-block;padding-block:4px}
+@media (max-width:980px){.visit-grid{grid-template-columns:1fr 1fr}.visit-head{grid-column:1 / -1}}
+@media (max-width:620px){.visit-grid{grid-template-columns:1fr}.sign,.dir{max-width:340px}}
+
+/* Events: the sign-up card by the till */
+.events{padding-block:clamp(64px,9vw,112px)}
+.card{max-width:960px;margin-inline:auto;border:2px solid var(--plum);border-radius:var(--r-card);background:var(--paper);overflow:hidden}
+.card-band{background:var(--paper) var(--dots-soft);border-bottom:2px solid var(--plum);padding:clamp(22px,3.5vw,36px);display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+.card-band h2{mix-blend-mode:multiply}
+.when{font:600 clamp(18px,1.9vw,21px)/1.3 var(--text);color:var(--plum)}   /* Basteleur draws its capital E as an uncial, so facts stay in the text face */
+.card-body{padding:clamp(22px,3.5vw,36px);display:grid;gap:20px}
+.card-body > p{font-size:18px;max-width:34em}
 .signup{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:14px;align-items:end}
-.f{display:grid;gap:6px} .f label{font-size:15px;color:var(--muted)}
-.f input,.f select{font:inherit;font-size:16px;padding:11px 14px;border:1.5px solid #D9BFB7;border-radius:10px;background:var(--ivory);min-height:48px;width:100%;color:var(--ink)}
-.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:12px;padding:12px 14px;font-size:15px;grid-column:1 / -1}
+.f{display:grid;gap:6px} .f label{font-size:15px;font-weight:600}
+.f input,.f select{font:inherit;font-size:16px;padding:11px 14px;border:2px solid var(--plum);border-radius:8px;background:#FFFBF5;min-height:48px;width:100%;color:var(--ink)}
+.f input:focus-visible,.f select:focus-visible{outline-offset:1px}
+.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:8px;padding:12px 14px;font-size:15px;grid-column:1 / -1}
 @media (max-width:980px){.signup{grid-template-columns:repeat(2,minmax(0,1fr))}.signup .btn{grid-column:1 / -1}}
-@media (max-width:640px){.ticket{grid-template-columns:1fr}.stub{border-right:0;border-bottom:2px dashed rgba(251,246,242,.55);grid-template-columns:1fr auto;align-items:end}.signup{grid-template-columns:1fr}}
-.gift{text-align:center;padding-top:0}
-.gift .wrap{display:grid;gap:18px;justify-items:center;border-top:1px solid var(--line);padding-top:clamp(56px,8vw,96px)}
-footer{background:var(--ink);color:#CDBFCB;padding-block:40px;font-size:15px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-footer .brand{color:var(--ivory);font-size:24px}
-.contact{font-style:normal;line-height:1.55}
+@media (max-width:600px){.signup{grid-template-columns:1fr}}
+
+.gift{padding-block:0 clamp(64px,9vw,112px)}
+.gift .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px 32px;text-align:center}
+.gift h2{font-size:clamp(30px,3.4vw,42px)}
+.gift p{font-size:18px}
+
+footer{background:var(--plum) var(--grain);color:var(--paper);padding-block:44px;font-size:15.5px}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:20px}
+footer .brand{color:var(--paper);font-size:26px;text-align:left}
+footer .amp{color:var(--coral)}
+.contact{font-style:normal;line-height:1.6}
+footer :focus-visible{outline-color:var(--paper)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);background:#0E1822;color:#fff;border:1px solid #CA8A04;border-radius:12px;padding:12px 16px;font:500 15px/1.4 system-ui,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 </style>
+<script>document.documentElement.className += " js-shelf";</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -109,67 +204,73 @@ footer .brand{color:var(--ivory);font-size:24px}
 <header class="top">
   <div class="wrap top-inner">
     <nav aria-label="Main"><a href="#shop">Shop</a><a href="#visit">Visit</a><a href="#events">Events</a></nav>
-    <a class="brand" href="#">Marigold <em>&amp;</em> Mill</a>
+    <a class="brand" href="#main">Marigold <span class="amp">&amp;</span> Mill</a>
     <a class="btn btn-line right" href="#visit">Visit us</a>
   </div>
 </header>
 
 <main id="main">
-<section class="hero" style="padding:0">
+<section class="hero" aria-labelledby="hero-h">
   <div class="hero-copy">
-    <h1>Handmade things for everyday rooms.</h1>
+    <h1 id="hero-h">Handmade things for everyday rooms.</h1>
     <p>Ceramics, candles, linen, and gifts from small-batch makers across the South, in a small shop in Middle Tennessee. Come in and look around.</p>
     <div class="hero-cta"><a class="btn btn-plum" href="#new">What’s new</a><a class="btn btn-line" href="#visit">Hours and directions</a></div>
+    <p class="hint" id="shelf-hint">Tap or click anything on the shelf to pick it up.</p>
   </div>
-  <div class="hero-img"><img src="../media/examples/retail.svg" alt="Illustration of a shop wall with an arched window and shelves of vases, mugs, candles, linen and a wrapped gift"></div>
-</section>
-
-<section id="shop">
-  <div class="wrap">
-    <div class="head"><h2>Shop by category</h2><p>What’s on the shelf is what’s in stock, so come in and see it. New pieces arrive most weeks.</p></div>
-    <div class="cats">
-      <div class="cat"><span class="art" style="background:#EBD3CB"><svg width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><path d="M20 120c-18-30-14-70 10-86h30c24 16 28 56 10 86z" fill="#3E2240"/></svg></span><h3>Ceramics</h3><p>Mugs, vases, and serving bowls</p></div>
-      <div class="cat"><span class="art" style="background:#F2E1C4"><svg width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><rect x="22" y="40" width="46" height="80" rx="8" fill="#C8902E"/><path d="M45 38c-7-10 0-22 0-22s7 12 0 22z" fill="#FFB84D"/></svg></span><h3>Candles</h3><p>Soy candles poured in small batches</p></div>
-      <div class="cat"><span class="art" style="background:#DDE3D3"><svg width="110" height="90" viewBox="0 0 110 90" aria-hidden="true"><rect y="10" width="110" height="24" rx="6" fill="#FBF6F2"/><rect x="6" y="36" width="100" height="24" rx="6" fill="#7C8C6B"/><rect y="62" width="110" height="24" rx="6" fill="#EBD3CB"/></svg></span><h3>Linen</h3><p>Tea towels, napkins, and throws</p></div>
-      <div class="cat"><span class="art" style="background:#E8D5E3"><svg width="100" height="100" viewBox="0 0 100 100" aria-hidden="true"><rect x="10" y="36" width="80" height="64" rx="4" fill="#C9A77D"/><path d="M50 36v64M10 66h80" stroke="#3E2240" stroke-width="5"/><path d="M50 36c-26-26-34-6-20 0 10 4 20 0 20 0s10 4 20 0c14-6 6-26-20 0z" fill="none" stroke="#3E2240" stroke-width="5"/></svg></span><h3>Gifts</h3><p>Wrapped for free at the counter</p></div>
+  <div class="stage" id="shop" role="group" aria-label="The shop’s shelves: ceramics, candles, and linen and gifts">
+    <img class="still" alt="A risograph print of the shop’s three wooden shelves in afternoon sun: vases, a jug and bowls on the top shelf, candles and tins in the middle, linen towels, a wrapped gift and wooden spoons at the bottom." hidden>
+    <noscript><img class="still" src="../media/examples/marigold/still.webp" alt="A risograph print of the shop’s three wooden shelves in afternoon sun: vases, a jug and bowls on the top shelf, candles and tins in the middle, linen towels, a wrapped gift and wooden spoons at the bottom."></noscript>
+    <canvas aria-hidden="true"></canvas>
+    <div class="tagpop" id="tagpop" role="group" aria-label="Price tag" hidden>
+      <div class="tp-swing">
+        <svg class="tp-string" viewBox="-120 -20 240 120" aria-hidden="true"><path d=""/></svg>
+        <div class="tp-card hangtag"><p class="tg-name"></p><p class="tg-town"></p><p class="tg-price"></p><button class="tp-back" type="button">Put it back</button></div>
+      </div>
     </div>
+    <p class="sr" id="tag-say" aria-live="polite"></p>
   </div>
 </section>
 
-<section class="new" id="new">
+<section class="new" id="new" aria-labelledby="new-h">
   <div class="wrap">
-    <div class="head"><h2>New on the shelf this week</h2><p>A few of the pieces that came in since last Tuesday.</p></div>
-    <div class="shelf-row">
-      <div class="piece"><svg style="--w:120px" width="120" height="130" viewBox="0 0 120 130" aria-hidden="true"><path d="M30 130c-12-34-8-70 14-92h32c22 22 26 58 14 92z" fill="#7C8C6B"/><path d="M44 38c0-10 32-10 32 0" fill="none" stroke="#5E6B50" stroke-width="5"/><g fill="#FBF6F2" opacity=".55"><circle cx="50" cy="70" r="3"/><circle cx="68" cy="88" r="2.5"/><circle cx="58" cy="104" r="3"/><circle cx="74" cy="64" r="2"/></g></svg><p class="tag">Bud vase <em>sage glaze</em></p></div>
-      <div class="piece"><svg style="--w:150px" width="130" height="100" viewBox="0 0 130 100" aria-hidden="true"><path d="M20 20h70v62a18 18 0 0 1-18 18H38a18 18 0 0 1-18-18z" fill="#FBF6F2" stroke="#D9BFB7" stroke-width="3"/><path d="M90 36h8a16 16 0 0 1 0 32h-8" fill="none" stroke="#D9BFB7" stroke-width="8"/><g fill="#6A5667" opacity=".5"><circle cx="40" cy="44" r="2.5"/><circle cx="62" cy="58" r="2.5"/><circle cx="48" cy="74" r="2"/><circle cx="72" cy="38" r="2"/></g></svg><p class="tag">Speckled mug <em>hand-thrown</em></p></div>
-      <div class="piece"><svg style="--w:105px" width="100" height="140" viewBox="0 0 100 140" aria-hidden="true"><rect x="20" y="46" width="60" height="94" rx="8" fill="#3E2240"/><rect x="20" y="78" width="60" height="30" fill="#EBD3CB"/><path d="M50 42c-8-12 0-26 0-26s8 14 0 26z" fill="#FFB84D"/></svg><p class="tag">Fig and cedar candle <em>poured here</em></p></div>
-      <div class="piece"><svg style="--w:170px" width="140" height="90" viewBox="0 0 140 90" aria-hidden="true"><rect x="10" y="30" width="120" height="60" rx="6" fill="#E9DCC8"/><path d="M10 46h120M10 74h120" stroke="#C9B79C" stroke-width="3"/><rect x="18" y="10" width="104" height="26" rx="6" fill="#C8902E" opacity=".85"/></svg><p class="tag">Linen tea towels <em>oat and ochre</em></p></div>
-    </div>
-    <p class="new-note">Want one held for you? Call the shop and we’ll put it behind the counter for a week.</p>
+    <div class="new-head"><h2 id="new-h">New on the shelf this week</h2><p>A few of the pieces that came in since last Tuesday.</p></div>
+    <ul class="line">
+      <svg class="twine" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 6 Q500 74 1000 6" vector-effect="non-scaling-stroke"/></svg>
+      <li style="--y:21px;--r:-3deg"><a class="hang" href="#shop" data-piece="speckled-mug"><span class="hangtag"><span class="tg-name">Speckled mug</span><span class="tg-town">Made in Chattanooga, Tennessee</span><span class="tg-price">$34</span><span class="hang-go">See it on the shelf</span></span></a></li>
+      <li style="--y:36px;--r:2deg"><a class="hang" href="#shop" data-piece="bud-vase"><span class="hangtag"><span class="tg-name">Sage bud vase</span><span class="tg-town">Made in Franklin, Tennessee</span><span class="tg-price">$22</span><span class="hang-go">See it on the shelf</span></span></a></li>
+      <li style="--y:36px;--r:-2deg"><a class="hang" href="#shop" data-piece="fig-candle"><span class="hangtag"><span class="tg-name">Fig and cedar candle</span><span class="tg-town">Poured here in the shop</span><span class="tg-price">$32</span><span class="hang-go">See it on the shelf</span></span></a></li>
+      <li style="--y:21px;--r:3deg"><a class="hang" href="#shop" data-piece="tea-towels"><span class="hangtag"><span class="tg-name">Linen tea towels, set of two</span><span class="tg-town">Made in Greenville, South Carolina</span><span class="tg-price">$30</span><span class="hang-go">See it on the shelf</span></span></a></li>
+    </ul>
+    <p class="hold">Want one held for you? <a href="tel:+16155550163">Call the shop</a> and we’ll put it behind the counter for a week.</p>
   </div>
 </section>
 
-<section class="visit" id="visit">
+<section class="visit" id="visit" aria-labelledby="visit-h">
   <div class="wrap visit-grid">
-    <h2>Come see us.</h2>
-    <div>
-      <h3>Hours</h3>
-      <dl><dt>Tue–Fri</dt><dd>10am–6pm</dd><dt>Saturday</dt><dd>9am–5pm</dd><dt>Sun–Mon</dt><dd>Closed</dd></dl>
+    <div class="visit-head"><h2 id="visit-h">Come see us.</h2><p>Everything on the shelf is in the shop, so the best way to choose is to pick it up.</p></div>
+    <div class="sign">
+      <svg viewBox="0 0 150 62" aria-hidden="true"><circle cx="75" cy="6" r="4.5" fill="#3A1E40"/><path d="M75 6 L26 60 M75 6 L124 60"/></svg>
+      <div class="sign-card">
+        <h3>Hours</h3>
+        <dl><dt>Tue–Fri</dt><dd>10am–6pm</dd><dt>Saturday</dt><dd>9am–5pm</dd><dt>Sun–Mon</dt><dd class="shut">Closed</dd></dl>
+      </div>
     </div>
-    <div>
-      <h3>Find us</h3>
-      <p>114 Mill Street<br>Middle Tennessee</p>
-      <p style="margin-top:10px">Street parking out front. <a href="tel:+16155550163">(615) 555-0163</a></p>
+    <div class="dir">
+      <div class="hangtag">
+        <h3>Find us</h3>
+        <p>114 Mill Street<br>Middle Tennessee</p>
+        <p>Street parking out front.</p>
+        <p><a href="tel:+16155550163">(615) 555-0163</a></p>
+      </div>
     </div>
   </div>
 </section>
 
-<section id="events">
+<section class="events" id="events" aria-labelledby="ev-h">
   <div class="wrap">
-    <div class="ticket">
-      <div class="stub"><span class="day">Thursdays</span><span class="time">6–8 pm</span><span class="seats">Eight seats a class</span></div>
-      <div class="ticket-main">
-        <h2>Candle-pouring night</h2>
+    <div class="card">
+      <div class="card-band"><h2 id="ev-h">Candle-pouring night</h2><p class="when">Thursdays, 6–8 pm. Eight seats a class.</p></div>
+      <div class="card-body">
         <p>Pour your own soy candle, pick a scent, and take it home the same night. Supplies included.</p>
         <form class="signup" novalidate>
           <div class="f"><label for="r-name">Name</label><input id="r-name" autocomplete="off"></div>
@@ -183,9 +284,9 @@ footer .brand{color:var(--ivory);font-size:24px}
   </div>
 </section>
 
-<section class="gift">
+<section class="gift" aria-labelledby="gift-h">
   <div class="wrap">
-    <div class="head" style="margin:0"><h2>Not sure what to pick?</h2><p>Gift cards in any amount, good in the shop and at events.</p></div>
+    <div><h2 id="gift-h">Not sure what to pick?</h2><p>Gift cards in any amount, good in the shop and at events.</p></div>
     <button class="btn btn-plum" type="button" data-demo>Buy a gift card</button>
   </div>
 </section>
@@ -193,8 +294,8 @@ footer .brand{color:var(--ivory);font-size:24px}
 
 <footer>
   <div class="wrap foot">
-    <span class="brand">Marigold &amp; Mill</span>
-    <address class="contact">(615) 555-0163<br>hello@example.com</address>
+    <span class="brand">Marigold <span class="amp">&amp;</span> Mill</span>
+    <address class="contact">114 Mill Street, Middle Tennessee<br>(615) 555-0163<br>hello@example.com</address>
     <span>Concept website by ZENGERS Digital Services</span>
   </div>
 </footer>
@@ -213,6 +314,370 @@ footer .brand{color:var(--ivory);font-size:24px}
   document.querySelectorAll("form").forEach(function(f){
     f.addEventListener("submit", function(e){ e.preventDefault(); var n = f.querySelector(".demo-note"); if (n) n.hidden = false; say("Sample form: nothing was sent."); });
   });
+})();
+</script>
+<script>
+/* Shelf: prints the Blender shelf as a three-ink risograph, live, and lets every piece be picked up.
+   Coverage maps (how much plum, sunflower and coral go where) come from make_assets.py; this draws
+   them into an off-screen picture (the wall, then each piece, a lifted one larger and turning) and
+   then lays each ink down as halftone dots, at its own screen angle and a touch out of register.
+   It draws only when something changes. Without WebGL the printed still shows and the tags work. */
+(function(){
+  var stage = document.getElementById("shop");
+  if (!stage || !window.fetch) return;
+  var BASE = "../media/examples/marigold/";
+  var canvas = stage.querySelector("canvas"), still = stage.querySelector("img.still");
+  var pop = document.getElementById("tagpop"), sayEl = document.getElementById("tag-say");
+  var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var INFO = {   /* name, maker's town, price: a fictional shop's stock */
+    "plum-vase": ["Tall plum vase", "Made in Asheville, North Carolina", "$68"],
+    "bottle-vase": ["Porcelain bottle vase", "Made in Oxford, Mississippi", "$42"],
+    "ochre-pot": ["Little ochre pot", "Made in Chattanooga, Tennessee", "$26"],
+    "clay-bowl": ["Raw clay bowl", "Made in Athens, Georgia", "$38"],
+    "sage-jug": ["Sage pouring jug", "Made in Lexington, Kentucky", "$54"],
+    "speckled-mug": ["Speckled mug", "Made in Chattanooga, Tennessee", "$34"],
+    "bud-vase": ["Sage bud vase", "Made in Franklin, Tennessee", "$22"],
+    "tapers": ["Beeswax tapers, pair", "Made in Bowling Green, Kentucky", "$28"],
+    "tins": ["Travel tins, set of three", "Made in Birmingham, Alabama", "$36"],
+    "fig-candle": ["Fig and cedar candle", "Poured here in the shop", "$32"],
+    "tea-towels": ["Linen tea towels, set of two", "Made in Greenville, South Carolina", "$30"],
+    "spoons": ["Cherry wood spoons, set of three", "Made in Berea, Kentucky", "$45"]
+  };
+  var CFG = {
+    cell: 2.6,          // halftone cell, CSS px (at least 4 device px)
+    angles: [15, 75, 45],                                  // plum, sunflower, coral
+    off: [[0, 0], [1.2, -0.9], [-0.9, 1.1]],                // out of register, CSS px
+    fps: 6,             // the turn, frames a second (20 frames: about 3.3 s a turn)
+    back: 30,           // frames a second while it turns home to be put back
+    lift: 1.3, liftPhone: 1.5,                             // how much larger a lifted piece is
+    hover: 0.12         // how far a piece rises under the pointer (0 to 1 of a lift)
+  };
+  var S, W, H, pieces = [], byId = {}, held = null, gl = null, R = null, dirty = true, raf = 0, last = 0, onScreen = true;
+
+  function fallback(){
+    if (gl) { gl = null; }
+    canvas.hidden = true;
+    if (!still.src) still.src = BASE + "still.webp";
+    still.hidden = false;
+  }
+  function img(src){ return new Promise(function(ok, no){ var i = new Image(); i.decoding = "async"; i.onload = function(){ ok(i); }; i.onerror = no; i.src = BASE + src; }); }
+
+  fetch(BASE + "shelf.json").then(function(r){ if (!r.ok) throw r.status; return r.json(); }).then(function(data){
+    S = data; W = S.size[0]; H = S.size[1];
+    buildUI();
+    var ok = initGL();
+    if (!ok) { fallback(); return; }
+    return Promise.all([img("bg.webp"), img("clean.webp"), img("shadows.webp"), img("rest.webp")]).then(function(ims){
+      if (!gl) return;
+      R.bg = tex(ims[0]); R.clean = tex(ims[1]); R.shad = tex(ims[2]); R.rest = tex(ims[3]);
+      resize(); draw(0);
+      stage.classList.add("ready");
+    });
+  }).catch(function(){ if (S) fallback(); });
+
+  /* ---------------------------------------------------------------- buttons, labels, the tag */
+  function pct(v, of){ return (v / of * 100).toFixed(3) + "%"; }
+  function buildUI(){
+    S.labels.forEach(function(l){
+      var e = document.createElement("span");
+      e.className = "shelf-label"; e.textContent = l.text; e.setAttribute("aria-hidden", "true");
+      e.style.left = pct(l.x, W); e.style.top = pct(l.y, H);
+      stage.insertBefore(e, pop);
+    });
+    pieces = S.pieces.filter(function(p){ return INFO[p.id]; }).sort(function(a, b){
+      return Math.abs(a.pivot[1] - b.pivot[1]) > 20 ? a.pivot[1] - b.pivot[1] : a.pivot[0] - b.pivot[0];
+    });
+    pieces.forEach(function(p){
+      byId[p.id] = p;
+      p.l = 0; p.target = 0; p.frame = 0; p.acc = 0; p.going = false; p.tex = null;
+      var b = document.createElement("button"), bx = p.box, pad = 6;
+      b.type = "button"; b.className = "hit";
+      b.setAttribute("aria-label", INFO[p.id][0] + ", pick it up");
+      b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", "tagpop");
+      b.style.left = pct(bx[0] - pad, W); b.style.top = pct(bx[1] - pad, H);
+      b.style.width = pct(bx[2] + pad * 2, W); b.style.height = pct(bx[3] + pad * 2, H);
+      b.addEventListener("click", function(){ held === p ? putBack(true) : pick(p); });
+      b.addEventListener("pointerenter", function(){ loadSheet(p); if (held !== p && !reduce.matches) { p.target = CFG.hover; kick(); } });
+      b.addEventListener("pointerleave", function(){ if (held !== p) { p.target = 0; kick(); } });
+      b.addEventListener("focus", function(){ loadSheet(p); });
+      p.btn = b;
+      stage.insertBefore(b, pop);
+    });
+    pop.querySelector(".tp-back").addEventListener("click", function(){ putBack(true); });
+    document.addEventListener("keydown", function(e){ if (e.key === "Escape" && held) putBack(stage.contains(document.activeElement)); });
+    document.addEventListener("pointerdown", function(e){
+      if (held && !e.target.closest(".hit,.tagpop,.hang")) putBack(false);
+    });
+    document.querySelectorAll(".hang[data-piece]").forEach(function(a){
+      a.addEventListener("click", function(e){
+        var p = byId[a.getAttribute("data-piece")];
+        if (!p) return;
+        e.preventDefault();
+        stage.scrollIntoView({ behavior: reduce.matches ? "auto" : "smooth", block: "center" });
+        p.btn.focus({ preventScroll: true });
+        pick(p);
+      });
+    });
+  }
+
+  function pick(p){
+    if (held && held !== p) putBack(false);
+    held = p; loadSheet(p);
+    p.going = false;
+    p.target = reduce.matches ? 0 : 1;
+    p.btn.setAttribute("aria-expanded", "true");
+    follow(p, reduce.matches ? 0 : 1);
+    showTag(p);
+    kick();
+  }
+  function putBack(focus){
+    var p = held; if (!p) return;
+    held = null;
+    p.btn.setAttribute("aria-expanded", "false");
+    follow(p, 0);
+    pop.hidden = true; pop.classList.remove("swing");
+    if (p.frame !== 0 && !reduce.matches) p.going = true; else p.target = 0;
+    if (focus) p.btn.focus({ preventScroll: true });
+    kick();
+  }
+
+  /* where a piece stands, in the scene's pixels, at lift amount l (eased) */
+  function place(p, l){
+    var big = stage.clientWidth < 500 ? CFG.liftPhone : CFG.lift;
+    var s = 1 + (big - 1) * l;
+    var dy = -(p.box[3] * 0.16 + 10) * l;
+    var top = p.pivot[1] + (p.box[1] - p.pivot[1]) * s + dy;
+    if (top < 8) dy += 8 - top;                      // never off the top of the print
+    return { s: s, dx: 0, dy: dy };
+  }
+  /* the button (and its focus ring) goes where the piece goes */
+  function follow(p, l){
+    var q = place(p, l), b = p.btn, pad = 6, bw = p.box[2] + pad * 2, bh = p.box[3] + pad * 2;
+    b.style.transformOrigin = ((p.pivot[0] - p.box[0] + pad) / bw * 100) + "% " + ((p.pivot[1] - p.box[1] + pad) / bh * 100) + "%";
+    b.style.transform = l ? "translateY(" + (q.dy / bh * 100) + "%) scale(" + q.s + ")" : "";
+  }
+  function ease(t){ return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+  function showTag(p){
+    var info = INFO[p.id], l = reduce.matches ? 0 : 1, q = place(p, l), bx = p.box;
+    var x0 = p.pivot[0] + (bx[0] - p.pivot[0]) * q.s, x1 = p.pivot[0] + (bx[0] + bx[2] - p.pivot[0]) * q.s;
+    var yTop = p.pivot[1] + (bx[1] - p.pivot[1]) * q.s + q.dy, hh = bx[3] * q.s;
+    var right = p.pivot[0] < W * 0.6;
+    var ax = right ? x1 - bx[2] * q.s * 0.12 : x0 + bx[2] * q.s * 0.12, ay = yTop + hh * 0.3;
+    pop.querySelector(".tg-name").textContent = info[0];
+    pop.querySelector(".tg-town").textContent = info[1];
+    pop.querySelector(".tg-price").textContent = info[2];
+    pop.className = "tagpop " + (right ? "right" : "left");
+    pop.style.left = pct(ax, W); pop.style.top = pct(ay, H);
+    var sw = pop.querySelector(".tp-swing");
+    sw.style.setProperty("--sign", right ? 1 : -1);
+    sw.style.setProperty("--from", (right ? -60 : 60) + "deg");
+    pop.hidden = false;
+    // keep the card inside the print, then run the string from the piece to the card's hole
+    var card = pop.querySelector(".tp-card");
+    card.style.translate = "0 0";
+    var st = stage.getBoundingClientRect(), r = card.getBoundingClientRect(), nx = 0, ny = 0;
+    if (r.right > st.right - 8) nx = st.right - 8 - r.right;
+    if (r.left < st.left + 8) nx = st.left + 8 - r.left;
+    if (r.bottom > st.bottom - 8) ny = st.bottom - 8 - r.bottom;
+    card.style.translate = nx + "px " + ny + "px";
+    var sx = (right ? 1 : -1) * (22 + card.offsetWidth / 2) + nx, sy = 34 + 17 + ny;
+    pop.querySelector(".tp-string path").setAttribute("d", "M0 0 C" + (sx * .35) + " " + (Math.min(0, sy) - 8) + " " + (sx * .85) + " " + (sy * .2) + " " + sx + " " + sy);
+    void pop.offsetWidth;
+    if (!reduce.matches) { sw.style.animationDelay = ".15s"; pop.classList.add("swing"); }
+    sayEl.textContent = info.join(". ") + ".";
+  }
+
+  /* ---------------------------------------------------------------- WebGL */
+  var VS = "attribute vec2 aP;uniform vec4 uRect;uniform vec2 uPiv,uScene,uShift;uniform float uS;varying vec2 vU,vS;" +
+    "void main(){vU=aP;vec2 p=uRect.xy+aP*uRect.zw;vS=p;p=uPiv+(p-uPiv)*uS+uShift;gl_Position=vec4(p.x/uScene.x*2.-1.,1.-p.y/uScene.y*2.,0.,1.);}";
+  var PLANE = "float pl(sampler2D t,vec2 A,vec2 P,float cols,float k,vec2 o,vec2 p,vec2 sz){p=clamp(p,vec2(.5),sz-.5);" +
+    "vec2 q=o+vec2(mod(k,cols),floor(k/cols))*P+p;return texture2D(t,q/A).r;}";
+  var FS_BG = "precision highp float;varying vec2 vU,vS;uniform sampler2D uBg,uCl,uSh;uniform vec2 uScene,uBgA,uBgP,uClA,uClP,uShA,uShP;" +
+    "uniform float uClS,uShS,uI1,uL1,uI2,uL2;" + PLANE +
+    "float sh(float i,vec2 s){return smoothstep(.01,.12,pl(uSh,uShA,uShP,4.,i,vec2(0.),s*uShS,uScene*uShS));}" +
+    "void main(){vec2 s=vS;vec3 c=vec3(pl(uBg,uBgA,uBgP,2.,0.,vec2(0.),s,uScene),pl(uBg,uBgA,uBgP,2.,1.,vec2(0.),s,uScene),pl(uBg,uBgA,uBgP,2.,2.,vec2(0.),s,uScene));" +
+    "float w=0.;if(uL1>0.)w=max(w,sh(uI1,s)*uL1);if(uL2>0.)w=max(w,sh(uI2,s)*uL2);" +
+    "if(w>0.){vec2 z=uScene*uClS;vec3 e=vec3(pl(uCl,uClA,uClP,3.,0.,vec2(0.),s*uClS,z),pl(uCl,uClA,uClP,3.,1.,vec2(0.),s*uClS,z),pl(uCl,uClA,uClP,3.,2.,vec2(0.),s*uClS,z));c=mix(c,e,w);}" +
+    "gl_FragColor=vec4(c,1.);}";
+  var FS_PIECE = "precision highp float;varying vec2 vU,vS;uniform sampler2D uT;uniform vec2 uA,uP;uniform float uCols,uMode,uK;uniform vec4 uF;" + PLANE +
+    "float al(vec2 u){return pl(uT,uA,uP,uCols,3.,uF.xy,u*uF.zw,uF.zw);}" +
+    "void main(){if(uMode>.5){float a=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++)a+=al(vU+vec2(float(i),float(j))*5./uF.zw);a/=25.;" +
+    "gl_FragColor=vec4(vec3(.9,0.,.1)*a*uK,a*uK);return;}" +
+    "vec2 p=vU*uF.zw;float a=pl(uT,uA,uP,uCols,3.,uF.xy,p,uF.zw);" +
+    "vec3 c=vec3(pl(uT,uA,uP,uCols,0.,uF.xy,p,uF.zw),pl(uT,uA,uP,uCols,1.,uF.xy,p,uF.zw),pl(uT,uA,uP,uCols,2.,uF.xy,p,uF.zw));" +
+    "gl_FragColor=vec4(c*a,a);}";
+  var VS_FULL = "attribute vec2 aP;void main(){gl_Position=vec4(aP*2.-1.,0.,1.);}";
+  var FS_HALF = "precision highp float;uniform sampler2D uC;uniform vec2 uRes;uniform float uCell,uDpr;uniform vec3 uPaper,uT0,uT1,uT2;uniform vec2 uO0,uO1,uO2;uniform vec3 uAng;" +
+    "float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}" +
+    "float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}" +
+    "float dm(vec2 fc,float a,float c,float k){float s=sin(a),o=cos(a);vec2 q=vec2(o*fc.x+s*fc.y,-s*fc.x+o*fc.y)/uCell;vec2 f=fract(q)-.5;float d=length(f)/.7071;" +
+    "c=clamp(c*(1.+.15*(n(fc/(150.*uDpr)+k*7.)*2.-1.)),0.,1.);float g=h(floor(fc)+k*91.7);" +
+    "float m=clamp((sqrt(c)*1.02-d+(g-.5)*.2)*uCell*.75+.5,0.,1.);m*=step(.05+.06*(1.-c),g);m*=clamp(.9+.12*n(fc/(24.*uDpr)+k*3.),0.,1.);return m;}" +
+    "void main(){vec2 fc=gl_FragCoord.xy;" +
+    "float c0=texture2D(uC,(fc+uO0)/uRes).r,c1=texture2D(uC,(fc+uO1)/uRes).g,c2=texture2D(uC,(fc+uO2)/uRes).b;" +
+    "vec3 col=uPaper*(1.-.02*n(fc/(4.*uDpr)));" +
+    "col*=1.-dm(fc,uAng.x,c0,1.)*(1.-uT0);col*=1.-dm(fc,uAng.y,c1,2.)*(1.-uT1);col*=1.-dm(fc,uAng.z,c2,3.)*(1.-uT2);" +
+    "gl_FragColor=vec4(col,1.);}";
+
+  function initGL(){
+    try { gl = canvas.getContext("webgl", { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false }); } catch (e) { gl = null; }
+    if (!gl) return false;
+    R = {};
+    R.bgP = prog(VS, FS_BG); R.pcP = prog(VS, FS_PIECE); R.htP = prog(VS_FULL, FS_HALF);
+    if (!R.bgP || !R.pcP || !R.htP) { gl = null; return false; }
+    R.quad = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, R.quad);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    canvas.addEventListener("webglcontextlost", function(e){ e.preventDefault(); fallback(); });
+    new ResizeObserver(function(){ if (gl && R.bg) { resize(); kick(); } }).observe(stage);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ onScreen = es[0].isIntersecting; if (onScreen) kick(); }).observe(stage);
+    return true;
+  }
+  function prog(vs, fs){
+    function sh(type, src){ var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); }
+    var a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
+    if (!a || !b) return null;
+    var p = gl.createProgram(); gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    p.u = {}; p.a = gl.getAttribLocation(p, "aP");
+    var n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (var i = 0; i < n; i++) { var u = gl.getActiveUniform(p, i); p.u[u.name] = gl.getUniformLocation(p, u.name); }
+    return p;
+  }
+  function tex(image, w, h){
+    var t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    if (image) gl.texImage2D(gl.TEXTURE_2D, 0, gl.LUMINANCE, gl.LUMINANCE, gl.UNSIGNED_BYTE, image);
+    else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  }
+  function loadSheet(p){
+    if (p.tex || p.loading || !gl) return;
+    p.loading = true;
+    img(p.id + ".webp").then(function(i){ if (gl) { p.tex = tex(i); kick(); } }).catch(function(){ p.loading = false; });
+  }
+  function resize(){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    var w = Math.max(1, Math.round(stage.clientWidth * dpr)), h = Math.max(1, Math.round(stage.clientHeight * dpr));
+    if (canvas.width === w && canvas.height === h && R.fb) return;
+    canvas.width = w; canvas.height = h; R.dpr = dpr;
+    if (R.fb) { gl.deleteFramebuffer(R.fb); gl.deleteTexture(R.cov); }
+    R.cov = tex(null, w, h);
+    R.fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, R.fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, R.cov, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    dirty = true;
+  }
+  function use(p){
+    gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER, R.quad);
+    gl.enableVertexAttribArray(p.a);
+    gl.vertexAttribPointer(p.a, 2, gl.FLOAT, false, 0, 0);
+  }
+  function bindTex(p, name, unit, t){ gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(p.u[name], unit); }
+
+  function drawPiece(p, shadowOnly){
+    var P = R.pcP, l = ease(p.l), q = place(p, l);
+    gl.uniform4f(P.u.uRect, p.x, p.y, p.w, p.h);
+    gl.uniform2f(P.u.uPiv, p.pivot[0], p.pivot[1]);
+    gl.uniform1f(P.u.uS, q.s);
+    if (p.tex && p.frame !== 0) {
+      var m = p.sheet, f = p.frame;
+      bindTex(P, "uT", 0, p.tex);
+      gl.uniform2f(P.u.uA, m.w, m.h); gl.uniform2f(P.u.uP, m.pitch[0], m.pitch[1]); gl.uniform1f(P.u.uCols, m.cols);
+      gl.uniform4f(P.u.uF, (f % m.fcols) * m.fpitch[0], Math.floor(f / m.fcols) * m.fpitch[1], p.w, p.h);
+    } else {
+      var r = S.rest;
+      bindTex(P, "uT", 0, R.rest);
+      gl.uniform2f(P.u.uA, r.w, r.h); gl.uniform2f(P.u.uP, r.pitch[0], r.pitch[1]); gl.uniform1f(P.u.uCols, r.cols);
+      gl.uniform4f(P.u.uF, p.ax, 0, p.w, p.h);
+    }
+    if (shadowOnly) {
+      var k = Math.min(1, l * 3) * .32;
+      gl.uniform2f(P.u.uShift, q.dx + 6 + 10 * l, q.dy * .25 + 8 + 6 * l);
+      gl.uniform1f(P.u.uMode, 1); gl.uniform1f(P.u.uK, k);
+    } else {
+      gl.uniform2f(P.u.uShift, q.dx, q.dy);
+      gl.uniform1f(P.u.uMode, 0);
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  function draw(now){
+    raf = 0;
+    if (!gl || !R.bg) return;
+    var dt = last ? Math.min(.1, (now - last) / 1000) : 0; last = now;
+    var moving = false;
+    pieces.forEach(function(p){
+      if (p.going) {                                // turn home quickly, then set it down
+        p.acc += dt * CFG.back;
+        while (p.acc >= 1 && p.frame !== 0) { p.acc -= 1; p.frame = (p.frame + 1) % S.frames; dirty = true; }
+        if (p.frame === 0) { p.going = false; p.target = 0; p.acc = 0; }
+        moving = true;
+      } else if (p === held && p.l > .6 && p.tex && !reduce.matches && onScreen) {
+        p.acc += dt * CFG.fps;
+        if (p.acc >= 1) { p.acc -= Math.floor(p.acc); p.frame = (p.frame + 1) % S.frames; dirty = true; }
+        moving = true;
+      }
+      if (Math.abs(p.l - p.target) > .001) {
+        var rate = p.target > p.l ? 2.4 : 3.2;     // about 0.4 s up, 0.3 s down
+        p.l += Math.sign(p.target - p.l) * Math.min(Math.abs(p.target - p.l), dt * rate);
+        dirty = moving = true;
+      } else p.l = p.target;
+    });
+    if (dirty) { render(); dirty = false; }
+    if (moving && onScreen) raf = requestAnimationFrame(draw); else last = 0;
+  }
+  function kick(){ if (!raf && gl) { raf = requestAnimationFrame(draw); } dirty = true; }
+
+  function render(){
+    var w = canvas.width, h = canvas.height;
+    // 1. coverage: the wall (with any lifted piece's shadow faded out), then the pieces
+    gl.bindFramebuffer(gl.FRAMEBUFFER, R.fb);
+    gl.viewport(0, 0, w, h);
+    gl.disable(gl.BLEND);
+    var B = R.bgP; use(B);
+    gl.uniform4f(B.u.uRect, 0, 0, W, H); gl.uniform2f(B.u.uPiv, 0, 0); gl.uniform2f(B.u.uScene, W, H); gl.uniform2f(B.u.uShift, 0, 0); gl.uniform1f(B.u.uS, 1);
+    bindTex(B, "uBg", 0, R.bg); bindTex(B, "uCl", 1, R.clean); bindTex(B, "uSh", 2, R.shad);
+    gl.uniform2f(B.u.uBgA, S.bg.w, S.bg.h); gl.uniform2f(B.u.uBgP, S.bg.pitch[0], S.bg.pitch[1]);
+    gl.uniform2f(B.u.uClA, S.clean.w, S.clean.h); gl.uniform2f(B.u.uClP, S.clean.pitch[0], S.clean.pitch[1]); gl.uniform1f(B.u.uClS, S.clean.scale);
+    gl.uniform2f(B.u.uShA, S.shadows.w, S.shadows.h); gl.uniform2f(B.u.uShP, S.shadows.pitch[0], S.shadows.pitch[1]); gl.uniform1f(B.u.uShS, S.shadows.scale);
+    var up = pieces.filter(function(p){ return p.l > 0; }).sort(function(a, b){ return a.l - b.l; });
+    var a1 = up[up.length - 1], a2 = up[up.length - 2];
+    gl.uniform1f(B.u.uI1, a1 ? a1.shadow : 0); gl.uniform1f(B.u.uL1, a1 ? ease(a1.l) : 0);
+    gl.uniform1f(B.u.uI2, a2 ? a2.shadow : 0); gl.uniform1f(B.u.uL2, a2 ? ease(a2.l) : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    var P = R.pcP; use(P);
+    gl.uniform2f(P.u.uScene, W, H);
+    pieces.forEach(function(p){ if (p.l <= 0) drawPiece(p, false); });
+    up.forEach(function(p){ drawPiece(p, true); drawPiece(p, false); });
+    // 2. print it: each ink as halftone dots
+    gl.disable(gl.BLEND);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.viewport(0, 0, w, h);
+    var T = R.htP; use(T);
+    bindTex(T, "uC", 0, R.cov);
+    var dpr = R.dpr, cell = Math.max(4, CFG.cell * dpr);
+    gl.uniform2f(T.u.uRes, w, h); gl.uniform1f(T.u.uCell, cell); gl.uniform1f(T.u.uDpr, dpr);
+    var paper = rgb(S.paper), inks = S.inks.map(rgb);
+    gl.uniform3fv(T.u.uPaper, paper);
+    ["uT0", "uT1", "uT2"].forEach(function(n, i){ gl.uniform3fv(T.u[n], inks[i].map(function(v, k){ return Math.min(1, v / paper[k]); })); });
+    ["uO0", "uO1", "uO2"].forEach(function(n, i){ gl.uniform2f(T.u[n], CFG.off[i][0] * dpr, -CFG.off[i][1] * dpr); });
+    gl.uniform3f(T.u.uAng, CFG.angles[0] * Math.PI / 180, CFG.angles[1] * Math.PI / 180, CFG.angles[2] * Math.PI / 180);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function rgb(hex){ var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 })();
 </script>
 </body>
