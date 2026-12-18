@@ -87,6 +87,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 .work-more{display:inline-block;margin:10px 4px 0;color:var(--lamp-text);text-underline-offset:3px;font-size:16px}
 .work-name{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:28px;line-height:1.05;padding-inline:4px}
 .work-list>li{position:relative}
+.ex{position:relative} .ex>.work-play{top:15px;right:15px}   /* the concept sites' clips (2026-12-18): in the browser bar of the card's picture */
 .stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
 .stage video.is-on{opacity:1}
 .work-play{position:absolute;top:1px;right:1px;z-index:2;height:28px;padding:0 12px;border:0;border-radius:0 9px 0 0;background:none;color:#3A4754;font:600 12px/1 var(--body);cursor:pointer}   /* in the browser bar of the picture */
@@ -274,7 +275,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/landscaping.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/landscaping.webp" alt="" width="960" height="600" loading="lazy"></div>
+        <div class="stage" data-clip="media/examples/landscaping-clip"><img src="media/examples/landscaping-clip.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Landscaping</p>
@@ -286,7 +287,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/electrical.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/electrical.webp" alt="" width="960" height="600" loading="lazy"></div>
+        <div class="stage" data-clip="media/examples/electrical-clip"><img src="media/examples/electrical-clip.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Electrical services</p>
@@ -298,7 +299,7 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     <article class="ex">
       <a class="shot" href="examples/retail.html" tabindex="-1" aria-hidden="true">
         <div class="chrome"><i></i><i></i><i></i><span></span></div>
-        <div class="stage"><img src="media/examples/retail.webp" alt="" width="960" height="600" loading="lazy"></div>
+        <div class="stage" data-clip="media/examples/retail-clip"><img src="media/examples/retail-clip.webp" alt="" width="960" height="600" loading="lazy"></div>
       </a>
       <div class="ex-body">
         <p class="label">Retail</p>
@@ -332,7 +333,8 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
 </script>
 <!-- The site's music and sound effects, made in code (2026-12-09): media/sound.js. -->
 <script>
-/* Recent work's clips (2026-12-13): a silent film of the client's live homepage being scrolled, over its still. Fetched only once the
+/* Recent work's clips (2026-12-13): a silent film of the client's live homepage being scrolled, over its still. The concept sites'
+   cards have one too since 2026-12-18 (Jason), films of our own pages from resources/work-clip/capture_concept.py. Fetched only once the
    picture is on screen, stopped when it leaves; on reduced motion or Data Saver it waits for "Play clip". */
 (function(){
   var still = matchMedia("(prefers-reduced-motion: reduce)").matches || !!(navigator.connection && navigator.connection.saveData), mc = navigator.mediaCapabilities;
@@ -341,9 +343,9 @@ img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:b
     return mc.decodingInfo({ type: "file", video: { contentType: 'video/webm; codecs="av01.0.08M.08"', width: 1280, height: 800, bitrate: 700000, framerate: 60 } })
       .then(function(r){ return r.supported && r.smooth && r.powerEfficient ? "webm" : "mp4"; }, function(){ return "mp4"; });
   }
-  document.querySelectorAll(".work-list [data-clip]").forEach(function(stage){
-    var li = stage.closest("li"), b = document.createElement("button"), v = null, seen = false, want = !still;
-    function label(){ b.textContent = v && !v.paused ? "Pause clip" : "Play clip"; }
+  document.querySelectorAll(".work-list [data-clip], .examples [data-clip]").forEach(function(stage){
+    var li = stage.closest("li, .ex"), nm = li.querySelector(".work-name, h3, h4"), b = document.createElement("button"), v = null, seen = false, want = !still;
+    function label(){ var w = v && !v.paused ? "Pause clip" : "Play clip"; b.textContent = w; if (nm) b.setAttribute("aria-label", w + ": " + nm.firstChild.textContent.trim()); }
     function play(){ var p = v.play(); if (p && p.catch) p.catch(label); }
     function load(type){
       v.src = stage.dataset.clip + "." + type;
