@@ -5,182 +5,325 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Northgate Electric · Concept website</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#16181C">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Antonio:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<meta name="description" content="Northgate Electric, a concept website by ZENGERS Digital Services: a fictional Middle Tennessee electrician.">
+<meta name="theme-color" content="#16181D">
+<link rel="icon" href="../favicon.ico?v=2" sizes="48x48">
+<link rel="preload" href="../media/fonts/northgate/tanker-400-normal-84ec37fc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../media/examples/northgate/hero-wide.webp" as="image" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" href="../media/examples/northgate/hero-tall.webp" as="image" media="(max-aspect-ratio: 1/1)">
 <style>
-/* Concept website: a fictional electrical contractor, built by ZENGERS Digital Services as an example.
-   Its idea: the wire. The orange run in the hero picture carries on through the page as the line the visit follows,
-   stop by stop; the booking is a service ticket. Display face: Antonio, a tall sign-painter's condensed. */
+/* Fonts. Tanker (Jason's pick, 2026-12-17): heavy, condensed, rounded corners, for every heading.
+   DINish: the DIN 1451 lettering on breaker labels, panel stickers and equipment plates, for the text. */
+@font-face{font-family:"Tanker";font-weight:400;font-display:swap;src:url("../media/fonts/northgate/tanker-400-normal-84ec37fc.woff2") format("woff2")}
+@font-face{font-family:"DINish";font-weight:400;font-display:swap;src:url("../media/fonts/northgate/dinish-400-normal-latin-011547fc.woff2") format("woff2")}
+@font-face{font-family:"DINish";font-weight:600;font-display:swap;src:url("../media/fonts/northgate/dinish-600-normal-latin-22e8ccbe.woff2") format("woff2")}
+@font-face{font-family:"DINish";font-weight:700;font-display:swap;src:url("../media/fonts/northgate/dinish-700-normal-latin-554c6090.woff2") format("woff2")}
+
 :root{
-  --coal:#16181C; --steel:#23262C; --wire:#3A3F47; --signal:#FF6A13; --signal-deep:#C44A00; --chalk:#F3F4F1; --paper:#FFFFFF; --ink:#16181C; --muted:#555C66; --line:#DADDD8;
-  --cond:"Antonio","Arial Narrow",Arial,sans-serif; --sans:"Barlow",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --g:clamp(16px,4vw,44px);
+  --wire:#FF6A1A;        /* the glowing cable */
+  --wire-ink:#1A0D05;    /* text on the cable colour */
+  --paint:#2A2E36;       /* the painted wall at night, sampled from the render */
+  --night:#0C0E13;       /* outside, after dark */
+  --light:#F3EEE6;       /* text on the dark wall */
+  --muted:#C8C2B8;
+  --card-ink:#1E1F22;
+  --line:rgba(243,238,230,.22);
+  --head:"Tanker",Impact,"Arial Narrow",sans-serif;
+  --text:"DINish","Arial Narrow",Arial,sans-serif;
+  --g:clamp(16px,4vw,48px);
+  --hdr:64px;
 }
-*{box-sizing:border-box} html{scroll-behavior:smooth} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--chalk);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:balance} p{margin:0}
-:focus-visible{outline:3px solid var(--signal);outline-offset:3px}
-::selection{background:var(--signal);color:var(--coal)}
-.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--signal);color:var(--coal);padding:10px 14px;font:700 16px var(--cond);letter-spacing:.06em;text-transform:uppercase;text-decoration:none}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--night);color:var(--light);font:400 18px/1.5 var(--text);overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--wire);outline-offset:3px}
+::selection{background:var(--wire);color:var(--wire-ink)}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:.95;letter-spacing:.01em}
+.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--wire);color:var(--wire-ink);padding:10px 14px;font-weight:700;text-decoration:none}
 .skip:focus{top:12px}
-.wrap{max-width:1180px;margin-inline:auto;padding-inline:var(--g)}
-.concept{background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap;border-bottom:1px solid #2C3E4E}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* the ZWD concept bar and the emergency line */
+.concept{position:relative;z-index:8;background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
 .concept a{color:#CA8A04;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:50px;padding:.7em 1.4em;font:700 18px/1 var(--cond);letter-spacing:.07em;text-transform:uppercase;text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap;border-radius:3px}
-.btn-signal{background:var(--signal);color:var(--coal)} .btn-signal:hover{background:#FF8440}
-.btn-ghost{border-color:#5A616C;color:var(--chalk)} .btn-ghost:hover{border-color:var(--chalk)}
-.alert{background:var(--signal);color:var(--coal);font:700 17px/1.3 var(--cond);letter-spacing:.06em;text-transform:uppercase}
-.alert .wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 18px;padding-block:4px;text-align:center}
-.alert a{text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px}
-header.top{background:var(--coal);color:var(--chalk);border-bottom:1px solid var(--wire)}
-.top-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:74px;padding-block:10px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 28px/1 var(--cond);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
-.brand .mark{width:34px;height:34px;background:var(--signal);display:grid;place-items:center;clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);flex:none}
-.top nav{display:flex;gap:28px;font:600 18px var(--cond);letter-spacing:.07em;text-transform:uppercase}
-.top nav a{text-decoration:none;color:#C9CDD3;padding-block:8px} .top nav a:hover{color:var(--signal)}
-@media (max-width:820px){.top nav{display:none}}
-@media (max-width:440px){.brand{font-size:22px;gap:8px}.brand .mark{width:28px;height:28px}.top .btn{min-height:44px;padding:.5em .85em;font-size:16px}}
-.hero{background:var(--coal);color:var(--chalk)}
-.hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(48px,7vw,96px)}
-.hero h1{margin-top:0;font:700 clamp(54px,7.6vw,108px)/.92 var(--cond);text-transform:uppercase;letter-spacing:.01em}
-.hero p{margin-top:20px;font-size:19px;color:#C9CDD3;max-width:28em}
-.hero-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
-.hero-img{border:1px solid var(--wire);border-radius:6px;overflow:hidden;aspect-ratio:16/10;max-width:100%}
-.hero-img img{width:100%;height:100%;object-fit:cover}
-@media (max-width:860px){.hero-grid{grid-template-columns:1fr}}
-.facts{background:var(--steel);color:var(--chalk)}
-.facts ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-.facts li{padding:22px 0;display:flex;gap:12px;align-items:center;font:600 21px/1.2 var(--cond);letter-spacing:.05em;text-transform:uppercase}
-.facts li + li{padding-left:24px;border-left:1px solid var(--wire)}
-.facts li::before{content:"";width:12px;height:12px;background:var(--signal);flex:none}
-@media (max-width:760px){.facts ul{grid-template-columns:1fr}.facts li + li{padding-left:0;border-left:0;border-top:1px solid var(--wire)}}
-section{padding-block:clamp(64px,9vw,112px)}
-.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 40px;margin-bottom:clamp(30px,5vw,50px)}
-.head h2{font:700 clamp(44px,5.4vw,70px)/.95 var(--cond);text-transform:uppercase}
-.head p{color:var(--muted);max-width:32em}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--line);border:2px solid var(--line)}
-.cell{background:var(--paper);padding:28px;display:grid;gap:10px;align-content:start;border-top:4px solid transparent}
-.cell:hover{border-top-color:var(--signal)}
-.cell h3{font:700 30px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
-.cell p{color:var(--muted);font-size:16px}
-@media (max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}} @media (max-width:600px){.grid{grid-template-columns:1fr}}
-/* Your visit: five stops along the orange wire, a junction at each */
-.visit{background:var(--coal);color:var(--chalk)}
-.visit .head p{color:#9AA1AB}
-.run{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;position:relative}
-.run::before{content:"";position:absolute;left:0;right:0;top:15px;height:3px;background:var(--signal);box-shadow:0 0 12px rgba(255,106,19,.55)}
-.run li{position:relative;display:grid;gap:8px;align-content:start;padding-top:44px}
-.run li::before{content:"";position:absolute;left:0;top:6px;width:21px;height:21px;border-radius:50%;background:var(--coal);border:3px solid var(--signal)}
-.run h3{font:700 24px/1.05 var(--cond);text-transform:uppercase;letter-spacing:.03em}
-.run p{color:#B9BEC6;font-size:16px}
-.run .when{font:600 15px var(--cond);letter-spacing:.1em;text-transform:uppercase;color:var(--signal)}
-@media (max-width:980px){.run{grid-template-columns:1fr;gap:26px}.run::before{left:9px;right:auto;top:0;bottom:0;width:3px;height:auto}.run li{padding:0 0 0 46px}.run li::before{top:2px}}
-/* Book a visit: a service ticket */
-.book .head{align-items:end}
-form.ticket{background:var(--paper);border:2px solid var(--coal);border-radius:4px;box-shadow:8px 8px 0 var(--coal)}
-.ticket-top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;align-items:center;padding:14px clamp(18px,3vw,28px);background:var(--coal);color:var(--chalk);font:600 17px var(--cond);letter-spacing:.1em;text-transform:uppercase}
-.ticket-top b{color:var(--signal)}
-.ticket-body{padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.ticket-body .wide{grid-column:span 2} .ticket-body .all{grid-column:1 / -1}
-.ticket-foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:0 clamp(18px,3vw,30px) clamp(18px,3vw,30px)}
-.ticket-foot ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px 22px;color:var(--muted);font-size:15.5px}
-.ticket-foot li::before{content:"✓ ";color:var(--signal-deep);font-weight:700}
-@media (max-width:860px){.ticket-body{grid-template-columns:repeat(2,minmax(0,1fr))}.ticket-body .wide{grid-column:span 2}}
-@media (max-width:560px){.ticket-body{grid-template-columns:1fr}.ticket-body .wide{grid-column:auto}}
-.f{display:grid;gap:6px} .f label{font:600 16px var(--sans);color:var(--ink)}
-.f input,.f select,.f textarea{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #9AA1AB;border-radius:3px;background:#FAFAF8;color:var(--ink);min-height:48px;width:100%}
-.f textarea{min-height:96px}
-.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:4px;padding:12px 14px;font-size:15px;margin:0 clamp(18px,3vw,30px) clamp(18px,3vw,30px)}
-footer{background:#0F1114;color:#9AA1AB;padding-block:40px;font-size:15px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-.contact{font-style:normal;line-height:1.55}
+.concept a:focus-visible{outline-color:#CA8A04}
+.emerg{background:#24150C;color:#F7DCC6;font-size:15px;padding:6px var(--g);text-align:center}
+.emerg a{color:#fff;font-weight:700;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:4px;font:700 17px/1 var(--text);text-decoration:none;border:0;cursor:pointer}
+.btn-wire{background:var(--wire);color:var(--wire-ink)}
+.btn-wire:hover{background:#FF8442}
+.btn-line{box-shadow:inset 0 0 0 1.5px rgba(243,238,230,.6);color:var(--light)}
+.btn-line:hover{box-shadow:inset 0 0 0 1.5px var(--light)}
+
+/* ---------- hero: the wall at night ---------- */
+.hero{position:relative;height:calc(100svh - 78px);min-height:560px;overflow:hidden;background:#211E20}
+.stage{position:absolute;inset:0}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:72% 62%}
+.stage .arc{mix-blend-mode:screen;opacity:0;will-change:opacity}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.top{position:absolute;left:0;right:0;top:0;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 max(var(--g),calc((100% - 1320px)/2 + 24px));z-index:3}
+.brand{font:400 26px/1 var(--head);letter-spacing:.02em;text-decoration:none;color:var(--light);display:inline-flex;align-items:center;min-height:44px}
+.top nav{display:flex;gap:26px;align-items:center}
+.top nav a:not(.btn){text-decoration:none;font-weight:600;font-size:16px;display:inline-flex;align-items:center;min-height:44px}
+.top nav a:not(.btn):hover{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--wire)}
+.hero-copy{position:absolute;z-index:2;left:max(var(--g),calc((100% - 1320px)/2 + 24px));top:calc(var(--hdr) + 6vh);max-width:min(46vw,640px)}
+.hero h1{font-size:clamp(54px,8.2vw,128px);line-height:.9;color:var(--light);text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.lede{margin-top:22px;max-width:30em;color:#E6E0D6;font-size:19px}
+.acts{margin-top:28px;display:flex;gap:12px;flex-wrap:wrap}
+
+/* ---------- the strip inside the wall ----------
+   The renders are 1800 px across a 1.70 m view; --u is one render pixel on screen.
+   Phones see only the opened wall: render x 773 to 1800 (the wall-phone-NN pictures). */
+.strip{position:relative;container-type:inline-size;background:var(--paint)}
+.strip .wall{--u:calc(100cqw / 1800);--x0:0;position:relative;height:calc(var(--u) * 9600);overflow:hidden}
+.wall img{position:absolute;left:0;width:100%;height:calc(var(--u) * 1200);top:calc(var(--u) * 1200 * var(--i))}
+.wall .flash{left:calc(var(--u) * (var(--fx) - var(--x0)));top:calc(var(--u) * var(--fy));width:calc(var(--u) * var(--fw));height:calc(var(--u) * var(--fh));mix-blend-mode:screen;opacity:0;will-change:opacity}
+.wall::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(var(--u) * 320);background:linear-gradient(to bottom,rgba(12,14,19,0),var(--night))}
+.veil{position:absolute;left:calc(var(--u) * (640 - var(--x0)));right:0;top:0;height:calc(var(--u) * 9800);background:linear-gradient(to bottom,rgba(52,54,66,0),rgb(52,54,66) calc(var(--u) * 160));-webkit-mask-image:linear-gradient(to right,transparent,#000 calc(var(--u) * 80));mask-image:linear-gradient(to right,transparent,#000 calc(var(--u) * 80));mix-blend-mode:multiply;transform:translateY(0);will-change:transform;display:none;transition:opacity 1s}
+.veil.off{opacity:0}
+.sconce-veil{position:absolute;left:calc(var(--u) * (430 - var(--x0)));top:calc(var(--u) * 900);width:calc(var(--u) * 320);height:calc(var(--u) * 440);background:radial-gradient(closest-side,rgb(48,50,62),rgb(48,50,62) 55%,rgba(48,50,62,0));mix-blend-mode:multiply;display:none;transition:opacity .6s}
+.js-fx .veil,.js-fx .sconce-veil{display:block}
+.fx-wrap{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fx{position:sticky;top:0;display:block;width:100%;height:100vh}
+.strip-intro{position:absolute;z-index:3;left:calc(100cqw / 1800 * 70);top:calc(100cqw / 1800 * 120);width:calc(100cqw / 1800 * 560)}
+.strip-intro h2{font-size:clamp(44px,calc(100cqw / 1800 * 110),96px)}
+.strip-intro p{margin-top:14px;color:var(--muted);font-size:clamp(16px,calc(100cqw / 1800 * 22),20px);max-width:24em}
+.job{--u:calc(100cqw / 1800);position:absolute;z-index:3;left:calc(var(--u) * 70);width:calc(var(--u) * 560);min-width:240px;top:calc(var(--u) * var(--yc));transform:translateY(-50%)}
+.job h3{font-size:clamp(34px,calc(var(--u) * 72),64px);color:var(--light)}
+.job p{margin-top:10px;color:#DAD4CA;font-size:clamp(16px,calc(var(--u) * 22),20px);max-width:26em}
+.job h3::after{content:"";display:block;width:56px;height:4px;border-radius:2px;margin-top:12px;background:#4A4F5A;transition:background .5s,box-shadow .5s}
+.job.on h3::after{background:var(--wire);box-shadow:0 0 14px rgba(255,106,26,.75)}
+.dir{position:absolute;z-index:3;--u:calc(100cqw / 1800);left:calc(var(--u) * 538);top:calc(var(--u) * 8481);width:calc(var(--u) * 319);color:var(--card-ink);pointer-events:none}
+.dir b{display:flex;align-items:center;height:calc(var(--u) * 53);padding-left:calc(var(--u) * 12);color:#F0ECE2;font:700 max(11px,calc(var(--u) * 19))/1 var(--text);letter-spacing:.08em;text-transform:uppercase}
+.dir ol{list-style:none;padding:0;counter-reset:c}
+.dir li{display:flex;align-items:center;height:calc(var(--u) * 52.9);font:600 max(11px,calc(var(--u) * 20))/1 var(--text);white-space:nowrap;overflow:hidden}
+.dir li::before{counter-increment:c;content:counter(c);width:calc(var(--u) * 34);text-align:center;font-weight:700;color:#C9C3B6}
+.dir li span{padding-left:calc(var(--u) * 10);font-weight:600;font-size:max(12px,calc(var(--u) * 21));color:#EFE9DC}
+@media (max-width:1099px){.dir{display:none}}
+
+/* ---------- finale: plugged in, the house supercharged ---------- */
+.finale{position:relative;background:var(--night)}
+.fin-stage{position:relative;height:100svh;min-height:520px;overflow:hidden}
+.fin-stage img,.fin-stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fin-plug,.fin-house{position:absolute;inset:0}
+.fin-plug{display:none}
+.fin-plug .cord{inset:auto;width:auto;height:auto;max-width:none;object-fit:fill;transform-origin:0 0;will-change:transform;filter:drop-shadow(0 0 10px rgba(255,96,20,.55))}
+.fin-plug .pf{mix-blend-mode:screen;opacity:0}
+.fin-house .dark{opacity:0}
+.fin-dim{position:absolute;inset:0;background:var(--night);opacity:0;pointer-events:none}
+.bloom{position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#FFF4E6,#FFB070 45%,#FF6A1A 80%);opacity:0;pointer-events:none;mix-blend-mode:screen}
+.fin-copy{position:absolute;z-index:3;left:0;right:0;top:clamp(40px,6vh,72px);text-align:center;padding:0 var(--g)}
+.fin-copy h2{font-size:clamp(44px,5.6vw,92px);text-wrap:balance;text-shadow:0 0 40px rgba(255,106,26,.35)}
+.fin-copy .btn{margin-top:20px}
+.fin-on .finale{height:520vh}
+.fin-on .fin-stage{position:sticky;top:0;height:100vh}
+.fin-on .fin-plug{display:block}
+.fin-on .fin-house{opacity:0}
+.fin-on .fin-house .dark{opacity:1}
+.fin-on .fin-house .lit{opacity:0}
+.fin-on .fin-copy{opacity:0;transform:translateY(16px)}
+
+/* ---------- book a visit: fresh drywall ---------- */
+.book{position:relative;container-type:inline-size;background:var(--paint);scroll-margin-top:0}
+.book-wall{--u:calc(100cqw / 1800);position:absolute;inset:0;overflow:hidden}
+.book-wall img{position:absolute;left:0;width:100%;height:calc(var(--u) * 1200)}
+.book-wall::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--u) * 260);z-index:1;background:linear-gradient(var(--night),rgba(12,14,19,0))}
+.book-in{position:relative;z-index:2;display:grid;grid-template-columns:38.2% 1fr}
+.book-side{padding:calc(100cqw / 1800 * 300) 28px 64px calc(100cqw / 1800 * 70)}
+.book-side h2{font-size:clamp(48px,calc(100cqw / 1800 * 110),96px)}
+.book-side > p{margin-top:14px;color:var(--muted);max-width:22em}
+.visit{margin-top:44px;scroll-margin-top:24px}
+.visit h3{font-size:clamp(30px,calc(100cqw / 1800 * 58),46px)}
+.visit ol{list-style:none;padding:0;margin-top:14px;counter-reset:v;border-top:1px solid var(--line)}
+.visit li{position:relative;padding:12px 0 12px 44px;border-bottom:1px solid var(--line)}
+.visit li::before{counter-increment:v;content:counter(v);position:absolute;left:0;top:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 16px/1 var(--text);color:var(--wire-ink);background:var(--wire)}
+.visit li b{display:block;font-weight:700;font-size:18px}
+.visit li span{color:var(--muted);font-size:16.5px}
+.book-form{display:flex;justify-content:center;align-items:flex-start;padding:calc(100cqw / 1800 * 330) var(--g) 64px}
+.ticket{width:100%;max-width:560px;background:#F5F6F3;color:#1C1D21;border-radius:3px;box-shadow:0 10px 28px rgba(0,0,0,.32),0 2px 0 #CFD1CC} /* drywall-primer white: the form sits on the fresh patch */
+.ticket-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 22px;border-bottom:2px solid #1C1D21}
+.ticket-head b{font:400 26px/1 var(--head);letter-spacing:.03em}
+.ticket-head span{font-size:14px;color:#55565C}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 22px}
+.f{display:flex;flex-direction:column;gap:6px}
+.f.all{grid-column:1/-1}
+.f label{font-weight:700;font-size:15px}
+.f input,.f select,.f textarea{font:400 17px/1.3 var(--text);color:#1C1D21;background:#fff;border:1.5px solid #8B8A86;border-radius:3px;min-height:48px;padding:10px 12px;width:100%}
+.f textarea{min-height:110px;resize:vertical}
+.f input:focus-visible,.f select:focus-visible,.f textarea:focus-visible{outline:3px solid var(--wire);outline-offset:1px;border-color:#1C1D21}
+.ticket-foot{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;padding:0 22px 22px}
+.ticket-foot p{font-size:15px;color:#55565C}
+.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:3px;padding:12px 14px;font-size:15px;margin:0 22px 22px}
+
+/* ---------- footer ---------- */
+footer{background:var(--night);border-top:1px solid #24272F;padding:40px var(--g) calc(40px + env(safe-area-inset-bottom,0px))}
+.foot{max-width:1320px;margin:0 auto;display:flex;flex-wrap:wrap;gap:20px 48px;align-items:flex-start;justify-content:space-between}
+.foot .brand{font-size:30px}
+.foot address{font-style:normal;color:var(--muted);font-size:16px}
+.foot address a{display:inline-flex;align-items:center;min-height:32px}
+.foot small{font-size:14px;color:#9C978F}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);background:#0E1822;color:#fff;border:1px solid #CA8A04;border-radius:12px;padding:12px 16px;font:500 15px/1.4 system-ui,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+
+/* ---------- phones and narrow tablets ---------- */
+@media (max-width:820px){
+  .strip .wall{--u:calc(100cqw / 1027);--x0:773}
+  .strip-intro{position:static;width:auto;padding:36px var(--g) 28px}
+  .strip-intro h2{font-size:52px}
+  .strip-intro p{font-size:17px}
+  .job{--u:calc(100cqw / 1027);left:12px;right:12px;width:auto;min-width:0;top:calc(var(--u) * var(--yt) - 18px);transform:translateY(-100%);background:rgba(36,39,47,.94);border:1px solid #3C404B;border-radius:3px;padding:14px 16px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .job h3{font-size:34px}
+  .job h3::after{margin-top:8px;width:44px}
+  .job p{font-size:16.5px;margin-top:6px}
+  .book-wall{display:none}
+  .book-in{display:flex;flex-direction:column}
+  .book-side{display:contents}
+  .book-side h2{order:0;padding:56px var(--g) 0}
+  .book-side > p{order:1;padding:0 var(--g)}
+  .book-form{order:2;padding:24px 12px 8px}
+  .visit{order:3;margin:40px var(--g) 48px}
+  .fields{grid-template-columns:1fr}
+}
+@media (max-aspect-ratio:1/1){
+  .hero{height:auto;min-height:0}
+  .stage{position:relative;aspect-ratio:1080/1920;max-height:calc(100svh - 110px);width:100%}
+  .stage img{object-position:50% var(--oy,100%)}
+  .top nav a:not(.btn){display:none}
+  .hero-copy{position:static;max-width:none;padding:20px var(--g) 30px}
+  .hero h1{position:absolute;left:var(--g);right:var(--g);top:calc(var(--hdr) + 12px)}
+  .lede{font-size:17px;margin-top:0}
+  .acts .btn{flex:1 1 140px}
+}
+@media (max-width:420px){
+  .brand{font-size:22px}
+  .top .btn{padding:0 14px;min-height:44px;font-size:16px}
+  .emerg{font-size:14px}
+}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
 <div class="concept" role="note"><span><strong>Concept website</strong> by ZENGERS Digital Services. Northgate Electric is a fictional business, not a client. Buttons and forms don’t send anything.</span><a href="../index.html#examples">← All examples</a></div>
-
-<div class="alert"><div class="wrap"><span>Power out or sparking outlet?</span><a href="tel:+16155550187">Emergency line: (615) 555-0187</a></div></div>
-
-<header class="top">
-  <div class="wrap top-inner">
-    <a class="brand" href="#"><span class="mark" aria-hidden="true"><svg width="18" height="22" viewBox="0 0 18 22"><path d="M11 0 2 13h6l-2 9 10-14h-6l3-8z" fill="#16181C"/></svg></span>Northgate Electric</a>
-    <nav aria-label="Main"><a href="#services">Services</a><a href="#visit">Your visit</a></nav>
-    <a class="btn btn-signal" href="#book">Book a visit</a>
-  </div>
-</header>
+<div class="emerg">Power out or sparking outlet? <a href="tel:+16155550187">Emergency line: (615) 555-0187</a></div>
 
 <main id="main">
-<section class="hero" style="padding:0">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>Wired right the first time.</h1>
-      <p>Panel upgrades, EV chargers, lighting, and repairs for homes and light commercial work across Middle Tennessee. Clear pricing before we start and a clean job site when we leave.</p>
-      <div class="hero-cta"><a class="btn btn-signal" href="#book">Book a visit</a><a class="btn btn-ghost" href="tel:+16155550187">Call now</a></div>
+<section class="hero" aria-labelledby="hero-h">
+  <div class="stage" aria-hidden="true">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/hero-tall.webp"><img id="hero-base" src="../media/examples/northgate/hero-wide.webp" alt="" width="1920" height="1080" fetchpriority="high"></picture>
+    <canvas id="hero-cv"></canvas>
+  </div>
+  <header class="top">
+    <a class="brand" href="#main">Northgate Electric</a>
+    <nav aria-label="Main"><a href="#services">Services</a><a href="#visit">Your visit</a><a class="btn btn-wire" href="#book">Book a visit</a></nav>
+  </header>
+  <div class="hero-copy">
+    <h1 id="hero-h">Supercharged by Northgate Electric.</h1>
+    <p class="lede">Panel upgrades, EV chargers, lighting and repairs for homes across Middle Tennessee. You get a written price before we start.</p>
+    <div class="acts"><a class="btn btn-wire" href="#book">Book a visit</a><a class="btn btn-line" href="tel:+16155550187">Call (615) 555-0187</a></div>
+  </div>
+</section>
+
+<section class="strip" id="services" aria-labelledby="svc-h">
+  <div class="fx-wrap" aria-hidden="true"><canvas class="fx" id="strip-cv"></canvas></div>
+  <div class="strip-intro">
+    <h2 id="svc-h">What we wire</h2>
+    <p>Every box on this run is a job we do. If yours isn’t here, ask.</p>
+  </div>
+  <div class="wall" aria-hidden="true">
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-00.webp"><img style="--i:0" src="../media/examples/northgate/wall-00.webp" alt=""></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-01.webp"><img style="--i:1" src="../media/examples/northgate/wall-01.webp" alt=""></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-02.webp"><img style="--i:2" src="../media/examples/northgate/wall-02.webp" alt="" loading="lazy"></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-03.webp"><img style="--i:3" src="../media/examples/northgate/wall-03.webp" alt="" loading="lazy"></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-04.webp"><img style="--i:4" src="../media/examples/northgate/wall-04.webp" alt="" loading="lazy"></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-05.webp"><img style="--i:5" src="../media/examples/northgate/wall-05.webp" alt="" loading="lazy"></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-06.webp"><img style="--i:6" src="../media/examples/northgate/wall-06.webp" alt="" loading="lazy"></picture>
+    <picture><source media="(max-width: 820px)" srcset="../media/examples/northgate/wall-phone-07.webp"><img style="--i:7" src="../media/examples/northgate/wall-07.webp" alt="" loading="lazy"></picture>
+    <img class="flash" data-job="lighting" style="--fx:450;--fy:932;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-lighting.webp" alt="" loading="lazy">
+    <img class="flash" data-job="troubleshooting" style="--fx:450;--fy:2414;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-troubleshooting.webp" alt="" loading="lazy">
+    <img class="flash" data-job="remodel" style="--fx:450;--fy:3611;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-remodel.webp" alt="" loading="lazy">
+    <img class="flash" data-job="ev" style="--fx:450;--fy:4998;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-ev.webp" alt="" loading="lazy">
+    <img class="flash" data-job="generator" style="--fx:450;--fy:6427;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-generator.webp" alt="" loading="lazy">
+    <img class="flash" data-job="panel" style="--fx:450;--fy:8238;--fw:1350;--fh:1101" src="../media/examples/northgate/flash-panel.webp" alt="" loading="lazy">
+    <div class="sconce-veil"></div>
+    <div class="veil"></div>
+  </div>
+  <article class="job" data-job="lighting" style="--yc:1450;--yt:1435"><h3>Lighting</h3><p>Recessed, under-cabinet and outdoor lighting, plus dimmers and smart switches.</p></article>
+  <article class="job" data-job="troubleshooting" style="--yc:2810;--yt:2631"><h3>Troubleshooting</h3><p>Tripping breakers, dead outlets, flickering lights. We test until we find the cause, then fix that.</p></article>
+  <article class="job" data-job="remodel" style="--yc:4165;--yt:4113"><h3>Remodels</h3><p>Wiring for kitchens, basements and additions, roughed in before the drywall goes up.</p></article>
+  <article class="job" data-job="ev" style="--yc:5550;--yt:5379"><h3>EV chargers</h3><p>Level 2 chargers installed in your garage or driveway.</p></article>
+  <article class="job" data-job="generator" style="--yc:6980;--yt:6755"><h3>Generators</h3><p>Standby generator hookups and transfer switches, so the fridge and furnace stay on in an outage.</p></article>
+  <article class="job" data-job="panel" style="--yc:7990;--yt:8418"><h3>Panel upgrades</h3><p>More capacity for new appliances, additions or an EV. Every breaker labeled when we’re done.</p></article>
+  <div class="dir" aria-hidden="true"><b>Your visit</b><ol><li><span>Shoe covers on</span></li><li><span>Find the fault</span></li><li><span>Written price</span></li><li><span>Fix it right</span></li><li><span>Test and tidy</span></li></ol></div>
+</section>
+
+<section class="finale" id="covered" aria-labelledby="fin-h">
+  <div class="fin-stage">
+    <div class="fin-house" aria-hidden="true">
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/house-lit-tall.webp"><img class="lit" src="../media/examples/northgate/house-lit-wide.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/house-dark-tall.webp"><img class="dark" src="../media/examples/northgate/house-dark-wide.webp" alt="" loading="lazy"></picture>
+      <canvas id="house-cv"></canvas>
     </div>
-    <div class="hero-img"><img src="../media/examples/electrical.svg" alt="Illustration of a house outline with glowing wiring running to a panel, an outlet and a light bulb"></div>
-  </div>
-</section>
-
-<div class="facts"><div class="wrap"><ul><li>Price quoted before work starts</li><li>Same-week appointments</li><li>Work checked against code</li></ul></div></div>
-
-<section id="services">
-  <div class="wrap">
-    <div class="head"><h2>What we do</h2><p>Six services cover most calls. If yours isn’t listed, ask.</p></div>
-    <div class="grid">
-      <article class="cell"><h3>Panel upgrades</h3><p>More capacity for new appliances, additions, or an EV.</p></article>
-      <article class="cell"><h3>EV chargers</h3><p>Level 2 chargers installed in your garage or driveway.</p></article>
-      <article class="cell"><h3>Lighting</h3><p>Recessed, under-cabinet, and outdoor lighting, plus dimmers and smart switches.</p></article>
-      <article class="cell"><h3>Generators</h3><p>Standby generator hookups and transfer switches.</p></article>
-      <article class="cell"><h3>Troubleshooting</h3><p>Tripping breakers, dead outlets, flickering lights.</p></article>
-      <article class="cell"><h3>Remodels</h3><p>Wiring for kitchens, basements, and additions.</p></article>
+    <div class="fin-plug" aria-hidden="true">
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/plug-tall.webp"><img class="pb" src="../media/examples/northgate/plug-wide.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/plug-flash-tall.webp"><img class="pf" src="../media/examples/northgate/plug-flash-wide.webp" alt="" loading="lazy"></picture>
+      <picture><source media="(max-aspect-ratio: 1/1)" srcset="../media/examples/northgate/plug-cord-tall.webp"><img class="cord" src="../media/examples/northgate/plug-cord-wide.webp" alt="" loading="lazy"></picture>
+      <canvas id="plug-cv"></canvas>
+    </div>
+    <div class="bloom" aria-hidden="true"></div>
+    <div class="fin-dim" aria-hidden="true"></div>
+    <div class="fin-copy">
+      <h2 id="fin-h">You’re covered with Northgate.</h2>
+      <a class="btn btn-wire" href="#book">Book a visit</a>
     </div>
   </div>
 </section>
 
-<section class="visit" id="visit">
-  <div class="wrap">
-    <div class="head"><h2>Your visit, start to finish</h2><p>No surprises. Here’s what happens from the moment we pull up.</p></div>
-    <ol class="run">
-      <li><span class="when">On arrival</span><h3>Shoe covers on</h3><p>Drop cloths down wherever we’ll work.</p></li>
-      <li><h3>Find the fault</h3><p>We test until we know the cause, not just the symptom.</p></li>
-      <li><span class="when">Before any work</span><h3>Written price</h3><p>You see it and say yes before a single wire moves.</p></li>
-      <li><h3>Fix it right</h3><p>Done to code, labelled at the panel.</p></li>
-      <li><span class="when">Before we leave</span><h3>Test and tidy</h3><p>Everything checked with you, old parts hauled away.</p></li>
-    </ol>
+<section class="book" id="book" aria-labelledby="book-h">
+  <div class="book-wall" aria-hidden="true">
+    <img src="../media/examples/northgate/wall-08.webp" alt="" loading="lazy" style="top:calc(var(--u) * -450)">
+    <img src="../media/examples/northgate/wall-09.webp" alt="" loading="lazy" style="top:calc(var(--u) * 750)">
   </div>
-</section>
-
-<section class="book" id="book">
-  <div class="wrap">
-    <div class="head"><h2>Book a visit</h2><p>Tell us what’s going on. We’ll call to confirm a time.</p></div>
-    <form class="ticket" novalidate>
-      <div class="ticket-top"><span>Service request</span><span><b>●</b> New</span></div>
-      <div class="ticket-body">
-        <div class="f wide"><label for="e-name">Name</label><input id="e-name" autocomplete="off"></div>
-        <div class="f wide"><label for="e-phone">Phone</label><input id="e-phone" type="tel" autocomplete="off"></div>
-        <div class="f wide"><label for="e-type">Service</label><select id="e-type"><option>Panel upgrade</option><option>EV charger</option><option>Lighting</option><option>Generator</option><option>Troubleshooting</option><option>Remodel</option></select></div>
-        <div class="f wide"><label for="e-when">Best day</label><select id="e-when"><option>Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
-        <div class="f all"><label for="e-notes">What’s happening?</label><textarea id="e-notes"></textarea></div>
+  <div class="book-in">
+    <div class="book-side">
+      <h2 id="book-h">Book a visit</h2>
+      <p>Tell us what’s going on. We’ll call to confirm a time.</p>
+      <div class="visit" id="visit">
+        <h3>Your visit</h3>
+        <ol>
+          <li><b>Shoe covers on</b><span>Drop cloths down wherever we’ll work.</span></li>
+          <li><b>Find the fault</b><span>We test until we know the cause.</span></li>
+          <li><b>Written price</b><span>You see it and say yes before a single wire moves.</span></li>
+          <li><b>Fix it right</b><span>Done to code, labeled at the panel.</span></li>
+          <li><b>Test and tidy</b><span>Everything checked with you, old parts hauled away.</span></li>
+        </ol>
       </div>
-      <div class="ticket-foot">
-        <ul><li>Written price first</li><li>Shoe covers, every time</li><li>Old parts hauled away</li></ul>
-        <button class="btn btn-signal" type="submit">Request appointment</button>
-      </div>
-      <p class="demo-note" hidden>Sample form: nothing was sent. On a real site, this request would go straight to the owner.</p>
-    </form>
+    </div>
+    <div class="book-form">
+      <form class="ticket" novalidate aria-labelledby="book-h">
+        <div class="ticket-head"><b>Service request</b><span>Northgate Electric</span></div>
+        <div class="fields">
+          <div class="f"><label for="e-name">Name</label><input id="e-name" name="name" autocomplete="name"></div>
+          <div class="f"><label for="e-phone">Phone</label><input id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="f"><label for="e-type">Service</label><select id="e-type" name="service"><option>Panel upgrade</option><option>EV charger</option><option>Lighting</option><option>Generator</option><option>Troubleshooting</option><option>Remodel</option></select></div>
+          <div class="f"><label for="e-when">Best day</label><select id="e-when" name="day"><option>Any weekday</option><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+          <div class="f all"><label for="e-notes">What’s happening?</label><textarea id="e-notes" name="notes"></textarea></div>
+        </div>
+        <div class="ticket-foot"><p>Written price before any work.</p><button class="btn btn-wire" type="submit">Request appointment</button></div>
+        <p class="demo-note" hidden>Sample form: nothing was sent. On a real site, this request would go straight to the owner.</p>
+      </form>
+    </div>
   </div>
 </section>
 </main>
 
 <footer>
-  <div class="wrap foot">
-    <span class="brand" style="color:#F3F4F1;font-size:24px">Northgate Electric</span>
-    <address class="contact">(615) 555-0187<br>hello@example.com<br>Mon–Fri, 7am–5pm</address>
-    <span>Concept website by ZENGERS Digital Services</span>
+  <div class="foot">
+    <span class="brand">Northgate Electric</span>
+    <address><a href="tel:+16155550187">(615) 555-0187</a><br><a href="mailto:hello@example.com">hello@example.com</a><br>Mon–Fri, 7am–5pm</address>
+    <small>Concept website by ZENGERS Digital Services</small>
   </div>
 </footer>
 
@@ -195,6 +338,448 @@ footer{background:#0F1114;color:#9AA1AB;padding-block:40px;font-size:15px}
   document.querySelectorAll("form").forEach(function(f){
     f.addEventListener("submit", function(e){ e.preventDefault(); var n = f.querySelector(".demo-note"); if (n) n.hidden = false; say("Sample form: nothing was sent."); });
   });
+})();
+</script>
+<script>
+/* The energy: arcs, sparks and current, drawn over Blender renders. Flashes stay small and
+   local (under three a second); with reduced motion everything is simply lit and still. */
+(function(){
+"use strict";
+var M = "../media/examples/northgate/";
+var RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var rs = (Math.random() * 1e9) | 0;
+function rnd(){ rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function ease(t){ t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+
+/* a jagged bolt by midpoint displacement, with branches */
+function bolt(a, b, rough, depth){
+  var pts = [a, b];
+  for (var g = 0; g < 6; g++){
+    var np = [pts[0]];
+    for (var i = 1; i < pts.length; i++){
+      var ax = pts[i-1][0], ay = pts[i-1][1], bx = pts[i][0], by = pts[i][1], len = Math.hypot(bx-ax, by-ay) || 1;
+      var off = (rnd() - .5) * len * rough;
+      np.push([(ax+bx)/2 - (by-ay)/len*off, (ay+by)/2 + (bx-ax)/len*off], pts[i]);
+    }
+    pts = np;
+  }
+  var out = [{pts: pts, w: 1}];
+  if (depth > 0) for (var k = 0; k < 2; k++) if (rnd() < .6){
+    var p = pts[8 + ((rnd() * (pts.length - 16)) | 0)];
+    var ang = Math.atan2(b[1]-a[1], b[0]-a[0]) + (rnd() - .5) * 1.8, L = Math.hypot(b[0]-a[0], b[1]-a[1]) * (.25 + rnd() * .35);
+    bolt(p, [p[0] + Math.cos(ang) * L, p[1] + Math.sin(ang) * L], rough * 1.1, depth - 1).forEach(function(o){ out.push({pts: o.pts, w: o.w * .55}); });
+  }
+  return out;
+}
+function drawBolt(ctx, b, age, S){
+  var a = 1 - age / b.life, fl = .7 + .3 * Math.sin(age * 90), z = b.z || 1;
+  b.segs.forEach(function(s){
+    ctx.beginPath(); s.pts.forEach(function(p, j){ j ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+    ctx.strokeStyle = "rgba(255,90,20," + (.18*a*fl) + ")"; ctx.lineWidth = 30*s.w*S*z; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,110,30," + (.25*a*fl) + ")"; ctx.lineWidth = 12*s.w*S*z; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,170,90," + (.55*a*fl) + ")"; ctx.lineWidth = 4.5*s.w*S*z; ctx.stroke();
+    ctx.strokeStyle = "rgba(255,244,225," + (.95*a) + ")"; ctx.lineWidth = 1.7*s.w*S*Math.max(z, .8); ctx.stroke();
+  });
+  if (!b.small){
+    var r = 60 * S * z, g = ctx.createRadialGradient(b.to[0], b.to[1], 0, b.to[0], b.to[1], r);
+    g.addColorStop(0, "rgba(255,220,170," + (.7*a) + ")"); g.addColorStop(1, "rgba(255,90,20,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.to[0], b.to[1], r, 0, 6.283); ctx.fill();
+  }
+}
+function burst(list, at, n, S, t, up){
+  for (var i = 0; i < n; i++){
+    var ang = -Math.PI/2 + (rnd() - .5) * (up ? 2.6 : 6.2), v = (120 + rnd() * 420) * S;
+    list.push({x: at[0], y: at[1], vx: Math.cos(ang)*v, vy: Math.sin(ang)*v, life: .35 + rnd()*.7, t0: t});
+  }
+}
+function drawSparks(ctx, list, t, dt, S){
+  for (var i = list.length - 1; i >= 0; i--){
+    var s = list[i], age = t - s.t0; if (age > s.life){ list.splice(i, 1); continue; }
+    s.vy += 1400 * S * dt; s.vx *= .985; s.x += s.vx * dt; s.y += s.vy * dt;
+    var a = 1 - age / s.life;
+    ctx.strokeStyle = "rgba(255," + ((190 + 60*a) | 0) + "," + ((110 + 120*a) | 0) + "," + a + ")"; ctx.lineWidth = (1 + 1.6*a) * S * 1.4;
+    ctx.beginPath(); ctx.moveTo(s.x - s.vx*dt*1.5, s.y - s.vy*dt*1.5); ctx.lineTo(s.x, s.y); ctx.stroke();
+  }
+}
+function dense(pts, step){ // evenly spaced points along a polyline
+  var out = [pts[0]];
+  for (var i = 1; i < pts.length; i++){
+    var ax = pts[i-1][0], ay = pts[i-1][1], bx = pts[i][0], by = pts[i][1], n = Math.max(1, Math.round(Math.hypot(bx-ax, by-ay) / step));
+    for (var k = 1; k <= n; k++) out.push([ax + (bx-ax)*k/n, ay + (by-ay)*k/n]);
+  }
+  return out;
+}
+function stroke(ctx, pts, a, b){
+  ctx.beginPath(); for (var i = a; i <= b && i < pts.length; i++) i === a ? ctx.moveTo(pts[i][0], pts[i][1]) : ctx.lineTo(pts[i][0], pts[i][1]);
+}
+function glowLine(ctx, S, k){ // three passes, wide and dim to thin and hot
+  ctx.strokeStyle = "rgba(255,96,20," + (.10*k) + ")"; ctx.lineWidth = 26*S; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,130,40," + (.22*k) + ")"; ctx.lineWidth = 10*S; ctx.stroke();
+  ctx.strokeStyle = "rgba(255,214,160," + (.38*k) + ")"; ctx.lineWidth = 3*S; ctx.stroke();
+}
+function sizeCanvas(cv){
+  var r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  if (cv.width !== Math.round(r.width*dpr) || cv.height !== Math.round(r.height*dpr)){ cv.width = Math.round(r.width*dpr); cv.height = Math.round(r.height*dpr); }
+  return {w: r.width, h: r.height, dpr: dpr};
+}
+function load(url){ return fetch(url).then(function(r){ if (!r.ok) throw new Error(url); return r.json(); }); }
+function seen(el, on){ new IntersectionObserver(function(e){ on(e[0].isIntersecting); }, {rootMargin: "120px 0px"}).observe(el); }
+
+/* ================= the hero: a wall opened at night, the new cable crackling ================= */
+(function(){
+  var stage = document.querySelector(".stage"), cv = document.getElementById("hero-cv"), ctx = cv.getContext("2d");
+  var base = document.getElementById("hero-base"), h1 = document.getElementById("hero-h");
+  var D, cam, arcs = [], runs = [], tips = [], S = 1, OX = 0, OY = 0, W, H, running = false, inView = true;
+  var tall = matchMedia("(max-aspect-ratio: 1/1)");
+  function map(q){ return [OX + q[0]*S, OY + q[1]*S]; }
+  function setup(){
+    cam = tall.matches ? "tall" : "wide";
+    return load(M + "hero-" + cam + ".json").then(function(d){
+      D = d; arcs.forEach(function(a){ a.img.remove(); }); arcs = [];
+      d.arcs.forEach(function(a){
+        var img = new Image(); img.className = "arc"; img.alt = ""; img.decoding = "async"; img.src = M + "hero-arc-" + cam + "-" + a.name + ".webp";
+        stage.insertBefore(img, cv); arcs.push({name: a.name, at: a.at, img: img, k: 0});
+      });
+      layout();
+    });
+  }
+  function layout(){
+    if (!D) return;
+    var r = sizeCanvas(cv); W = r.w; H = r.h;
+    S = Math.max(W / D.size[0], H / D.size[1]);
+    if (cam === "tall"){ var ov = D.size[1]*S - H; stage.style.setProperty("--oy", (ov > 1 ? clamp((D.hole[1][1]*S + 16 - H) / ov, 0, 1) * 100 : 100) + "%"); }
+    var op = getComputedStyle(base).objectPosition.split(" ").map(parseFloat);
+    OX = (W - D.size[0]*S) * op[0] / 100; OY = (H - D.size[1]*S) * op[1] / 100;
+    runs = [];
+    D.paths.forEach(function(p){
+      var cur = [];
+      p.pts.forEach(function(q){ if (q[2]) cur.push(map(q)); else { if (cur.length > 3) runs.push(dense(cur, 4)); cur = []; } });
+      if (cur.length > 3) runs.push(dense(cur, 4));
+    });
+    arcs.forEach(function(a){ a.p = map(a.at); });
+    tips = D.tips.map(map);
+    fitHead();
+  }
+  function lines(el){ var lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(el.style.fontSize); return Math.round(el.offsetHeight / lh); }
+  function fitHead(){ // as big as the clear wall allows: left of the hole on wide screens, above it on tall ones
+    var hole = map(D.hole[0]), hr = stage.getBoundingClientRect(), avail, maxH = Infinity, fs;
+    if (cam === "wide"){ var left = h1.getBoundingClientRect().left - hr.left; avail = hole[0] - left - 36; h1.parentNode.style.maxWidth = Math.max(300, avail) + "px"; fs = 132; }
+    else { avail = W - 2 * parseFloat(getComputedStyle(h1).left || 18); maxH = hole[1] - 76 - 18; fs = 96; }
+    h1.style.fontSize = fs + "px";
+    while (fs > 30 && (h1.scrollWidth > avail + 1 || h1.offsetHeight > maxH || lines(h1) > 4)){ fs -= 2; h1.style.fontSize = fs + "px"; }
+  }
+  var pulses = [], bolts = [], sparks = [], last = 0, nextStrike = .3, nextBig = .9;
+  function near(p, a, b){ var best = null; runs.forEach(function(r){ for (var i = 0; i < r.length; i += 3){ var d = Math.hypot(r[i][0]-p[0], r[i][1]-p[1]); if (d > a && d < b && (!best || rnd() < .08)) best = r[i]; } }); return best; }
+  function strike(t){
+    var a = arcs[(rnd() * arcs.length) | 0]; if (!a || !a.p) return;
+    var sc = S * (cam === "wide" ? 1 : 1.3), from = a.p, to;
+    if (a.name === "box" && tips.length > 1){ from = tips[0]; to = tips[1 + ((rnd() * (tips.length - 1)) | 0)]; }
+    else to = near(a.p, 30*sc, 140*sc) || [a.p[0] + (rnd()-.5)*120*sc, a.p[1] + (rnd()-.5)*120*sc];
+    var life = .12 + rnd()*.16;
+    bolts.push({segs: bolt(from, to, .42, 2), t0: t, life: life, restrike: rnd() < .6 ? t + life*.45 : 0, from: from, to: to});
+    a.k = Math.min(1, a.k + .75 + rnd()*.35);
+    burst(sparks, to, 10 + ((rnd()*22) | 0), sc, t, true);
+  }
+  function jump(t){ // a long bolt between two cables, striking two or three times
+    var ra = runs[(rnd() * runs.length) | 0], rb = runs[(rnd() * runs.length) | 0]; if (!ra || !rb) return;
+    var a = ra[(rnd() * ra.length) | 0], b = null;
+    for (var k = 0; k < 60 && !b; k++){ var c = rb[(rnd() * rb.length) | 0], d = Math.hypot(c[0]-a[0], c[1]-a[1]); if (d > 70*S && d < 340*S) b = c; }
+    if (!b) return;
+    var life = .22 + rnd()*.14;
+    bolts.push({segs: bolt(a, b, .38, 3), t0: t, life: life, restrike: t + life*.5, again: rnd() < .6, from: a, to: b, big: 1, z: 1.6});
+    var best = null, bd = 1e9; arcs.forEach(function(x){ var d = Math.hypot(x.p[0]-b[0], x.p[1]-b[1]); if (d < bd){ bd = d; best = x; } });
+    if (best) best.k = Math.min(1, best.k + 1);
+    burst(sparks, b, 30, S, t, true);
+  }
+  function frame(ms){
+    if (!inView){ running = false; return; }
+    var t = ms / 1000, dt = Math.min(.05, t - (last || t)); last = t;
+    ctx.setTransform(Math.min(devicePixelRatio || 1, 2), 0, 0, Math.min(devicePixelRatio || 1, 2), 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter"; ctx.lineCap = ctx.lineJoin = "round";
+    var breathe = .55 + .25*Math.sin(t*2.1) + .12*Math.sin(t*5.3 + 1);
+    runs.forEach(function(r){ stroke(ctx, r, 0, r.length - 1); glowLine(ctx, S, breathe); });
+    if (pulses.length < runs.length * 3 && rnd() < .12){ pulses.push({r: runs[(rnd() * runs.length) | 0], s: 0, v: 300 + rnd()*500, dir: rnd() < .5 ? 1 : -1}); }
+    for (var i = pulses.length - 1; i >= 0; i--){
+      var p = pulses[i]; if (!p.r){ pulses.splice(i, 1); continue; } p.s += p.v * dt * S / 4; var n = p.r.length;
+      if (p.s > n + 30){ pulses.splice(i, 1); continue; }
+      for (var k = 0; k < 28; k++){
+        var j = Math.floor(p.s - k); if (j < 0 || j >= n) continue; if (p.dir < 0) j = n - 1 - j;
+        var q = p.r[j], a = 1 - k/28;
+        ctx.fillStyle = "rgba(255," + ((150 + 90*a) | 0) + "," + ((60 + 140*a) | 0) + "," + (.55*a) + ")";
+        ctx.beginPath(); ctx.arc(q[0], q[1], (2.2 + 5*a) * S, 0, 6.283); ctx.fill();
+      }
+    }
+    if (!RM && t > nextStrike){ strike(t); if (rnd() < .35) strike(t); nextStrike = t + .22 + rnd()*.55; }
+    if (!RM && t > nextBig){ jump(t); nextBig = t + 1.1 + rnd()*1.4; }
+    if (!RM) for (var c = 0; c < 3; c++) if (rnd() < .5){
+      var rr = runs[(rnd() * runs.length) | 0]; if (!rr || rr.length < 20) continue;
+      var ii = (rnd() * (rr.length - 12)) | 0, aa = rr[ii], bb = rr[ii + 4 + ((rnd()*8) | 0)];
+      bolts.push({segs: bolt([aa[0], aa[1] + (rnd()-.5)*6*S], [bb[0], bb[1] + (rnd()-.5)*6*S], .9, 0), t0: t, life: .05 + rnd()*.06, from: aa, to: bb, small: 1, z: .45});
+    }
+    for (var bi = bolts.length - 1; bi >= 0; bi--){
+      var b = bolts[bi], age = t - b.t0;
+      if (b.restrike && t > b.restrike){ b.segs = bolt(b.from, b.to, .42, b.big ? 3 : 2); b.t0 = t; age = 0; b.restrike = b.again ? t + b.life*.5 : 0; b.again = false; }
+      if (age > b.life){ bolts.splice(bi, 1); continue; }
+      drawBolt(ctx, b, age, S);
+    }
+    drawSparks(ctx, sparks, t, dt, S);
+    ctx.globalCompositeOperation = "source-over";
+    arcs.forEach(function(a){ a.k *= Math.pow(.02, dt); a.img.style.opacity = (a.k * (.75 + .25*rnd())).toFixed(3); });
+    if (RM){ running = false; return; }
+    requestAnimationFrame(frame);
+  }
+  function go(){ if (!running && D){ running = true; requestAnimationFrame(frame); } }
+  setup().then(go).catch(function(){});
+  seen(stage, function(v){ inView = v; if (v) go(); });
+  addEventListener("resize", function(){ if (D && (tall.matches ? "tall" : "wide") !== cam) setup().then(go); else layout(); });
+  if (document.fonts) document.fonts.ready.then(function(){ if (D) fitHead(); });
+})();
+
+/* ================= the strip: current runs down the wall, box by box ================= */
+(function(){
+  var sec = document.getElementById("services"), wall = sec.querySelector(".wall"), cv = document.getElementById("strip-cv"), ctx = cv.getContext("2d");
+  var veil = wall.querySelector(".veil"), sveil = wall.querySelector(".sconce-veil");
+  var phone = matchMedia("(max-width: 820px)");
+  var D, route = [], len = [], ymax = [], runs = [], branches = [], jobs = [], head = 0, inView = false, running = false;
+  var bolts = [], sparks = [], pulses = [], last = 0, nextStrike = 1.2;
+  load(M + "strip.json").then(function(d){
+    D = d;
+    // the route, densified, with how far along it each point is and the lowest point reached so far
+    var pts = d.route, acc = 0, m = 0;
+    for (var i = 0; i < pts.length; i++){
+      if (i) acc += Math.hypot(pts[i][0]-pts[i-1][0], pts[i][1]-pts[i-1][1]);
+      route.push(pts[i]); len.push(acc); m = Math.max(m, pts[i][1]); ymax.push(m);
+    }
+    // visible stretches of the run, as index ranges
+    var s = -1;
+    for (i = 0; i <= route.length; i++){
+      var v = i < route.length && route[i][2];
+      if (v && s < 0) s = i; else if (!v && s >= 0){ if (i - s > 2) runs.push([s, i - 1]); s = -1; }
+    }
+    d.jobs.forEach(function(j){
+      var best = 0, bd = 1e9;
+      route.forEach(function(p, k){ var dd = Math.hypot(p[0]-j.spot[0], p[1]-j.spot[1]); if (dd < bd){ bd = dd; best = k; } });
+      jobs.push({name: j.name, at: best, spot: j.spot, leds: j.leds, box: j.box, on: false, k: 0,
+                 img: wall.querySelector('.flash[data-job="' + j.name + '"]'), text: sec.querySelector('.job[data-job="' + j.name + '"]')});
+    });
+    d.branches.forEach(function(b, i){ branches.push({pts: b.filter(function(p){ return p[2]; }), job: i < 2 ? ["lighting", "remodel"][i] : "panel"}); });
+    if (RM){ head = route.length - 1; jobs.forEach(function(j){ j.on = true; if (j.text) j.text.classList.add("on"); }); }
+    else document.documentElement.classList.add("js-fx");
+    seen(sec, function(v){ inView = v; if (v) go(); });
+    go();
+  }).catch(function(){});
+
+  var U, X0, top0, W, H;
+  function geom(){
+    var r = sizeCanvas(cv); W = r.w; H = r.h;
+    var wr = wall.getBoundingClientRect();
+    X0 = phone.matches ? D.phoneX : 0; U = wr.width / (D.size[0] - X0); top0 = wr.top;
+  }
+  function sx(p){ return (p[0] - X0) * U; }
+  function sy(p){ return top0 + p[1] * U; }
+  function frame(ms){
+    if (!inView){ running = false; return; }
+    var t = ms / 1000, dt = Math.min(.05, t - (last || t)); last = t;
+    geom();
+    // the front: where the reader is looking, in render pixels; the head of the current catches up with it
+    if (!RM){
+      var want = (H * .62 - top0) / U, target = head;
+      while (target < route.length - 1 && ymax[target + 1] <= want) target++;
+      if (target > head){ var goal = len[head] + 2400 * dt; while (head < target && len[head + 1] <= goal) head++; if (head < target && len[head] < goal) head++; }
+      veil.style.transform = "translateY(" + (ymax[head] * U + 30 * U).toFixed(1) + "px)";
+    }
+    var dpr = Math.min(devicePixelRatio || 1, 2), S = U * 1.25;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter"; ctx.lineCap = ctx.lineJoin = "round";
+    var breathe = .55 + .25*Math.sin(t*2.1) + .12*Math.sin(t*5.3 + 1);
+    // the powered run glows
+    runs.forEach(function(r){
+      var a = r[0], b = Math.min(r[1], head); if (b <= a) return;
+      if (sy(route[b]) < -60 && sy(route[a]) < -60) return; if (sy(route[a]) > H + 60 && sy(route[b]) > H + 60) return;
+      ctx.beginPath(); for (var i = a; i <= b; i++){ var x = sx(route[i]), y = sy(route[i]); i === a ? ctx.moveTo(x, y) : ctx.lineTo(x, y); }
+      glowLine(ctx, S, breathe);
+    });
+    branches.forEach(function(b){
+      var j = jobs.filter(function(x){ return x.name === b.job; })[0]; if (!j || !j.on || b.pts.length < 2) return;
+      ctx.beginPath(); b.pts.forEach(function(p, i){ i ? ctx.lineTo(sx(p), sy(p)) : ctx.moveTo(sx(p), sy(p)); });
+      glowLine(ctx, S, breathe * Math.min(1, j.k + .6));
+    });
+    // current racing down the powered run
+    if (head > 40 && pulses.length < 4 && rnd() < .04) pulses.push({s: Math.max(0, len[head] - 2200 - rnd()*800), v: 900 + rnd()*700});
+    for (var pi = pulses.length - 1; pi >= 0; pi--){
+      var pu = pulses[pi]; pu.s += pu.v * dt; if (pu.s > len[head]){ pulses.splice(pi, 1); continue; }
+      var k0 = 0; while (k0 < head && len[k0] < pu.s) k0++;
+      for (var k = 0; k < 26 && k0 - k >= 0; k++){
+        var q = route[k0 - k]; if (!q[2]) continue; var al = 1 - k/26;
+        ctx.fillStyle = "rgba(255," + ((150 + 90*al) | 0) + "," + ((60 + 140*al) | 0) + "," + (.5*al) + ")";
+        ctx.beginPath(); ctx.arc(sx(q), sy(q), (2 + 5*al) * S, 0, 6.283); ctx.fill();
+      }
+    }
+    // the head of the current: a hot point throwing sparks while it moves
+    if (!RM && head < route.length - 1){
+      var hp = route[head], hx = sx(hp), hy = sy(hp);
+      if (hp[2] && hy > -50 && hy < H + 50){
+        var g = ctx.createRadialGradient(hx, hy, 0, hx, hy, 46*S); g.addColorStop(0, "rgba(255,240,215,.95)"); g.addColorStop(.25, "rgba(255,150,60,.55)"); g.addColorStop(1, "rgba(255,90,20,0)");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(hx, hy, 46*S, 0, 6.283); ctx.fill();
+        if (rnd() < .35) burst(sparks, [hx, hy], 2 + ((rnd()*3) | 0), S, t, true);
+        if (rnd() < .12) bolts.push({segs: bolt([hx, hy], [hx + (rnd()-.5)*90*S, hy + (rnd()-.5)*90*S], .8, 1), t0: t, life: .06 + rnd()*.06, from: [hx, hy], to: [hx, hy], small: 1, z: .6});
+      }
+    }
+    // each job powers up as the current reaches it
+    jobs.forEach(function(j){
+      if (!j.on && head >= j.at){
+        j.on = true; j.k = 1; if (j.text) j.text.classList.add("on");
+        var p = [sx(j.spot), sy(j.spot)];
+        burst(sparks, p, 26, S, t, false);
+        for (var n = 0; n < 2; n++){ var to = [p[0] + (rnd()-.5)*160*S, p[1] + (rnd()-.5)*160*S]; bolts.push({segs: bolt(p, to, .45, 2), t0: t + n*.09, life: .16 + rnd()*.1, restrike: t + .12, from: p, to: to}); }
+        if (j.name === "lighting") sveil.style.opacity = 0;
+        if (j.name === "panel") veil.classList.add("off");
+      }
+      if (j.img){ j.k *= Math.pow(.12, dt); j.img.style.opacity = j.k > .004 ? (Math.min(1, j.k * 1.1) * (.85 + .15*rnd())).toFixed(3) : 0; }
+      if (j.on) j.leds.forEach(function(l){
+        var x = sx(l), y = sy(l); if (y < -20 || y > H + 20) return;
+        var col = j.name === "ev" ? "170,220,255" : "255,170,60", r = 10 * S * (1 + .15*Math.sin(t*3));
+        var gg = ctx.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, "rgba(255,255,255,.95)"); gg.addColorStop(.3, "rgba(" + col + ",.8)"); gg.addColorStop(1, "rgba(" + col + ",0)");
+        ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill();
+      });
+    });
+    // now and then, a powered box on screen crackles
+    if (!RM && t > nextStrike){
+      var vis = jobs.filter(function(j){ var y = sy(j.spot); return j.on && y > 0 && y < H; });
+      if (vis.length){
+        var j = vis[(rnd() * vis.length) | 0], p = [sx(j.spot), sy(j.spot)], to = [p[0] + (rnd()-.5)*140*S, p[1] + (rnd()-.5)*140*S];
+        bolts.push({segs: bolt(p, to, .42, 2), t0: t, life: .14 + rnd()*.12, restrike: rnd() < .5 ? t + .08 : 0, from: p, to: to});
+        burst(sparks, to, 8 + ((rnd()*12) | 0), S, t, true); j.k = Math.max(j.k, .35);
+      }
+      nextStrike = t + .9 + rnd() * 1.6;
+    }
+    if (!RM) for (var c = 0; c < 2; c++) if (rnd() < .35 && runs.length){
+      var rr = runs[(rnd() * runs.length) | 0], a0 = rr[0], b0 = Math.min(rr[1], head) - 8; if (b0 - a0 < 12) continue;
+      var ii = a0 + ((rnd() * (b0 - a0)) | 0), pa = [sx(route[ii]), sy(route[ii])], pb = [sx(route[ii + 4]), sy(route[ii + 4])];
+      if (pa[1] < 0 || pa[1] > H) continue;
+      bolts.push({segs: bolt([pa[0] + (rnd()-.5)*6*S, pa[1]], [pb[0] + (rnd()-.5)*6*S, pb[1]], .9, 0), t0: t, life: .05 + rnd()*.06, from: pa, to: pb, small: 1, z: .45});
+    }
+    for (var bi = bolts.length - 1; bi >= 0; bi--){
+      var bo = bolts[bi], age = t - bo.t0; if (age < 0) continue;
+      if (bo.restrike && t > bo.restrike){ bo.segs = bolt(bo.from, bo.to, .42, 2); bo.t0 = t; age = 0; bo.restrike = 0; }
+      if (age > bo.life){ bolts.splice(bi, 1); continue; }
+      drawBolt(ctx, bo, age, S);
+    }
+    drawSparks(ctx, sparks, t, dt, S);
+    ctx.globalCompositeOperation = "source-over";
+    if (RM){ running = false; return; }
+    requestAnimationFrame(frame);
+  }
+  function go(){ if (!running && D && inView){ running = true; last = 0; requestAnimationFrame(frame); } }
+  var queued = false;
+  function still(){ if (RM && D && !queued){ queued = true; requestAnimationFrame(function(ms){ queued = false; inView = true; frame(ms); }); } }
+  addEventListener("resize", still); addEventListener("scroll", still, {passive: true});
+})();
+
+/* ================= the finale: plugged in, the house supercharged ================= */
+(function(){
+  var fin = document.getElementById("covered"), stage = fin.querySelector(".fin-stage");
+  if (RM) return;                                   // reduced motion: the lit house, still
+  document.documentElement.classList.add("fin-on");
+  var plug = fin.querySelector(".fin-plug"), house = fin.querySelector(".fin-house"), bloom = fin.querySelector(".bloom"), copy = fin.querySelector(".fin-copy"), dim = fin.querySelector(".fin-dim");
+  var pb = plug.querySelector(".pb"), pf = plug.querySelector(".pf"), cord = plug.querySelector(".cord"), pcv = document.getElementById("plug-cv"), pctx = pcv.getContext("2d");
+  var dark = house.querySelector(".dark"), lit = house.querySelector(".lit"), hcv = document.getElementById("house-cv"), hctx = hcv.getContext("2d");
+  var tall = matchMedia("(max-aspect-ratio: 1/1)");
+  var D, cam, inView = false, running = false, last = 0, contactAt = -1, bolts = [], sparks = [], W, H, S, OX, OY;
+  var wins = [], wires = [], roofs = [];
+  function setup(){
+    cam = tall.matches ? "tall" : "wide";
+    return load(M + "finale-" + cam + ".json").then(function(d){ D = d; layout(); });
+  }
+  function layout(){
+    if (!D) return;
+    var r = sizeCanvas(pcv); sizeCanvas(hcv); W = r.w; H = r.h;
+    S = Math.max(W / D.size[0], H / D.size[1]); OX = (W - D.size[0]*S) / 2; OY = (H - D.size[1]*S) / 2;
+    var o = D.overscan, k = (o - 1) / 2;
+    cord.style.width = (D.size[0]*o*S) + "px"; cord.style.height = (D.size[1]*o*S) + "px";
+    cord.style.left = (OX - k*D.size[0]*S) + "px"; cord.style.top = (OY - k*D.size[1]*S) + "px";
+    cord.style.transformOrigin = ((D.plug.end[0] + k*D.size[0]) * S) + "px " + ((D.plug.end[1] + k*D.size[1]) * S) + "px";
+    var m = function(p){ return [OX + p[0]*S, OY + p[1]*S]; };
+    var out = m(D.outlet);
+    wins = D.windows.map(function(w){ var q = w.quad.map(m), cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2; return {q: q, c: [cx, cy], d: Math.hypot(cx - out[0], cy - out[1])}; });
+    wins.sort(function(a, b){ return a.d - b.d; });
+    wires = D.wires.map(function(w){ var p = dense(w.map(m), 3); return p; });
+    roofs = D.roof.map(function(r){ return dense(r.map(m), 3); });
+  }
+  function prog(){ // also fades the stage up out of the night as it scrolls into view
+    var r = fin.getBoundingClientRect(), span = r.height - innerHeight;
+    dim.style.opacity = (clamp(r.top / innerHeight, 0, 1) * .9).toFixed(3);
+    return clamp(-r.top / span, 0, 1);
+  }
+  function quadPath(ctx, q, grow){
+    var cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2;
+    ctx.beginPath(); q.forEach(function(p, i){ var x = cx + (p[0]-cx)*grow, y = cy + (p[1]-cy)*grow; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath();
+  }
+  function frame(ms){
+    if (!inView){ running = false; return; }
+    var t = ms / 1000, dt = Math.min(.05, t - (last || t)); last = t;
+    var p = prog(), dpr = Math.min(devicePixelRatio || 1, 2);
+    // ---- act 1 (0 to .30): the plug slides home; .30 contact ----
+    var pp = ease(p / .30), dx = (D.plug.start[0] - D.plug.end[0]) * (1 - pp) * S, dy = (D.plug.start[1] - D.plug.end[1]) * (1 - pp) * S, sc = 1 + (D.plug.scale - 1) * (1 - pp);
+    cord.style.transform = "translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) + "px) scale(" + sc.toFixed(4) + ")";
+    if (p >= .30 && contactAt < 0) contactAt = t;
+    if (p < .26) contactAt = -1;
+    var since = contactAt < 0 ? -1 : t - contactAt;
+    pctx.setTransform(dpr, 0, 0, dpr, 0, 0); pctx.clearRect(0, 0, W, H);
+    pctx.globalCompositeOperation = "lighter"; pctx.lineCap = pctx.lineJoin = "round";
+    var outP = [OX + D.plug.outlet[0]*S, OY + D.plug.outlet[1]*S];
+    var buzz = p >= .30 ? 1 : 0;
+    if (since >= 0 && since < .05){ burst(sparks, outP, 40, S * 1.6, t, false); for (var n = 0; n < 3; n++){ var to = [outP[0] + (rnd()-.5)*420*S, outP[1] + (rnd()-.5)*300*S]; bolts.push({segs: bolt(outP, to, .42, 3), t0: t + n*.07, life: .22, restrike: t + .1, from: outP, to: to, z: 1.5}); } }
+    if (buzz && rnd() < .25){ var to2 = [outP[0] + (rnd()-.5)*260*S, outP[1] + (rnd()-.5)*200*S]; bolts.push({segs: bolt(outP, to2, .5, 1), t0: t, life: .08 + rnd()*.08, from: outP, to: to2, z: .9}); if (rnd() < .4) burst(sparks, outP, 6, S*1.4, t, true); }
+    pf.style.opacity = buzz ? clamp(.55 + .45*Math.exp(-(since < 0 ? 9 : since) * 2.2) + (rnd() - .5) * .25, 0, 1).toFixed(3) : 0;
+    for (var bi = bolts.length - 1; bi >= 0; bi--){ var b = bolts[bi], age = t - b.t0; if (age < 0) continue; if (b.restrike && t > b.restrike){ b.segs = bolt(b.from, b.to, .42, 2); b.t0 = t; age = 0; b.restrike = 0; } if (age > b.life){ bolts.splice(bi, 1); continue; } drawBolt(pctx, b, age, S * 1.5); }
+    drawSparks(pctx, sparks, t, dt, S * 1.4);
+    pctx.globalCompositeOperation = "source-over";
+    // ---- the cut (.38 to .48): a bloom of light, the plug gives way to the house ----
+    var bl = clamp(1 - Math.abs(p - .43) / .05, 0, 1);
+    bloom.style.opacity = (bl * bl).toFixed(3);
+    var showHouse = p > .43;
+    plug.style.opacity = showHouse ? 0 : 1; house.style.opacity = showHouse ? 1 : 0;
+    // ---- act 2 (.45 to .92): wires spread, windows light one by one, the roofline glows ----
+    hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, W, H);
+    if (showHouse){
+      var wp = clamp((p - .45) / .25, 0, 1);
+      // the windows, each a piece of the lit picture
+      wins.forEach(function(w, i){
+        var on = clamp((p - (.52 + i * .03)) / .025, 0, 1); if (!on) return;
+        var flick = on < 1 ? (rnd() < .5 ? .4 : 1) : 1;
+        hctx.save(); quadPath(hctx, w.q, 1.18); hctx.clip(); hctx.globalAlpha = on * flick;
+        hctx.drawImage(lit, OX, OY, D.size[0]*S, D.size[1]*S); hctx.restore();
+      });
+      // the whole lit house at the end (the spill on the lawn, the porch, the roofline)
+      var all = clamp((p - .84) / .06, 0, 1);
+      if (all > 0){ hctx.globalAlpha = all; hctx.drawImage(lit, OX, OY, D.size[0]*S, D.size[1]*S); hctx.globalAlpha = 1; }
+      hctx.globalCompositeOperation = "lighter"; hctx.lineCap = hctx.lineJoin = "round";
+      var br = .6 + .25*Math.sin(t*2.3) + .1*Math.sin(t*6.1);
+      wires.forEach(function(w, i){
+        var f = clamp((wp - i * .04) / .5, 0, 1); if (!f) return;
+        var n = Math.max(1, Math.floor(f * (w.length - 1)));
+        stroke(hctx, w, 0, n); glowLine(hctx, S * .9, br * (1 - .45 * all));
+        if (f < 1){ var h = w[n], g = hctx.createRadialGradient(h[0], h[1], 0, h[0], h[1], 22*S); g.addColorStop(0, "rgba(255,240,210,.95)"); g.addColorStop(1, "rgba(255,110,30,0)"); hctx.fillStyle = g; hctx.beginPath(); hctx.arc(h[0], h[1], 22*S, 0, 6.283); hctx.fill(); }
+      });
+      var rp = clamp((p - .76) / .1, 0, 1);
+      roofs.forEach(function(r){ if (!rp) return; var n = Math.max(1, Math.floor(rp * (r.length - 1))); stroke(hctx, r, 0, n); glowLine(hctx, S * 1.3, (.9 + .1*Math.sin(t*4)) * (1 - .75 * all)); });
+      if (rp >= 1 && rnd() < .05){ var rr = roofs[(rnd() * roofs.length) | 0], ii = (rnd() * (rr.length - 10)) | 0; bolts.push({segs: bolt(rr[ii], rr[ii + 8], .8, 0), t0: t, life: .06, from: rr[ii], to: rr[ii + 8], small: 1, z: .4}); }
+      hctx.globalCompositeOperation = "source-over";
+    }
+    // ---- the line ----
+    var cp = copy.contains(document.activeElement) ? 1 : clamp((p - .88) / .06, 0, 1);
+    copy.style.opacity = cp.toFixed(3); copy.style.transform = "translateY(" + ((1 - cp) * 16).toFixed(1) + "px)";
+    requestAnimationFrame(frame);
+  }
+  function go(){ if (!running && D && inView){ running = true; last = 0; requestAnimationFrame(frame); } }
+  // the keyboard reaching the button goes to the finished, lit house
+  copy.addEventListener("focusin", function(){ var r = fin.getBoundingClientRect(), span = r.height - innerHeight; if (-r.top / span < .9) scrollTo(0, scrollY + r.top + span * .95); });
+  setup().then(go).catch(function(){ document.documentElement.classList.remove("fin-on"); });
+  seen(fin, function(v){ inView = v; if (v) go(); });
+  addEventListener("resize", function(){ if (D && (tall.matches ? "tall" : "wide") !== cam) setup(); else layout(); });
+})();
 })();
 </script>
 </body>
