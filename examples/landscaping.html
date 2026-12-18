@@ -5,186 +5,310 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fernhill Landscapes · Concept website</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#23391F">
+<meta name="theme-color" content="#283125">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@700;800&display=swap">
+<script>
+/* The street moves only with JavaScript and without reduced motion; otherwise the page is a still painting and stacked sections. */
+(function(){var d=document.documentElement;d.className+=" js";try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" anim";}catch(e){}})();
+</script>
 <style>
-/* Concept website: a fictional landscaping company, built by ZENGERS Digital Services as an example.
-   Its idea: a yard is worked through the seasons and walked along a path, so the services are a year's calendar and the
-   steps are stones on a path (the path in the hero picture). */
+/* Fernhill Landscapes, concept site. Design: Jason, 2026-12-17.
+   A watercolour street at early morning that keeps going as you scroll and goes through the seasons;
+   FERNHILL on the skyline; the words straight on the sky; the footer mowed into a lawn. */
 :root{
-  --moss:#23391F; --fern:#3F6B3A; --leaf:#6E9B5E; --lime:#C3DB7A; --meadow:#EEF3E6; --bark:#5E4A3E; --ink:#1B2419; --muted:#4D5A49; --line:#CFDAC4; --stone:#D9D2C3;
-  --spring:#C3DB7A; --summer:#7FB069; --fall:#D08C3A; --winter:#9DB3B8;
-  --serif:"Young Serif",Georgia,"Times New Roman",serif; --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
-  --g:clamp(16px,4vw,44px);
+  --canopy:#283125;   /* the accent: sampled from the tree canopy in the painting (Jason's pick) */
+  --ink:#1C2419;      /* words on the sky: the canopy, deeper */
+  --ink-2:#3B4737;    /* second voice: months, notes */
+  --paper:#F8F4EC;    /* the watercolour paper: text on the green, the form's fields */
+  --mulch:#2B1D14;    /* the footer's bed */
+  --hdr:64px;
+  --g:clamp(16px,4vw,48px);
+  --hs:44vh;          /* the street's height, set by the script */
+  --display:"Unbounded",system-ui,sans-serif;  /* wide and modern (Jason) */
+  --text:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;  /* the plain sans (Jason) */
 }
-*{box-sizing:border-box} html{scroll-behavior:smooth} @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--meadow);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block} a{color:inherit} h1,h2,h3{margin:0;text-wrap:balance} p{margin:0}
-:focus-visible{outline:3px solid var(--lime);outline-offset:3px;border-radius:4px}
-::selection{background:var(--lime);color:var(--moss)}
-.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--lime);color:var(--moss);padding:10px 14px;border-radius:8px;font-weight:600;text-decoration:none}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--hdr) + 28px)}
+body{margin:0;font:400 17px/1.55 var(--text);color:var(--ink);background:#C4D1DB}
+img{display:block}
+a{color:inherit}
+::selection{background:var(--canopy);color:var(--paper)}
+:focus-visible{outline:3px solid var(--canopy);outline-offset:3px;border-radius:2px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.skip{position:absolute;left:12px;top:-60px;z-index:30;background:var(--canopy);color:var(--paper);padding:10px 14px;border-radius:6px;font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
-.wrap{max-width:1160px;margin-inline:auto;padding-inline:var(--g)}
-.concept{background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
+.concept{position:relative;z-index:8;background:#0E1822;color:#EEF1EE;font:500 13.5px/1.4 system-ui,-apple-system,Arial,sans-serif;padding:8px var(--g);display:flex;justify-content:space-between;align-items:center;gap:4px 16px;flex-wrap:wrap}
 .concept a{color:#CA8A04;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:28px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:48px;padding:.7em 1.3em;border-radius:10px;font:600 16px/1.2 var(--sans);text-decoration:none;border:2px solid transparent;cursor:pointer;white-space:nowrap}
-.btn-lime{background:var(--lime);color:var(--moss)} .btn-lime:hover{background:#D3E88E}
-.btn-line{border-color:rgba(255,255,255,.6);color:#fff} .btn-line:hover{border-color:#fff}
-.btn-moss{background:var(--moss);color:#fff} .btn-moss:hover{background:var(--fern)}
-header.top{background:var(--moss);color:#fff}
-.top-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;padding-block:10px}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:24px;white-space:nowrap}
-.brand svg{width:34px;height:34px;flex:none}
-.top nav{display:flex;gap:26px;font-weight:500} .top nav a{text-decoration:none;opacity:.9;padding-block:6px} .top nav a:hover{opacity:1;color:var(--lime)}
-@media (max-width:760px){.top nav{display:none}}
-@media (max-width:440px){.brand{font-size:19px;gap:8px}.brand svg{width:28px;height:28px}.top .btn{min-height:44px;padding:.5em .9em;font-size:15px}}
-.hero{position:relative;background:var(--moss);color:#fff;overflow:hidden}
-.hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,40,21,.9) 0%,rgba(24,40,21,.62) 45%,rgba(24,40,21,0) 75%)}
-@media (max-width:760px){.hero-img{object-position:68% 50%}.hero::after{background:linear-gradient(180deg,rgba(24,40,21,.05) 0%,rgba(24,40,21,.35) 30%,rgba(24,40,21,.9) 62%)}.hero .wrap{padding-top:clamp(200px,52vw,260px)!important}}
-.hero .wrap{position:relative;z-index:1;padding-block:clamp(90px,14vw,170px) clamp(64px,9vw,120px)}
-.hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,6vw,76px);line-height:1.02;max-width:12em}
-.hero p{margin-top:18px;font-size:clamp(18px,1.8vw,21px);max-width:30em;color:#E6EEDC}
-.hero-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:12px}
-section{padding-block:clamp(64px,9vw,110px)}
-.head{display:grid;gap:12px;max-width:40em;margin-bottom:clamp(32px,5vw,52px)}
-.head h2{font-family:var(--serif);font-weight:400;font-size:clamp(32px,4vw,50px);line-height:1.08}
-.head p{color:var(--muted)}
-/* The yard through the year: the services, by the season they're done in */
-.year{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#fff}
-.season{padding:26px 24px 30px;display:grid;gap:14px;align-content:start;border-left:1px solid var(--line);position:relative}
-.season:first-child{border-left:0}
-.season::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--c)}
-.season h3{font-family:var(--serif);font-weight:400;font-size:28px;line-height:1.1;display:flex;align-items:baseline;justify-content:space-between;gap:8px}
-.season h3 small{font:600 13px/1 var(--sans);color:var(--muted);letter-spacing:.02em}
-.season ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-.season li{display:grid;gap:2px}
-.season li b{font-weight:700;font-size:16.5px}
-.season li span{color:var(--muted);font-size:15.5px;line-height:1.5}
-.year-note{margin-top:22px;color:var(--muted);max-width:44em}
-@media (max-width:980px){.year{grid-template-columns:repeat(2,minmax(0,1fr))}.season:nth-child(3){border-left:0}.season:nth-child(n+3){border-top:1px solid var(--line)}}
-@media (max-width:560px){.year{grid-template-columns:1fr}.season{border-left:0}.season+.season{border-top:1px solid var(--line)}}
-/* How it works: three stepping stones along a path */
-.band{background:var(--moss);color:#fff}
-.band .head p{color:#CBD9BF}
-.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,4vw,48px);position:relative}
-.path::before{content:"";position:absolute;left:48px;right:calc((100% - 2 * clamp(20px,4vw,48px)) / 3 - 48px + 0px);top:38px;border-top:3px dotted rgba(195,219,122,.45)}
-.path li{position:relative;display:grid;gap:10px;justify-items:start}
-.stone{width:96px;height:76px;border-radius:52% 48% 46% 54% / 58% 52% 48% 42%;background:var(--stone);color:var(--moss);display:grid;place-items:center;font:400 34px/1 var(--serif);box-shadow:inset 0 -6px 0 rgba(94,74,62,.18),0 6px 0 rgba(0,0,0,.18)}
-.path li:nth-child(2) .stone{border-radius:46% 54% 52% 48% / 48% 56% 44% 52%;transform:rotate(-4deg)}
-.path li:nth-child(3) .stone{border-radius:55% 45% 50% 50% / 52% 46% 54% 48%;transform:rotate(3deg)}
-.path h3{font-size:20px;margin-top:8px} .path p{color:#CBD9BF}
-@media (max-width:760px){.path{grid-template-columns:1fr}.path::before{left:47px;right:auto;top:20px;bottom:20px;border-top:0;border-left:3px dotted rgba(195,219,122,.45)}.path li{grid-template-columns:96px 1fr;column-gap:18px;align-items:start}.path li .stone{grid-row:span 2}.path h3{margin-top:12px}}
-/* Service area and the estimate */
-.area{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:start}
-.towns{columns:2;column-gap:24px;margin:22px 0 0;padding:0;list-style:none;font-weight:500}
-.towns li{padding:9px 0;border-bottom:1px solid var(--line);break-inside:avoid;display:flex;align-items:center;gap:10px}
-.towns li::before{content:"";width:8px;height:8px;border-radius:50% 0;background:var(--leaf);transform:rotate(45deg);flex:none}
-.quote-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:clamp(22px,3vw,32px);display:grid;gap:16px}
-.quote-card h3{font-family:var(--serif);font-weight:400;font-size:28px}
-.f{display:grid;gap:6px} .f label{font-weight:600;font-size:15px}
-.f input,.f select,.f textarea{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #B9C7AE;border-radius:10px;background:#FBFCF8;min-height:48px;width:100%;color:var(--ink)}
-.f textarea{min-height:96px}
-.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:10px;padding:12px 14px;font-size:15px}
-@media (max-width:860px){.area{grid-template-columns:1fr}}
-footer{background:var(--ink);color:#C6D0C0;padding-block:44px;font-size:15px}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px}
-footer .brand{color:#fff}
-.contact{font-style:normal;line-height:1.55}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);background:#0E1822;color:#fff;border:1px solid #CA8A04;border-radius:12px;padding:12px 16px;font:500 15px/1.4 system-ui,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.concept a:focus-visible{outline-color:#CA8A04}
+
+/* buttons: the canopy's green with paper-white words */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:6px;border:2px solid var(--canopy);background:var(--canopy);color:var(--paper);font:600 16px/1.1 var(--text);text-decoration:none;cursor:pointer;transition:background-color .15s}
+.btn:hover{background:#151B13;border-color:#151B13}
+.btn-line{background:transparent;color:var(--canopy)}
+.btn-line:hover{background:rgba(40,49,37,.1);border-color:var(--canopy)}
+
+/* ── the street ─────────────────────────────────────────── */
+.street{position:relative;background:linear-gradient(180deg,#9FB6CB 0,#C9D3D8 38%,#E9E2D2 100%)}
+.top{position:absolute;top:0;left:0;right:0;z-index:6;height:var(--hdr);display:flex;align-items:center;gap:26px;padding:0 max(var(--g),calc((100% - 1320px) / 2 + var(--g)))}
+.brand{margin-right:auto;font:700 17px/1 var(--display);color:var(--canopy);text-decoration:none;letter-spacing:.01em;padding:10px 0}
+.top nav{display:flex;gap:24px}
+.top nav a{font-weight:600;font-size:15px;text-decoration:none;color:var(--ink);padding:10px 0}
+.top nav a:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.top .btn{min-height:42px;padding:0 16px;font-size:15px}
+
+.stage{position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;overflow:hidden;z-index:0;pointer-events:none}
+.L{position:absolute;isolation:isolate}
+.sky{z-index:0}.far{z-index:1}.word{z-index:2}.back{z-index:3}.main{z-index:4}
+.L img{position:absolute;max-width:none;opacity:0;visibility:hidden}
+.L img.s-summer{opacity:1;visibility:visible}
+.sky{inset:0}
+.sky img{inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 72%}
+.strip{left:0;bottom:0;height:var(--hs);width:calc(var(--hs) * 4.0466);transform:translateX(calc(50vw - 36 * var(--hs) / 24.959))}
+.strip img{left:0;width:100%}
+.far{left:0;bottom:calc(var(--hs) * .42);height:calc(var(--hs) * .22);width:calc(var(--hs) * 3.005);opacity:.72}
+.far img{top:0;left:0;width:50%;height:100%}
+.far img.m{left:50%;transform:scaleX(-1)}
+.strip,.far{will-change:transform}
+/* FERNHILL on the skyline, behind the trees and roofs (Jason) */
+.word{position:absolute;left:0;right:0;bottom:calc(var(--hs) * .7);text-align:center;color:var(--canopy);mix-blend-mode:multiply;opacity:.92;white-space:nowrap}
+.word-t{display:inline-block;font:800 13.4vw/1 var(--display);letter-spacing:-.01em}
+.bl{display:inline-block;width:0;height:0;vertical-align:baseline}
+.js .word{bottom:auto;top:0;width:100%}
+
+main{position:relative;z-index:1}
+.pin{padding:0 var(--g);max-width:1320px;margin:0 auto}
+.leg{padding:clamp(40px,7vw,96px) 0}
+.hero{min-height:100vh;min-height:100svh;padding-top:calc(var(--hdr) + 28px)}
+
+h1,h2,h3{font-family:var(--display);font-weight:700;color:var(--ink);margin:0}
+h1{font-size:clamp(26px,3.3vw,48px);line-height:1.1;letter-spacing:-.01em;max-width:980px;text-wrap:balance}
+h2{font-size:clamp(23px,2.6vw,38px);line-height:1.12;letter-spacing:-.01em;text-wrap:balance}
+.lede{font-size:clamp(17px,1.3vw,19px);max-width:36em;margin:14px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.intro p{max-width:34em;margin:10px 0 0;font-size:18px}
+
+.season h3{font-size:clamp(26px,3vw,44px);line-height:1;letter-spacing:-.01em}
+.when{display:block;margin-top:8px;font:600 16px/1.2 var(--text);color:var(--ink-2);letter-spacing:0}
+.jobs{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:14px 36px}
+.jobs li{max-width:30em;font-size:16.5px;line-height:1.5}
+.jobs b{display:block;font:600 18px/1.3 var(--text);margin-bottom:2px}
+.note{margin:22px 0 0;font-weight:600;font-size:17px}
+
+.steps{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:16px 36px;counter-reset:step}
+.steps li{counter-increment:step;max-width:30em}
+.steps h3{font-size:19px;line-height:1.25;display:flex;align-items:baseline;gap:10px}
+.steps h3::before{content:counter(step);font:800 15px/1 var(--display);color:var(--paper);background:var(--canopy);min-width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;flex:none;transform:translateY(-3px)}
+.steps p{margin:6px 0 0;font-size:16.5px}
+
+.area{display:grid;gap:28px 64px;align-items:start}
+.area p{max-width:32em;margin:12px 0 0;font-size:18px}
+.est{max-width:460px;width:100%}
+.est h3{font-size:22px;line-height:1.2;margin-bottom:6px}
+.fld{margin-top:12px}
+.fld label{display:block;font-weight:600;font-size:15px;margin-bottom:5px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;padding:10px 12px;border:1.5px solid rgba(40,49,37,.6);border-radius:6px;background:rgba(250,247,240,.94);color:var(--ink);font:400 17px/1.4 var(--text)}
+.fld textarea{min-height:104px;resize:vertical}
+.fld input:focus-visible,.fld select:focus-visible,.fld textarea:focus-visible{border-color:var(--canopy);outline-offset:1px}
+.est .btn{margin-top:16px;width:100%}
+.demo-note{background:#FFF3D6;border:1px solid #CA8A04;color:#5C3D00;border-radius:8px;padding:12px 14px;font-size:15px;margin:14px 0 0}
+
+/* a still of the street for each season, shown only when the street doesn't move */
+.still{display:none}
+html:not(.anim) .still{display:block;position:relative;--sth:clamp(200px,32vw,380px);height:var(--sth);overflow:hidden;margin-top:24px;background:linear-gradient(180deg,#AFC2D2,#E4E1D6)}
+.still img{position:absolute;max-width:none;width:calc(var(--sth) * 4.0466);left:clamp(calc(100% - var(--sth) * 4.0466), calc(50% - (var(--lx) + 8) * var(--sth) / 24.959), 0px)}
+
+/* ── the footer, mowed into a lawn ──────────────────────── */
+.mow{position:relative;z-index:1;background:#E9E2D2}
+.mow-stage{position:relative}
+.lawn-still img{width:100%;height:auto}
+.lawn-cv{display:none}
+.bed{position:absolute;left:0;right:0;bottom:0;height:19.5%;color:var(--paper);display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 40px;padding:clamp(12px,1.8vw,26px) 13%;text-shadow:0 1px 2px rgba(0,0,0,.55);font-size:15.5px;line-height:1.45}
+.bed p,.bed address{margin:0;font-style:normal}
+.f-name{font:700 18px/1.3 var(--display)}
+.f-credit{font-size:14px;opacity:.92}
+.bed a{text-underline-offset:3px}
+
+@media (min-width:900px){
+  .jobs,.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .area{grid-template-columns:minmax(0,1fr) minmax(320px,460px)}
+}
+@media (max-width:760px){
+  .top nav{display:none}
+  .top{gap:12px}
+  .brand{font-size:15px}
+}
+@media (max-width:700px){
+  body{font-size:16.5px}
+  .cta .btn{flex:1 1 auto}
+  .jobs{gap:12px}
+  .jobs b{font-size:17px}
+}
+@media (max-aspect-ratio:4/5){
+  .bed{height:29.7%;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:16px 8%}
+  .bed address,.f-credit{white-space:nowrap}
+}
+
+/* ── moving street (JavaScript on, no reduced motion) ───── */
+html.anim .street{background:none}
+html.anim .top{position:sticky}
+html.anim .stage{position:sticky;top:0;height:100vh;height:100lvh;margin-top:calc(var(--hdr) * -1);margin-bottom:-100vh;margin-bottom:-100lvh}
+html.anim{scroll-padding-bottom:calc(var(--hs) + 24px)}
+html.anim .leg{padding:0 0 70vh}
+html.anim .hero{min-height:0;padding:calc(var(--hdr) + 28px) 0 60vh}
+html.anim .pin{position:sticky;top:calc(var(--hdr) + 28px)}
+html.anim #area{padding-bottom:45vh}
+html.anim .mow{height:calc(100vh + 150vh);height:calc(100lvh + 150vh);background:none}
+html.anim .mow-stage{position:sticky;top:0;height:100vh;height:100lvh}
+html.anim .lawn-still{display:none}
+html.anim .lawn-cv{display:block;position:absolute;inset:0;width:100%;height:100%}
+html.anim .bed{height:auto;top:auto}
+html.anim .mow:not(.drawn) .bed{background:var(--mulch)}
 </style>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to main content</a>
 <div class="concept" role="note"><span><strong>Concept website</strong> by ZENGERS Digital Services. Fernhill Landscapes is a fictional business, not a client. Buttons and forms don’t send anything.</span><a href="../index.html#examples">← All examples</a></div>
 
+<div class="street">
 <header class="top">
-  <div class="wrap top-inner">
-    <a class="brand" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 36C9 30 6 18 12 6c8 6 14 15 8 30z" fill="#C3DB7A"/><path d="M20 36c6-10 12-14 18-14-2 9-9 14-18 14z" fill="#6E9B5E"/><path d="M20 36V14" stroke="#23391F" stroke-width="2"/></svg>Fernhill Landscapes</a>
-    <nav aria-label="Main"><a href="#year">Services</a><a href="#process">How it works</a><a href="#area">Service area</a></nav>
-    <a class="btn btn-lime" href="#estimate">Free estimate</a>
-  </div>
+  <a class="brand" href="#top">Fernhill Landscapes</a>
+  <nav aria-label="Main"><a href="#year">Services</a><a href="#process">How it works</a><a href="#area">Service area</a></nav>
+  <a class="btn" href="#estimate">Free estimate</a>
 </header>
 
+<div class="stage" aria-hidden="true">
+  <div class="L sky"><img class="s-summer" src="../media/examples/fernhill/sky-summer.webp" alt="" width="1280" height="800"></div>
+  <div class="L far"><img class="s-summer" src="../media/examples/fernhill/far-summer.webp" alt="" width="2534" height="371"><img class="s-summer m" src="../media/examples/fernhill/far-summer.webp" alt="" width="2534" height="371"></div>
+  <div class="word"><span class="word-t">FERNHILL<i class="bl"></i></span></div>
+  <div class="L strip back"><picture><source media="(max-width: 700px)" srcset="../media/examples/fernhill/back-summer-sm.webp"><img class="s-summer" src="../media/examples/fernhill/back-summer.webp" alt="" width="3636" height="890" style="top:.978%;height:99.022%"></picture></div>
+  <div class="L strip main"><picture><source media="(max-width: 700px)" srcset="../media/examples/fernhill/main-summer-sm.webp"><img class="s-summer" src="../media/examples/fernhill/main-summer.webp" alt="" width="3636" height="890" style="top:.978%;height:99.022%" fetchpriority="high"></picture></div>
+</div>
+
 <main id="main">
-<section class="hero" style="padding:0">
-  <img class="hero-img" src="../media/examples/landscaping.svg" alt="Illustration of a landscaped front yard with a stone path, planting beds and an oak tree">
-  <div class="wrap">
-    <h1>Yards you’ll want to spend time in.</h1>
-    <p>Landscape design, installation, and weekly care for homes across Middle Tennessee.</p>
-    <div class="hero-cta">
-      <a class="btn btn-lime" href="#estimate">Get a free estimate</a>
+<section class="leg hero" data-lot="0" data-season="summer" aria-labelledby="hero-h">
+  <div class="pin">
+    <h1 class="f" id="hero-h">Lawns, beds and patios for homes south of Nashville.</h1>
+    <p class="lede f">One local crew designs it, plants it and mows it. Scroll down the street to see a year of our work.</p>
+    <div class="cta f">
+      <a class="btn" href="#estimate">Get a free estimate</a>
       <a class="btn btn-line" href="tel:+16155550142">Call (615) 555-0142</a>
     </div>
   </div>
 </section>
 
-<section id="year">
-  <div class="wrap">
-    <div class="head"><h2>The yard through the year.</h2><p>One crew for the whole yard, so nothing falls between contractors. Here’s what we do, and when it’s best done.</p></div>
-    <div class="year">
-      <div class="season" style="--c:var(--spring)"><h3>Spring <small>Mar–May</small></h3><ul>
-        <li><b>Planting</b><span>Trees, shrubs, and perennials chosen to thrive here, not just look good at the nursery.</span></li>
-        <li><b>Beds and mulch</b><span>Edged, weeded, and mulched before the weeds get going.</span></li>
-        <li><b>Lawn care starts</b><span>Weekly mowing and edging on a set day.</span></li></ul></div>
-      <div class="season" style="--c:var(--summer)"><h3>Summer <small>Jun–Aug</small></h3><ul>
-        <li><b>Mowing and edging</b><span>Every week, cut high in the heat so the grass holds up.</span></li>
-        <li><b>Watering checks</b><span>We spot dry patches and adjust before they brown.</span></li>
-        <li><b>Outdoor lighting</b><span>Low-voltage path and garden lights on a timer, for long evenings outside.</span></li></ul></div>
-      <div class="season" style="--c:var(--fall)"><h3>Fall <small>Sep–Nov</small></h3><ul>
-        <li><b>Seasonal cleanup</b><span>Leaves out, beds edged and mulched, perennials cut back.</span></li>
-        <li><b>Aeration and seeding</b><span>The best time to thicken a tired lawn.</span></li>
-        <li><b>Trees and bulbs</b><span>Cooler soil, easier roots: the planting season people forget.</span></li></ul></div>
-      <div class="season" style="--c:var(--winter)"><h3>Winter <small>Dec–Feb</small></h3><ul>
-        <li><b>Landscape design</b><span>A drawn plan for beds, paths, and plantings that suit your house and your soil.</span></li>
-        <li><b>Patios and walkways</b><span>Natural stone, pavers, and gravel, set on a proper base so they stay level.</span></li>
-        <li><b>Pruning</b><span>Shaping while the branches are bare.</span></li></ul></div>
+<section id="year" aria-labelledby="year-h">
+  <div class="leg intro" data-lot="1.2" data-season="summer">
+    <div class="pin">
+      <h2 class="f" id="year-h">A year on one street</h2>
+      <p class="f">Every yard on this street is on our route. Keep scrolling and it goes from spring to winter.</p>
     </div>
-    <p class="year-note">Want just one of these? That’s fine too. Most yards start with a single job.</p>
+  </div>
+
+  <div class="leg season" data-lot="2" data-season="spring">
+    <div class="pin">
+      <h3 class="f">Spring<span class="sr-only">,</span> <span class="when">March to May</span></h3>
+      <ul class="jobs">
+        <li class="f"><b>Planting</b>Trees and shrubs picked for Middle Tennessee’s clay, not for how they look at the nursery.</li>
+        <li class="f"><b>Beds and mulch</b>Edged and mulched before the weeds take hold.</li>
+        <li class="f"><b>The first mow</b>Weekly mowing starts, on the same day every week.</li>
+      </ul>
+      <div class="still" aria-hidden="true" style="--lx:21"><img src="../media/examples/fernhill/back-spring-sm.webp" alt="" loading="lazy" style="top:0;height:100%"><img src="../media/examples/fernhill/main-spring-sm.webp" alt="" loading="lazy" style="top:0;height:100%"></div>
+    </div>
+  </div>
+
+  <div class="leg season" data-lot="3" data-season="summer">
+    <div class="pin">
+      <h3 class="f">Summer<span class="sr-only">,</span> <span class="when">June to August</span></h3>
+      <ul class="jobs">
+        <li class="f"><b>Mowing and edging</b>Every week, cut high in the heat so the grass doesn’t scorch.</li>
+        <li class="f"><b>Watering checks</b>We spot dry patches and change the schedule before they brown.</li>
+        <li class="f"><b>Outdoor lighting</b>Low-voltage lights along paths and beds, on a timer.</li>
+      </ul>
+      <div class="still" aria-hidden="true" style="--lx:31.5"><img src="../media/examples/fernhill/back-summer-sm.webp" alt="" loading="lazy" style="top:.978%;height:99.022%"><img src="../media/examples/fernhill/main-summer-sm.webp" alt="" loading="lazy" style="top:.978%;height:99.022%"></div>
+    </div>
+  </div>
+
+  <div class="leg season" data-lot="5" data-season="fall">
+    <div class="pin">
+      <h3 class="f">Fall<span class="sr-only">,</span> <span class="when">September to November</span></h3>
+      <ul class="jobs">
+        <li class="f"><b>Leaf cleanup</b>Leaves off the lawn and out of the beds, perennials cut back.</li>
+        <li class="f"><b>Aeration and overseeding</b>Fall is when a thin fescue lawn thickens best.</li>
+        <li class="f"><b>Trees and bulbs</b>Cool soil and warm days, the planting window most people miss.</li>
+      </ul>
+      <div class="still" aria-hidden="true" style="--lx:52.5"><img src="../media/examples/fernhill/back-fall-sm.webp" alt="" loading="lazy" style="top:.669%;height:99.331%"><img src="../media/examples/fernhill/main-fall-sm.webp" alt="" loading="lazy" style="top:.669%;height:99.331%"></div>
+    </div>
+  </div>
+
+  <div class="leg season" data-lot="6" data-season="winter">
+    <div class="pin">
+      <h3 class="f">Winter<span class="sr-only">,</span> <span class="when">December to February</span></h3>
+      <ul class="jobs">
+        <li class="f"><b>Landscape design</b>A drawn plan for beds, paths and plantings, ready for spring.</li>
+        <li class="f"><b>Patios and walkways</b>Stone or pavers on a compacted base, so they stay level.</li>
+        <li class="f"><b>Pruning</b>Shaping trees and shrubs while the branches are bare.</li>
+      </ul>
+      <p class="note f">Need just one job done? Most of our yards started with one.</p>
+      <div class="still" aria-hidden="true" style="--lx:63"><img src="../media/examples/fernhill/back-winter-sm.webp" alt="" loading="lazy" style="top:2.552%;height:97.448%"><img src="../media/examples/fernhill/main-winter-sm.webp" alt="" loading="lazy" style="top:2.552%;height:97.448%"></div>
+    </div>
   </div>
 </section>
 
-<section class="band" id="process">
-  <div class="wrap">
-    <div class="head"><h2>Three steps to a finished yard.</h2><p>You’ll know the plan and the price before any work starts.</p></div>
-    <ol class="path">
-      <li><span class="stone" aria-hidden="true">1</span><h3>Walk the yard</h3><p>We visit, measure, and listen to how you want to use the space.</p></li>
-      <li><span class="stone" aria-hidden="true">2</span><h3>Plan and price</h3><p>You get a drawing and a written estimate, line by line.</p></li>
-      <li><span class="stone" aria-hidden="true">3</span><h3>Build and care</h3><p>Our crew installs it, then keeps it looking right if you want ongoing care.</p></li>
+<section class="leg" id="process" data-lot="7" data-season="summer" aria-labelledby="process-h">
+  <div class="pin">
+    <h2 class="f" id="process-h">From first visit to first mow</h2>
+    <ol class="steps">
+      <li class="f"><h3>Walk the yard</h3><p>We measure up and ask how you use the space.</p></li>
+      <li class="f"><h3>Plan and price</h3><p>You get a drawing and a written estimate, line by line, before any work starts.</p></li>
+      <li class="f"><h3>Build it and keep it up</h3><p>Our crew does the work, and can look after it every week after.</p></li>
     </ol>
+    <div class="still" aria-hidden="true" style="--lx:73.5"><img src="../media/examples/fernhill/back-summer-sm.webp" alt="" loading="lazy" style="top:.978%;height:99.022%"><img src="../media/examples/fernhill/main-summer-sm.webp" alt="" loading="lazy" style="top:.978%;height:99.022%"></div>
   </div>
 </section>
 
-<section id="area">
-  <div class="wrap area">
+<section class="leg" id="area" data-lot="8" data-season="summer" data-sink aria-labelledby="area-h">
+  <div class="pin area">
     <div>
-      <div class="head" style="margin:0"><h2>Close to home.</h2><p>We work within about 30 miles of our yard. Not sure if you’re in range? Ask in the form.</p></div>
-      <ul class="towns"><li>Brentwood</li><li>Franklin</li><li>Nolensville</li><li>Spring Hill</li><li>Thompson’s Station</li><li>Arrington</li></ul>
+      <h2 class="f" id="area-h">On our route</h2>
+      <p class="f">We work within about 30 miles of our yard: Brentwood, Franklin, Nolensville, Spring Hill, Thompson’s Station and Arrington. Not sure you’re in range? Ask in the form.</p>
     </div>
-    <form class="quote-card" id="estimate" novalidate>
-      <h3>Get a free estimate</h3>
-      <div class="f"><label for="l-name">Name</label><input id="l-name" autocomplete="off"></div>
-      <div class="f"><label for="l-phone">Phone</label><input id="l-phone" type="tel" autocomplete="off"></div>
-      <div class="f"><label for="l-need">What do you need?</label><select id="l-need"><option>Landscape design</option><option>Patio or walkway</option><option>Planting</option><option>Lawn care</option><option>Seasonal cleanup</option><option>Outdoor lighting</option></select></div>
-      <div class="f"><label for="l-notes">Tell us about your yard</label><textarea id="l-notes"></textarea></div>
-      <button class="btn btn-moss" type="submit">Request my estimate</button>
+    <form class="est" id="estimate" novalidate aria-labelledby="est-h">
+      <h3 class="f" id="est-h">Get a free estimate</h3>
+      <div class="fld f"><label for="l-name">Name</label><input id="l-name" autocomplete="off"></div>
+      <div class="fld f"><label for="l-phone">Phone</label><input id="l-phone" type="tel" autocomplete="off"></div>
+      <div class="fld f"><label for="l-need">What do you need?</label><select id="l-need"><option>Landscape design</option><option>Patio or walkway</option><option>Planting</option><option>Lawn care</option><option>Seasonal cleanup</option><option>Outdoor lighting</option></select></div>
+      <div class="fld f"><label for="l-notes">Tell us about your yard</label><textarea id="l-notes"></textarea></div>
+      <button class="btn f" type="submit">Request my estimate</button>
       <p class="demo-note" hidden>Sample form: nothing was sent. On a real site, this request would go straight to the owner.</p>
     </form>
   </div>
 </section>
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <a class="brand" href="#">Fernhill Landscapes</a>
-    <address class="contact">(615) 555-0142<br>hello@example.com<br>Mon–Sat, 7am–6pm</address>
-    <span>Concept website by ZENGERS Digital Services</span>
+<footer class="mow">
+  <div class="mow-stage">
+    <picture class="lawn-still">
+      <source media="(max-aspect-ratio: 4/5)" srcset="../media/examples/fernhill/lawn-tall-cut.webp" width="800" height="1600">
+      <img src="../media/examples/fernhill/lawn-wide-cut.webp" alt="FERNHILL mowed into a striped lawn above a mulch bed" width="2400" height="1200" loading="lazy">
+    </picture>
+    <canvas class="lawn-cv" aria-hidden="true"></canvas>
+    <div class="bed">
+      <p class="f-name">Fernhill Landscapes</p>
+      <address><a href="tel:+16155550142">(615) 555-0142</a><br><a href="mailto:hello@example.com">hello@example.com</a><br>Monday to Saturday, 7 am to 6 pm</address>
+      <p class="f-credit">Concept website by ZENGERS Digital Services</p>
+    </div>
   </div>
 </footer>
+</div>
 
 <p class="toast" id="demo-toast" role="status" aria-live="polite" hidden></p>
+<style>
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;max-width:calc(100% - 32px);background:#0E1822;color:#fff;border:1px solid #CA8A04;border-radius:12px;padding:12px 16px;font:500 15px/1.4 system-ui,Arial,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3);margin:0}
+.toast[hidden]{display:none}
+</style>
 <script>
 (function(){
   var toast = document.getElementById("demo-toast"), t;
@@ -195,6 +319,293 @@ footer .brand{color:#fff}
   document.querySelectorAll("form").forEach(function(f){
     f.addEventListener("submit", function(e){ e.preventDefault(); var n = f.querySelector(".demo-note"); if (n) n.hidden = false; say("Sample form: nothing was sent."); });
   });
+})();
+</script>
+<script>
+/* The street: watercolour layers rendered in Blender (resources/concept-fernhill), moved by the scroll.
+   Sky (still), far hill (slow), FERNHILL and the back yards (0.85), the houses (1). Each section names a lot
+   on the street and a season; the street pans to the lot and repaints to the season. At the form it sinks
+   out of sight, and the footer's lawn is mowed row by row as the page ends. */
+(function(){
+"use strict";
+var D = document.documentElement, ANIM = /\banim\b/.test(D.className);
+var stage = document.querySelector(".stage"); if (!stage) return;
+var M = "../media/examples/fernhill/";
+// each season's strip, as a share of the tallest one (top, height in %): its painting is framed to its own trees
+var V = {spring:[0,100], summer:[.978,99.022], fall:[.669,99.331], winter:[2.552,97.448]};
+var VR = 24.959, X0 = -8, X1 = 93, XR = 101, LOTS = 8, FAR_AR = 2534 / 371;
+var WORD = {sink:.9};                        // FERNHILL's baseline below the street's top, in cap heights: the treetops bite its lower part
+var L = {sky:stage.querySelector(".sky"), far:stage.querySelector(".far"), back:stage.querySelector(".back"), main:stage.querySelector(".main")};
+var KEYS = ["sky","far","back","main"];
+var word = stage.querySelector(".word"), wordT = word.querySelector(".word-t"), wordBl = word.querySelector(".bl");
+var header = document.querySelector(".top");
+var small = matchMedia("(max-width: 700px)").matches;
+var IMG = {sky:{}, far:{}, back:{}, main:{}}, ready = {summer:1}, made = {summer:1};
+KEYS.forEach(function(k){ IMG[k].summer = [].slice.call(L[k].querySelectorAll("img")); });
+
+var vw, sh, hs, m, xmin, xmax, farW, wordBase = 0, capH = 0, legs = [], mowTop = 0, mowStart = 0, mowEnd = 1, last = "", raf = 0;
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function ss(t){ return t * t * (3 - 2 * t); }
+function docTop(el){ return el.getBoundingClientRect().top + window.pageYOffset; }
+
+function make(s, done){
+  if (made[s]) { if (done) done(); return; }
+  made[s] = 1;
+  var n = 0, fin = false;
+  function end(){ if (!fin) { fin = true; if (done) done(); } }
+  KEYS.forEach(function(k){
+    var strip = k === "back" || k === "main", copies = k === "far" ? 2 : 1;
+    IMG[k][s] = [];
+    for (var c = 0; c < copies; c++) {
+      var im = new Image();
+      im.alt = ""; im.decoding = "async"; im.className = "s-" + s + (c ? " m" : "");
+      im.style.opacity = "0"; im.style.visibility = "hidden";
+      if (strip) { im.style.top = V[s][0] + "%"; im.style.height = V[s][1] + "%"; }
+      if (!c) { im.onload = function(){ if (++n === KEYS.length) { ready[s] = 1; last = ""; queue(); end(); } }; im.onerror = end; }
+      im.src = M + k + "-" + s + (strip && small ? "-sm" : "") + ".webp";
+      L[k].appendChild(im); IMG[k][s].push(im);
+    }
+  });
+}
+
+function sizeWord(){
+  var target = Math.min(vw * (vw < 700 ? .92 : .84), 1500);
+  wordT.style.fontSize = "100px";
+  var w = wordT.getBoundingClientRect().width || 1;
+  var fs = 100 * target / w, cx = document.createElement("canvas").getContext("2d"), cap = .72;
+  wordT.style.fontSize = fs + "px";
+  if (cx) { cx.font = "800 100px Unbounded"; cap = (cx.measureText("H").actualBoundingBoxAscent || 72) / 100; }
+  capH = fs * cap;
+  wordBase = wordBl.getBoundingClientRect().top - word.getBoundingClientRect().top;
+}
+
+function measure(){
+  vw = D.clientWidth; sh = stage.clientHeight || window.innerHeight;
+  var phone = vw < 700;
+  var share = phone ? (sh < 700 ? .36 : .42) : (sh < 760 ? .5 : .56);
+  hs = Math.min(Math.max(sh * share, vw * VR / XR * 1.2), sh * .8);
+  m = hs / VR;
+  var half = vw / 2 / m;
+  xmin = X0 + half; xmax = X1 - half;
+  if (xmin > xmax) xmin = xmax = (X0 + X1) / 2;
+  D.style.setProperty("--hs", hs + "px");
+  var fh = Math.max(hs * .22, vw * 1.2 / FAR_AR / 2);   // two copies side by side, the second mirrored
+  farW = fh * FAR_AR * 2;
+  L.far.style.height = fh + "px"; L.far.style.width = farW + "px";
+  sizeWord();
+  if (!ANIM) return;
+  var hdr = header.offsetHeight, pinTop = hdr + 28;
+  legs = [].map.call(document.querySelectorAll(".leg"), function(el, i){
+    var pin = el.querySelector(".pin"), sink = el.hasAttribute("data-sink") ? 1 : 0;
+    var line = sink ? sh : sh - hs * .94;            // where the street's skyline is while this section is pinned
+    var top = Math.min(pinTop, line - pin.offsetHeight - 20);
+    pin.style.top = top + "px";
+    // a section's anchor: the scroll at which its words settle under the header (the first is the top of the page)
+    return {el:el, items:el.querySelectorAll(".f"), lot:+el.getAttribute("data-lot") || 0,
+      season:el.getAttribute("data-season") || "summer", sink:sink, a:i ? docTop(el) - top : 0};
+  });
+  mowTop = docTop(mow);
+  mowStart = mowTop - sh * .3;
+  mowEnd = D.scrollHeight - window.innerHeight - sh * .06;
+  last = "";
+}
+
+function seasons(base, over, t){
+  var key = base + "|" + over + "|" + t.toFixed(3);
+  if (key === last) return;
+  last = key;
+  KEYS.forEach(function(k){
+    for (var s in IMG[k]) IMG[k][s].forEach(function(im){
+      var st = im.style;
+      if (s === base) { st.opacity = "1"; st.visibility = "visible"; st.zIndex = "1"; }
+      else if (s === over && t > 0) { st.opacity = t.toFixed(3); st.visibility = "visible"; st.zIndex = "2"; }
+      else { st.opacity = "0"; st.visibility = "hidden"; st.zIndex = "0"; }
+    });
+  });
+}
+
+function place(lot, sink){
+  var u = (lot / LOTS), xc = xmin + (xmax - xmin) * u, xb = xmin + (xc - xmin) * .85;
+  var sy = sink * (hs * 1.05 + 40);
+  L.main.style.transform = "translate3d(" + (vw / 2 - (xc - X0) * m).toFixed(1) + "px," + sy.toFixed(1) + "px,0)";
+  L.back.style.transform = "translate3d(" + (vw / 2 - (xb - X0) * m).toFixed(1) + "px," + sy.toFixed(1) + "px,0)";
+  L.far.style.transform = "translate3d(" + (-(farW - vw) * (.25 + .5 * u)).toFixed(1) + "px," + sy.toFixed(1) + "px,0)";
+  return {xb:xb, sy:sy};
+}
+
+function frame(){
+  raf = 0;
+  var y = window.pageYOffset;
+  if (!ANIM) {
+    place(0, 0);
+    word.style.transform = "translate3d(0," + (sh - hs + WORD.sink * capH - wordBase).toFixed(1) + "px,0)";
+    return;
+  }
+  // reads first
+  var st = stage.getBoundingClientRect().top, hb = header.getBoundingClientRect().bottom;
+  var n = legs.length, i = 0;
+  while (i < n - 1 && y >= legs[i + 1].a) i++;
+  var A = legs[i], B = legs[Math.min(i + 1, n - 1)];
+  var t = B === A ? 0 : clamp((y - A.a) / (B.a - A.a), 0, 1), e = ss(t);
+  var lot = A.lot + (B.lot - A.lot) * e;
+  var sink = A.sink + (B.sink - A.sink) * ss(clamp((t - .1) / .7, 0, 1));
+  var base = A.season, over = B.season, ot = 0;
+  if (over !== base) ot = ss(clamp((t - .3) / .45, 0, 1));
+  if (!ready[base]) base = "summer";
+  if (!ready[over] || over === base) { over = ""; ot = 0; }
+  if (ot >= 1) { base = over; over = ""; ot = 0; }
+  var line = st + sh - hs * .94 + sink * (hs * 1.05 + 40);
+  var fades = [];
+  for (var j = Math.max(0, i - 1); j <= Math.min(n - 1, i + 2); j++) {
+    var its = legs[j].items;
+    for (var q = 0; q < its.length; q++) {
+      var r = its[q].getBoundingClientRect();
+      var o = Math.min(clamp((line + 30 - r.bottom) / 40, 0, 1), clamp((r.top - hb + 14) / 40, 0, 1));
+      fades.push(its[q], o);
+    }
+  }
+  // then writes
+  seasons(base, over, ot);
+  var pl = place(lot, sink);
+  var wo = 1 - clamp(y / (sh * .55), 0, 1);
+  word.style.opacity = (.92 * wo).toFixed(3);
+  word.style.visibility = wo > 0 ? "visible" : "hidden";
+  word.style.transform = "translate3d(" + (-(pl.xb - xmin) * m).toFixed(1) + "px," + (sh - hs + WORD.sink * capH - wordBase + pl.sy).toFixed(1) + "px,0)";
+  for (var f = 0; f < fades.length; f += 2) {
+    var v = fades[f + 1] >= .999 ? "" : fades[f + 1].toFixed(3);
+    if (fades[f].style.opacity !== v) fades[f].style.opacity = v;
+  }
+  mowFrame(y);
+}
+function queue(){ if (!raf) raf = requestAnimationFrame(frame); }
+
+/* ── the footer lawn, mowed as the page ends ── */
+var mow = document.querySelector(".mow"), cv = mow.querySelector(".lawn-cv"), bed = mow.querySelector(".bed");
+var ctx = cv.getContext && cv.getContext("2d");
+function rowsFor(top, bot){ var r = [], y; for (y = top; y < bot - 2; y += 70) r.push([y, Math.min(y + 70, bot)]); if (r.length > 1 && r[r.length - 1][1] - r[r.length - 1][0] < 35) { r[r.length - 2][1] = r.pop()[1]; } return r; }
+var LAWN = {
+  wide:{w:2400, h:1200, crop:300, bed:965, rows:rowsFor(100, 940)},
+  tall:{w:800, h:1600, crop:380, bed:1125, rows:rowsFor(100, 1100)}
+};
+var MOWER = {w:352, h:176, px:242, py:88, k:100 / 220};   // the sprite: 220 px a metre, the deck's middle at (242, 88)
+var lawnImg = {}, lawnAsked = {}, mowLast = -1, fit = null;
+function shapeNow(){ return window.innerWidth / window.innerHeight < .8 ? "tall" : "wide"; }
+function loadLawn(shape){         // only the lawn for this screen's shape (and the mower)
+  if (!ctx) return;
+  [(shape || shapeNow()) + "-cut", (shape || shapeNow()) + "-uncut", "mower"].forEach(function(n){
+    if (lawnAsked[n]) return; lawnAsked[n] = 1;
+    var im = new Image(); im.decoding = "async";
+    im.onload = function(){ lawnImg[n] = im; mowLast = -1; queue(); };
+    im.src = M + (n === "mower" ? "mower" : "lawn-" + n) + ".webp";
+  });
+}
+function layoutLawn(){
+  var cw = cv.clientWidth, ch = cv.clientHeight; if (!cw || !ch) return;
+  var shape = cw / ch < .8 ? "tall" : "wide", S = LAWN[shape];
+  var s = Math.min(cw / S.w, ch / (S.h - S.crop));
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  fit = {shape:shape, S:S, s:s, ox:(cw - S.w * s) / 2, oy:ch - S.h * s, dw:S.w * s, dpr:dpr, cw:cw, ch:ch};
+  var bt = fit.oy + S.bed * s;
+  bed.style.top = bt.toFixed(1) + "px";
+  bed.style.minHeight = (ch - bt).toFixed(1) + "px";
+  mowLast = -1;
+}
+function blit(img, sx, sy, sw, shh){
+  if (sw <= 0) return;
+  var s = fit.s, ox = fit.ox, oy = fit.oy;
+  ctx.drawImage(img, sx, sy, sw, shh, ox + sx * s, oy + sy * s, sw * s, shh * s);
+  if (ox > 0.5) {        // fill wider screens with the lawn mirrored at its edges, so the rows run on
+    ctx.save(); ctx.translate(ox, 0); ctx.scale(-1, 1);
+    ctx.drawImage(img, sx, sy, sw, shh, sx * s, oy + sy * s, sw * s, shh * s); ctx.restore();
+    ctx.save(); ctx.translate(ox + 2 * fit.dw, 0); ctx.scale(-1, 1);
+    ctx.drawImage(img, sx, sy, sw, shh, sx * s, oy + sy * s, sw * s, shh * s); ctx.restore();
+  }
+}
+function drawLawn(p){
+  var sh2 = fit.shape, cut = lawnImg[sh2 + "-cut"], unc = lawnImg[sh2 + "-uncut"], mo = lawnImg.mower;
+  if (!cut || !unc) return false;
+  var S = fit.S, R = S.rows, n = R.length, W = S.w, s = fit.s;
+  ctx.setTransform(fit.dpr, 0, 0, fit.dpr, 0, 0);
+  ctx.clearRect(0, 0, fit.cw, fit.ch);
+  blit(unc, 0, 0, W, S.h);
+  var f = clamp(p, 0, 1) * n, k = Math.min(Math.floor(f), n), u = f - k;
+  for (var r = 0; r < k; r++) blit(cut, 0, R[r][0], W, R[r][1] - R[r][0]);
+  if (k >= n) return true;
+  var dir = k % 2 ? -1 : 1, lastRow = k === n - 1;
+  var a0 = k ? .06 : 0, a1 = lastRow ? 1 : .94;
+  var c = clamp((u - a0) / (a1 - a0), 0, 1);
+  var h = R[k][1] - R[k][0];
+  if (dir > 0) blit(cut, 0, R[k][0], c * W, h); else blit(cut, (1 - c) * W, R[k][0], c * W, h);
+  if (!mo) return true;
+  var rc = function(j){ return (R[j][0] + R[j][1]) / 2; };
+  var x = dir > 0 ? c * W : (1 - c) * W, y = rc(k), ang = dir > 0 ? 0 : Math.PI;
+  if (k && u < a0) {                     // finishing the turn from the row before
+    var g = u / a0; ang = Math.PI / 2 - dir * g * Math.PI / 2; y = rc(k) - (1 - g) * .5 * (rc(k) - rc(k - 1));
+  } else if (!lastRow && u > a1) {       // turning at the end of the row
+    var g2 = (u - a1) / (1 - a1); ang = (dir > 0 ? 0 : Math.PI) + dir * g2 * Math.PI / 2; y = rc(k) + g2 * .5 * (rc(k + 1) - rc(k));
+  }
+  var ks = s * MOWER.k;
+  ctx.save();
+  ctx.translate(fit.ox + x * s, fit.oy + y * s); ctx.rotate(ang);
+  ctx.drawImage(mo, -MOWER.px * ks, -MOWER.py * ks, MOWER.w * ks, MOWER.h * ks);
+  ctx.restore();
+  return true;
+}
+function mowFrame(y){
+  if (!ctx) return;
+  var vh = window.innerHeight;
+  if (y < mowTop - vh * 3) return;
+  loadLawn();
+  if (y < mowTop - vh) return;
+  if (!fit) layoutLawn();
+  if (!fit) return;
+  loadLawn(fit.shape);
+  var p = clamp((y - mowStart) / Math.max(1, mowEnd - mowStart), 0, 1);
+  if (Math.abs(p - mowLast) < .0004) return;
+  if (drawLawn(p)) { mowLast = p; mow.classList.add("drawn"); }
+}
+
+/* keyboard: a focused field or link is brought up into the sky, out of the street */
+function onFocus(e){
+  if (!ANIM) return;
+  var el = e.target; if (!el || !el.getBoundingClientRect || !el.closest || !el.closest("main")) return;
+  setTimeout(function(){
+    var r = el.getBoundingClientRect(), st = stage.getBoundingClientRect().top, y = window.pageYOffset;
+    var n = legs.length, i = 0; while (i < n - 1 && y >= legs[i + 1].a) i++;
+    var line = st + sh - hs * .94 + (legs[i] && legs[i].sink ? hs * 1.05 + 40 : 0);
+    if (r.bottom > line - 16) window.scrollBy(0, r.bottom - line + 28);
+  }, 0);
+}
+/* "Free estimate": straight to the form, and the name field */
+function toEstimate(e){
+  if (!ANIM) return;
+  var area = legs[legs.length - 1]; if (!area) return;
+  e.preventDefault();
+  window.scrollTo(0, Math.ceil(area.a) + 2);
+  var nm = document.getElementById("l-name");
+  setTimeout(function(){ if (nm) nm.focus({preventScroll:true}); }, 60);
+}
+
+var rz = 0;
+function onResize(){ if (rz) return; rz = requestAnimationFrame(function(){ rz = 0; measure(); fit = null; frame(); }); }
+measure(); frame();
+if (document.fonts && document.fonts.load) {
+  document.fonts.load("800 100px Unbounded").then(function(){ measure(); frame(); });
+  document.fonts.ready.then(function(){ measure(); frame(); });
+}
+window.addEventListener("resize", onResize);
+window.addEventListener("load", function(){
+  measure(); frame();
+  if (!ANIM) return;
+  // the other seasons, in the order the visitor meets them, then the lawn
+  setTimeout(function(){ make("spring", function(){ make("fall", function(){ make("winter", function(){ loadLawn(); }); }); }); }, 300);
+});
+if (ANIM) {
+  window.addEventListener("scroll", queue, {passive:true});
+  document.addEventListener("focusin", onFocus);
+  document.querySelectorAll('a[href="#estimate"]').forEach(function(a){ a.addEventListener("click", toEstimate); });
+}
 })();
 </script>
 </body>
